@@ -102,9 +102,9 @@ open class TouchImageView @JvmOverloads constructor(
     }
 
     open fun setBitmap(bitmap: Bitmap?, _reset: Boolean = true) {
+        val oldBitmap = this._bitmap
         var reset = _reset
         if (!reset) {
-            val oldBitmap = this._bitmap
             if (null == bitmap || null == oldBitmap) {
                 reset = true
             } else if (bitmap.width != oldBitmap.width || bitmap.height != oldBitmap.height) {
@@ -113,6 +113,9 @@ open class TouchImageView @JvmOverloads constructor(
         }
 
         this._bitmap = bitmap
+        if (oldBitmap !== bitmap && oldBitmap != null && !oldBitmap.isRecycled) {
+            oldBitmap.recycle()
+        }
         if (reset) resetPosition()
         invalidate()
     }

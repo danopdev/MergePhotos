@@ -5,19 +5,40 @@ import android.os.Bundle
 import android.util.DisplayMetrics
 import android.view.*
 import com.dan.mergephotos.databinding.MaskEditFragmentBinding
-import org.opencv.android.Utils
-import org.opencv.core.Core.*
-import org.opencv.core.CvType
 import org.opencv.core.Mat
 
 
-class MaskEditFragment(activity: MainActivity, image: Mat, private val mask: Mat, private val onOKListener: ()->Unit ) : AppFragment(activity) {
+class MaskEditFragment(
+    activity: MainActivity,
+    image: Mat,
+    private val imageBitmap: Bitmap,
+    private val maskBitmap: Bitmap,
+    private val onOKListener: (Bitmap) -> Unit,
+    private val onCancelListener: () -> Unit
+) : AppFragment(activity) {
 
     companion object {
         private const val RADIUS = 50f //dp
 
-        fun show(activity: MainActivity, image: Mat, mask: Mat, onOKListener: ()->Unit ) {
-            activity.pushView( "Edit Mask", MaskEditFragment( activity, image, mask, onOKListener ) )
+        fun show(
+            activity: MainActivity,
+            image: Mat,
+            imageBitmap: Bitmap,
+            maskBitmap: Bitmap,
+            onOKListener: (Bitmap) -> Unit,
+            onCancelListener: () -> Unit
+        ) {
+            activity.pushView(
+                "Edit Mask",
+                MaskEditFragment(
+                    activity,
+                    image,
+                    imageBitmap,
+                    maskBitmap,
+                    onOKListener,
+                    onCancelListener
+                )
+            )
         }
     }
 
@@ -75,26 +96,9 @@ class MaskEditFragment(activity: MainActivity, image: Mat, private val mask: Mat
         }
     }
 
-    private val imageBitmap: Bitmap = Bitmap.createBitmap(
-        image.cols(),
-        image.rows(),
-        Bitmap.Config.ARGB_8888
-    )
-
-    private val maskBitmap: Bitmap = Bitmap.createBitmap(
-        image.cols(),
-        image.rows(),
-        Bitmap.Config.ARGB_8888
-    )
+    private var maskBitmapTransferred = false
 
     init {
-        Utils.matToBitmap(image, imageBitmap)
-        if (!mask.empty()) {
-            Utils.matToBitmap(mask, maskBitmap)
-        } else {
-            Utils.matToBitmap(Mat.zeros(image.rows(), image.cols(), CvType.CV_8UC1), maskBitmap)
-        }
-
         paint.isAntiAlias = false
         paint.strokeCap = Paint.Cap.ROUND
         paint.strokeJoin = Paint.Join.ROUND
@@ -119,23 +123,7 @@ class MaskEditFragment(activity: MainActivity, image: Mat, private val mask: Mat
 
     override fun onBack(homeButton: Boolean) {
         if (!homeButton) return
-
-        val maskMat = Mat()
-        Utils.bitmapToMat(maskBitmap, maskMat)
-        val channels = mutableListOf<Mat>()
-        split(maskMat, channels)
-        val maskChannel = channels[0]
-        val maskIsEmpty = 0 == countNonZero(maskChannel)
-        if (mask.empty() && maskIsEmpty) return
-
-        if (maskIsEmpty) {
-            mask.release()
-        } else {
-            if (mask.empty()) mask.create(maskChannel.rows(), maskChannel.cols(), CvType.CV_8UC1)
-            maskChannel.copyTo(mask)
-        }
-
-        onOKListener.invoke()
+        maskBitmapTransferred = true
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -151,5 +139,19 @@ class MaskEditFragment(activity: MainActivity, image: Mat, private val mask: Mat
         binding.maskView.setBitmap(maskBitmap)
 
         return binding.root
+    }
+
+    override fun onDestroy() {
+        try {
+            if (maskBitmapTransferred) {
+                onOKListener(maskBitmap)
+            } else {
+                onCancelListener()
+            }
+        } finally {
+            if (!imageBitmap.isRecycled) imageBitmap.recycle()
+            if (!maskBitmapTransferred && !maskBitmap.isRecycled) maskBitmap.recycle()
+            super.onDestroy()
+        }
     }
 }
