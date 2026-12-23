@@ -33,7 +33,7 @@ class MainActivity : AppCompatActivity() {
     private fun popView(homeButton: Boolean = false): Boolean {
         if (stack.size <= 1) return false
 
-        val prevFragment = stack.removeLast().second
+        val prevFragment = stack.removeAt(stack.lastIndex).second
         val item = stack.last()
 
         prevFragment.onBack(homeButton)
