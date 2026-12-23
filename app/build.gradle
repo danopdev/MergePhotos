@@ -26,7 +26,7 @@ android {
     defaultConfig {
         applicationId "com.dan.mergephotos"
         minSdkVersion 24
-        targetSdkVersion 30
+        targetSdkVersion 36
         versionCode 22
         versionName '1.22'
 

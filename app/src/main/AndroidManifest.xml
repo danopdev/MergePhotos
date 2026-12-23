@@ -15,6 +15,7 @@
         android:largeHeap="true">
         <activity
             android:name="com.dan.mergephotos.MainActivity"
+            android:exported="true"
             android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
