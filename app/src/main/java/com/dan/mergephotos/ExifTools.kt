@@ -1,10 +1,10 @@
 package com.dan.mergephotos
 
 import android.content.ContentResolver
-import androidx.exifinterface.media.ExifInterface
 import android.net.Uri
-import java.io.File
-import java.lang.Exception
+import android.util.Log
+import androidx.exifinterface.media.ExifInterface
+import java.io.IOException
 
 
 class ExifTools {
@@ -82,25 +82,29 @@ class ExifTools {
             ExifInterface.TAG_XMP,
         )
 
-        fun copyExif(contentResolver: ContentResolver, sourceUri: Uri, destinationFile: File) {
+        fun copyExif(contentResolver: ContentResolver, sourceUri: Uri, destinationUri: Uri) {
             try {
-                contentResolver.openInputStream(sourceUri)?.let { inputStream ->
-                    val exifSource = ExifInterface(inputStream)
-                    val exifDestination = ExifInterface(destinationFile)
+                val inputStream = contentResolver.openInputStream(sourceUri)
+                    ?: throw IOException("Could not open source image")
+                inputStream.use {
+                    val exifSource = ExifInterface(it)
+                    val destinationFile = contentResolver.openFileDescriptor(destinationUri, "rw")
+                        ?: throw IOException("Could not open destination image")
+                    destinationFile.use { descriptor ->
+                        val exifDestination = ExifInterface(descriptor.fileDescriptor)
 
-                    for( tag in EXIF_TAGS ) {
-                        val value = exifSource.getAttribute(tag)
-                        if (null != value) {
-                            exifDestination.setAttribute( tag, value )
+                        for (tag in EXIF_TAGS) {
+                            val value = exifSource.getAttribute(tag)
+                            if (value != null) {
+                                exifDestination.setAttribute(tag, value)
+                            }
                         }
+
+                        exifDestination.saveAttributes()
                     }
-
-                    exifDestination.saveAttributes()
-                    inputStream.close()
-
                 }
-            } catch(e: Exception) {
-                e.printStackTrace()
+            } catch (e: IOException) {
+                Log.w("ExifTools", "Could not copy EXIF metadata", e)
             }
         }
     }

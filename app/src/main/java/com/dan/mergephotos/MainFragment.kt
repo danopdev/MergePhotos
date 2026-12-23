@@ -1,12 +1,14 @@
 package com.dan.mergephotos
 
+import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Bundle
 import android.os.Parcelable
+import android.provider.MediaStore
+import android.util.Log
 import android.view.*
 import android.widget.AdapterView
 import androidx.appcompat.app.AppCompatActivity
@@ -22,7 +24,7 @@ import org.opencv.imgproc.Imgproc.INTER_LANCZOS4
 import org.opencv.imgproc.Imgproc.INTER_NEAREST
 import org.opencv.photo.Photo
 import org.opencv.utils.Converters
-import java.io.File
+import java.io.IOException
 import kotlin.concurrent.timer
 
 class MainFragment(activity: MainActivity) : AppFragment(activity) {
@@ -34,6 +36,7 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
         private const val CACHE_IMAGES_ALIGNED_SUFFIX = ".Aligned"
         private const val CACHE_MASK_SUFFIX = ".Mask"
         private const val CACHE_IMAGES_AVERAGE_SUFFIX = ".Average"
+        private const val LOG_TAG = "MainFragment"
 
         private fun makePanorama(images: List<Mat>, panorama: Mat, projection: Int): Boolean {
             val imagesMat = Converters.vector_Mat_to_Mat(images)
@@ -523,49 +526,106 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
             settings.longexposureAlgorithm = binding.longexposureAlgorithm.selectedItemPosition
             settings.saveProperties()
 
-            val outputExtension = Settings.EXT_JPEG
-
             BusyDialog.show(requireFragmentManager(), "Saving")
 
-            for (outputImage in outputImages) {
-                var fileName = "${outputName}_${name}.${outputExtension}"
-                var file = File(Settings.SAVE_FOLDER, fileName)
-                var counter = 0
-                while (file.exists() && counter < 998) {
-                    counter++
-                    val counterStr = "%03d".format(counter)
-                    fileName = "${outputName}_${name}_${counterStr}.${outputExtension}"
-                    file = File(Settings.SAVE_FOLDER, fileName)
-                }
-
-                try {
-                    file.parentFile?.mkdirs()
-
-                    val bitmap = Bitmap.createBitmap( outputImage.width(), outputImage.height(), Bitmap.Config.ARGB_8888 )
-                    Utils.matToBitmap(outputImage, bitmap)
-                    val outputStream = file.outputStream()
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, settings.jpegQuality, outputStream)
-                    outputStream.close()
-
-                    //copy exif tags
-                    firstSourceUri?.let { uri ->
-                        ExifTools.copyExif(activity.contentResolver, uri, file)
+            try {
+                for (outputImage in outputImages) {
+                    try {
+                        val fileName = nextOutputFileName("${outputName}_${name}")
+                        saveOutputImage(outputImage, fileName)
+                        showToast("Saved to: $fileName")
+                    } catch (e: IOException) {
+                        Log.e(LOG_TAG, "Failed to save merged image", e)
+                        showToast("Save failed: ${e.localizedMessage ?: "I/O error"}")
+                    } catch (e: RuntimeException) {
+                        Log.e(LOG_TAG, "Failed to save merged image", e)
+                        showToast("Save failed: ${e.localizedMessage ?: "unexpected error"}")
                     }
-
-                    //Add it to gallery
-                    MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), null, null)
-
-                } catch (e: Exception) {
-                    e.printStackTrace()
                 }
-
-                if (file.exists()) {
-                    showToast("Saved to: $fileName")
-                } else {
-                    showToast("Save failed")
-                }
+            } finally {
+                BusyDialog.dismiss()
             }
-            BusyDialog.dismiss()
+        }
+    }
+
+    private fun nextOutputFileName(baseName: String): String {
+        val resolver = activity.contentResolver
+        val selection = "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND " +
+            "(${MediaStore.MediaColumns.RELATIVE_PATH}=? OR ${MediaStore.MediaColumns.RELATIVE_PATH}=?)"
+
+        fun exists(displayName: String): Boolean {
+            val cursor = resolver.query(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                arrayOf(MediaStore.MediaColumns._ID),
+                selection,
+                arrayOf(
+                    displayName,
+                    Settings.SAVE_RELATIVE_PATH,
+                    "${Settings.SAVE_RELATIVE_PATH}/"
+                ),
+                null
+            ) ?: throw IOException("Could not check for existing images")
+
+            return cursor.use { it.moveToFirst() }
+        }
+
+        var candidate = "$baseName.${Settings.EXT_JPEG}"
+        if (!exists(candidate)) return candidate
+
+        for (counter in 1..998) {
+            candidate = "${baseName}_${"%03d".format(counter)}.${Settings.EXT_JPEG}"
+            if (!exists(candidate)) return candidate
+        }
+
+        throw IOException("Could not find an available filename")
+    }
+
+    private fun saveOutputImage(outputImage: Mat, fileName: String) {
+        val resolver = activity.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+            put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Settings.SAVE_RELATIVE_PATH)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+            ?: throw IOException("Could not create an image in Pictures")
+        var published = false
+
+        try {
+            val bitmap = Bitmap.createBitmap(
+                outputImage.width(),
+                outputImage.height(),
+                Bitmap.Config.ARGB_8888
+            )
+            try {
+                Utils.matToBitmap(outputImage, bitmap)
+                val outputStream = resolver.openOutputStream(uri)
+                    ?: throw IOException("Could not open the new image for writing")
+                outputStream.use {
+                    if (!bitmap.compress(Bitmap.CompressFormat.JPEG, settings.jpegQuality, it)) {
+                        throw IOException("Could not encode the merged image")
+                    }
+                }
+            } finally {
+                bitmap.recycle()
+            }
+
+            firstSourceUri?.let { sourceUri ->
+                ExifTools.copyExif(resolver, sourceUri, uri)
+            }
+
+            val publishValues = ContentValues().apply {
+                put(MediaStore.MediaColumns.IS_PENDING, 0)
+            }
+            if (resolver.update(uri, publishValues, null, null) != 1) {
+                throw IOException("Could not publish the merged image")
+            }
+            published = true
+        } finally {
+            if (!published) {
+                resolver.delete(uri, null, null)
+            }
         }
     }
 

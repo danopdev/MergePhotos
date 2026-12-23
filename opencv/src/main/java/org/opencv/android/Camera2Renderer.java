@@ -3,8 +3,11 @@ package org.opencv.android;
 import java.util.Arrays;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.graphics.SurfaceTexture;
 import android.hardware.camera2.CameraAccessException;
 import android.hardware.camera2.CameraCaptureSession;
@@ -97,8 +100,14 @@ public class Camera2Renderer extends CameraGLRendererBase {
     }
 
     @Override
+    @SuppressLint("MissingPermission")
     protected void openCamera(int id) {
         Log.i(LOGTAG, "openCamera");
+        if (mView.getContext().checkSelfPermission(Manifest.permission.CAMERA)
+                != PackageManager.PERMISSION_GRANTED) {
+            Log.e(LOGTAG, "Camera permission is not granted");
+            return;
+        }
         CameraManager manager = (CameraManager) mView.getContext().getSystemService(Context.CAMERA_SERVICE);
         try {
             String camList[] = manager.getCameraIdList();
