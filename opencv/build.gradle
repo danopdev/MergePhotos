@@ -1,8 +1,8 @@
 apply plugin: 'com.android.library'
 
 android {
-    compileSdkVersion 30
-    buildToolsVersion "30.0.2"
+    namespace 'org.opencv'
+    compileSdkVersion 34
 
     defaultConfig {
         minSdkVersion 24
