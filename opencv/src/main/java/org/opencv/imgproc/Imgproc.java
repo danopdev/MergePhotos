@@ -62,7 +62,8 @@ public class Imgproc {
             CV_THRESH_TOZERO_INV = 4,
             CV_THRESH_MASK = 7,
             CV_THRESH_OTSU = 8,
-            CV_THRESH_TRIANGLE = 16;
+            CV_THRESH_TRIANGLE = 16,
+            CV_THRESH_DRYRUN = 128;
 
 
     // C++: enum <unnamed>
@@ -74,6 +75,7 @@ public class Imgproc {
             CV_mRGBA2RGBA = 126,
             CV_WARP_FILL_OUTLIERS = 8,
             CV_WARP_INVERSE_MAP = 16,
+            CV_WARP_RELATIVE_MAP = 32,
             CV_CHAIN_CODE = 0,
             CV_LINK_RUNS = 5,
             CV_POLY_APPROX_DP = 0,
@@ -114,6 +116,7 @@ public class Imgproc {
             CV_SHAPE_RECT = 0,
             CV_SHAPE_CROSS = 1,
             CV_SHAPE_ELLIPSE = 2,
+            CV_SHAPE_DIAMOND = 3,
             CV_SHAPE_CUSTOM = 100;
 
 
@@ -375,7 +378,35 @@ public class Imgproc {
             COLOR_BayerGB2RGBA = COLOR_BayerGR2BGRA,
             COLOR_BayerRG2RGBA = COLOR_BayerBG2BGRA,
             COLOR_BayerGR2RGBA = COLOR_BayerGB2BGRA,
-            COLOR_COLORCVT_MAX = 143;
+            COLOR_RGB2YUV_UYVY = 143,
+            COLOR_BGR2YUV_UYVY = 144,
+            COLOR_RGB2YUV_Y422 = COLOR_RGB2YUV_UYVY,
+            COLOR_BGR2YUV_Y422 = COLOR_BGR2YUV_UYVY,
+            COLOR_RGB2YUV_UYNV = COLOR_RGB2YUV_UYVY,
+            COLOR_BGR2YUV_UYNV = COLOR_BGR2YUV_UYVY,
+            COLOR_RGBA2YUV_UYVY = 145,
+            COLOR_BGRA2YUV_UYVY = 146,
+            COLOR_RGBA2YUV_Y422 = COLOR_RGBA2YUV_UYVY,
+            COLOR_BGRA2YUV_Y422 = COLOR_BGRA2YUV_UYVY,
+            COLOR_RGBA2YUV_UYNV = COLOR_RGBA2YUV_UYVY,
+            COLOR_BGRA2YUV_UYNV = COLOR_BGRA2YUV_UYVY,
+            COLOR_RGB2YUV_YUY2 = 147,
+            COLOR_BGR2YUV_YUY2 = 148,
+            COLOR_RGB2YUV_YVYU = 149,
+            COLOR_BGR2YUV_YVYU = 150,
+            COLOR_RGB2YUV_YUYV = COLOR_RGB2YUV_YUY2,
+            COLOR_BGR2YUV_YUYV = COLOR_BGR2YUV_YUY2,
+            COLOR_RGB2YUV_YUNV = COLOR_RGB2YUV_YUY2,
+            COLOR_BGR2YUV_YUNV = COLOR_BGR2YUV_YUY2,
+            COLOR_RGBA2YUV_YUY2 = 151,
+            COLOR_BGRA2YUV_YUY2 = 152,
+            COLOR_RGBA2YUV_YVYU = 153,
+            COLOR_BGRA2YUV_YVYU = 154,
+            COLOR_RGBA2YUV_YUYV = COLOR_RGBA2YUV_YUY2,
+            COLOR_BGRA2YUV_YUYV = COLOR_BGRA2YUV_YUY2,
+            COLOR_RGBA2YUV_YUNV = COLOR_RGBA2YUV_YUY2,
+            COLOR_BGRA2YUV_YUNV = COLOR_BGRA2YUV_YUY2,
+            COLOR_COLORCVT_MAX = 155;
 
 
     // C++: enum ColormapTypes (cv.ColormapTypes)
@@ -524,7 +555,8 @@ public class Imgproc {
             INTER_NEAREST_EXACT = 6,
             INTER_MAX = 7,
             WARP_FILL_OUTLIERS = 8,
-            WARP_INVERSE_MAP = 16;
+            WARP_INVERSE_MAP = 16,
+            WARP_RELATIVE_MAP = 32;
 
 
     // C++: enum InterpolationMasks (cv.InterpolationMasks)
@@ -565,7 +597,8 @@ public class Imgproc {
     public static final int
             MORPH_RECT = 0,
             MORPH_CROSS = 1,
-            MORPH_ELLIPSE = 2;
+            MORPH_ELLIPSE = 2,
+            MORPH_DIAMOND = 3;
 
 
     // C++: enum MorphTypes (cv.MorphTypes)
@@ -627,7 +660,8 @@ public class Imgproc {
             THRESH_TOZERO_INV = 4,
             THRESH_MASK = 7,
             THRESH_OTSU = 8,
-            THRESH_TRIANGLE = 16;
+            THRESH_TRIANGLE = 16,
+            THRESH_DRYRUN = 128;
 
 
     // C++: enum WarpPolarMode (cv.WarpPolarMode)
@@ -916,7 +950,7 @@ public class Imgproc {
      * Returns Gabor filter coefficients.
      *
      * For more details about gabor filter equations and parameters, see: [Gabor
-     * Filter](http://en.wikipedia.org/wiki/Gabor_filter).
+     * Filter](https://en.wikipedia.org/wiki/Gabor_filter).
      *
      * @param ksize Size of the filter returned.
      * @param sigma Standard deviation of the gaussian envelope.
@@ -935,7 +969,7 @@ public class Imgproc {
      * Returns Gabor filter coefficients.
      *
      * For more details about gabor filter equations and parameters, see: [Gabor
-     * Filter](http://en.wikipedia.org/wiki/Gabor_filter).
+     * Filter](https://en.wikipedia.org/wiki/Gabor_filter).
      *
      * @param ksize Size of the filter returned.
      * @param sigma Standard deviation of the gaussian envelope.
@@ -953,7 +987,7 @@ public class Imgproc {
      * Returns Gabor filter coefficients.
      *
      * For more details about gabor filter equations and parameters, see: [Gabor
-     * Filter](http://en.wikipedia.org/wiki/Gabor_filter).
+     * Filter](https://en.wikipedia.org/wiki/Gabor_filter).
      *
      * @param ksize Size of the filter returned.
      * @param sigma Standard deviation of the gaussian envelope.
@@ -1034,8 +1068,34 @@ public class Imgproc {
 
 
     //
-    // C++:  void cv::GaussianBlur(Mat src, Mat& dst, Size ksize, double sigmaX, double sigmaY = 0, int borderType = BORDER_DEFAULT)
+    // C++:  void cv::GaussianBlur(Mat src, Mat& dst, Size ksize, double sigmaX, double sigmaY = 0, int borderType = BORDER_DEFAULT, AlgorithmHint hint = cv::ALGO_HINT_DEFAULT)
     //
+
+    /**
+     * Blurs an image using a Gaussian filter.
+     *
+     * The function convolves the source image with the specified Gaussian kernel. In-place filtering is
+     * supported.
+     *
+     * @param src input image; the image can have any number of channels, which are processed
+     * independently, but the depth should be CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
+     * @param dst output image of the same size and type as src.
+     * @param ksize Gaussian kernel size. ksize.width and ksize.height can differ but they both must be
+     * positive and odd. Or, they can be zero's and then they are computed from sigma.
+     * @param sigmaX Gaussian kernel standard deviation in X direction.
+     * @param sigmaY Gaussian kernel standard deviation in Y direction; if sigmaY is zero, it is set to be
+     * equal to sigmaX, if both sigmas are zeros, they are computed from ksize.width and ksize.height,
+     * respectively (see #getGaussianKernel for details); to fully control the result regardless of
+     * possible future modifications of all this semantics, it is recommended to specify all of ksize,
+     * sigmaX, and sigmaY.
+     * @param borderType pixel extrapolation method, see #BorderTypes. #BORDER_WRAP is not supported.
+     * @param hint Implementation modfication flags. See #AlgorithmHint
+     *
+     * SEE:  sepFilter2D, filter2D, blur, boxFilter, bilateralFilter, medianBlur
+     */
+    public static void GaussianBlur(Mat src, Mat dst, Size ksize, double sigmaX, double sigmaY, int borderType, int hint) {
+        GaussianBlur_0(src.nativeObj, dst.nativeObj, ksize.width, ksize.height, sigmaX, sigmaY, borderType, hint);
+    }
 
     /**
      * Blurs an image using a Gaussian filter.
@@ -1059,7 +1119,7 @@ public class Imgproc {
      * SEE:  sepFilter2D, filter2D, blur, boxFilter, bilateralFilter, medianBlur
      */
     public static void GaussianBlur(Mat src, Mat dst, Size ksize, double sigmaX, double sigmaY, int borderType) {
-        GaussianBlur_0(src.nativeObj, dst.nativeObj, ksize.width, ksize.height, sigmaX, sigmaY, borderType);
+        GaussianBlur_1(src.nativeObj, dst.nativeObj, ksize.width, ksize.height, sigmaX, sigmaY, borderType);
     }
 
     /**
@@ -1083,7 +1143,7 @@ public class Imgproc {
      * SEE:  sepFilter2D, filter2D, blur, boxFilter, bilateralFilter, medianBlur
      */
     public static void GaussianBlur(Mat src, Mat dst, Size ksize, double sigmaX, double sigmaY) {
-        GaussianBlur_1(src.nativeObj, dst.nativeObj, ksize.width, ksize.height, sigmaX, sigmaY);
+        GaussianBlur_2(src.nativeObj, dst.nativeObj, ksize.width, ksize.height, sigmaX, sigmaY);
     }
 
     /**
@@ -1106,7 +1166,7 @@ public class Imgproc {
      * SEE:  sepFilter2D, filter2D, blur, boxFilter, bilateralFilter, medianBlur
      */
     public static void GaussianBlur(Mat src, Mat dst, Size ksize, double sigmaX) {
-        GaussianBlur_2(src.nativeObj, dst.nativeObj, ksize.width, ksize.height, sigmaX);
+        GaussianBlur_3(src.nativeObj, dst.nativeObj, ksize.width, ksize.height, sigmaX);
     }
 
 
@@ -1118,7 +1178,7 @@ public class Imgproc {
      * Applies the bilateral filter to an image.
      *
      * The function applies bilateral filtering to the input image, as described in
-     * http://www.dai.ed.ac.uk/CVonline/LOCAL_COPIES/MANDUCHI1/Bilateral_Filtering.html
+     * https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/MANDUCHI1/Bilateral_Filtering.html
      * bilateralFilter can reduce unwanted noise very well while keeping edges fairly sharp. However, it is
      * very slow compared to most filters.
      *
@@ -1151,7 +1211,7 @@ public class Imgproc {
      * Applies the bilateral filter to an image.
      *
      * The function applies bilateral filtering to the input image, as described in
-     * http://www.dai.ed.ac.uk/CVonline/LOCAL_COPIES/MANDUCHI1/Bilateral_Filtering.html
+     * https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/MANDUCHI1/Bilateral_Filtering.html
      * bilateralFilter can reduce unwanted noise very well while keeping edges fairly sharp. However, it is
      * very slow compared to most filters.
      *
@@ -1454,6 +1514,31 @@ public class Imgproc {
      */
     public static void blur(Mat src, Mat dst, Size ksize) {
         blur_2(src.nativeObj, dst.nativeObj, ksize.width, ksize.height);
+    }
+
+
+    //
+    // C++:  void cv::stackBlur(Mat src, Mat& dst, Size ksize)
+    //
+
+    /**
+     * Blurs an image using the stackBlur.
+     *
+     * The function applies and stackBlur to an image.
+     * stackBlur can generate similar results as Gaussian blur, and the time consumption does not increase with the increase of kernel size.
+     * It creates a kind of moving stack of colors whilst scanning through the image. Thereby it just has to add one new block of color to the right side
+     * of the stack and remove the leftmost color. The remaining colors on the topmost layer of the stack are either added on or reduced by one,
+     * depending on if they are on the right or on the left side of the stack. The only supported borderType is BORDER_REPLICATE.
+     * Original paper was proposed by Mario Klingemann, which can be found https://underdestruction.com/2004/02/25/stackblur-2004.
+     *
+     * @param src input image. The number of channels can be arbitrary, but the depth should be one of
+     * CV_8U, CV_16U, CV_16S or CV_32F.
+     * @param dst output image of the same size and type as src.
+     * @param ksize stack-blurring kernel size. The ksize.width and ksize.height can differ but they both must be
+     * positive and odd.
+     */
+    public static void stackBlur(Mat src, Mat dst, Size ksize) {
+        stackBlur_0(src.nativeObj, dst.nativeObj, ksize.width, ksize.height);
     }
 
 
@@ -2110,7 +2195,7 @@ public class Imgproc {
      *
      * @param src Source image.
      * @param dst Destination image of the same size and the same number of channels as src .
-     * @param ddepth Desired depth of the destination image.
+     * @param ddepth Desired depth of the destination image, see REF: filter_depths "combinations".
      * @param ksize Aperture size used to compute the second-derivative filters. See #getDerivKernels for
      * details. The size must be positive and odd.
      * @param scale Optional scale factor for the computed Laplacian values. By default, no scaling is
@@ -2138,7 +2223,7 @@ public class Imgproc {
      *
      * @param src Source image.
      * @param dst Destination image of the same size and the same number of channels as src .
-     * @param ddepth Desired depth of the destination image.
+     * @param ddepth Desired depth of the destination image, see REF: filter_depths "combinations".
      * @param ksize Aperture size used to compute the second-derivative filters. See #getDerivKernels for
      * details. The size must be positive and odd.
      * @param scale Optional scale factor for the computed Laplacian values. By default, no scaling is
@@ -2165,7 +2250,7 @@ public class Imgproc {
      *
      * @param src Source image.
      * @param dst Destination image of the same size and the same number of channels as src .
-     * @param ddepth Desired depth of the destination image.
+     * @param ddepth Desired depth of the destination image, see REF: filter_depths "combinations".
      * @param ksize Aperture size used to compute the second-derivative filters. See #getDerivKernels for
      * details. The size must be positive and odd.
      * @param scale Optional scale factor for the computed Laplacian values. By default, no scaling is
@@ -2191,7 +2276,7 @@ public class Imgproc {
      *
      * @param src Source image.
      * @param dst Destination image of the same size and the same number of channels as src .
-     * @param ddepth Desired depth of the destination image.
+     * @param ddepth Desired depth of the destination image, see REF: filter_depths "combinations".
      * @param ksize Aperture size used to compute the second-derivative filters. See #getDerivKernels for
      * details. The size must be positive and odd.
      * applied. See #getDerivKernels for details.
@@ -2216,7 +2301,7 @@ public class Imgproc {
      *
      * @param src Source image.
      * @param dst Destination image of the same size and the same number of channels as src .
-     * @param ddepth Desired depth of the destination image.
+     * @param ddepth Desired depth of the destination image, see REF: filter_depths "combinations".
      * details. The size must be positive and odd.
      * applied. See #getDerivKernels for details.
      * SEE:  Sobel, Scharr
@@ -2236,7 +2321,7 @@ public class Imgproc {
      * The function finds edges in the input image and marks them in the output map edges using the
      * Canny algorithm. The smallest value between threshold1 and threshold2 is used for edge linking. The
      * largest value is used to find initial segments of strong edges. See
-     * &lt;http://en.wikipedia.org/wiki/Canny_edge_detector&gt;
+     * &lt;https://en.wikipedia.org/wiki/Canny_edge_detector&gt;
      *
      * @param image 8-bit input image.
      * @param edges output edge map; single channels 8-bit image, which has the same size as image .
@@ -2258,7 +2343,7 @@ public class Imgproc {
      * The function finds edges in the input image and marks them in the output map edges using the
      * Canny algorithm. The smallest value between threshold1 and threshold2 is used for edge linking. The
      * largest value is used to find initial segments of strong edges. See
-     * &lt;http://en.wikipedia.org/wiki/Canny_edge_detector&gt;
+     * &lt;https://en.wikipedia.org/wiki/Canny_edge_detector&gt;
      *
      * @param image 8-bit input image.
      * @param edges output edge map; single channels 8-bit image, which has the same size as image .
@@ -2279,7 +2364,7 @@ public class Imgproc {
      * The function finds edges in the input image and marks them in the output map edges using the
      * Canny algorithm. The smallest value between threshold1 and threshold2 is used for edge linking. The
      * largest value is used to find initial segments of strong edges. See
-     * &lt;http://en.wikipedia.org/wiki/Canny_edge_detector&gt;
+     * &lt;https://en.wikipedia.org/wiki/Canny_edge_detector&gt;
      *
      * @param image 8-bit input image.
      * @param edges output edge map; single channels 8-bit image, which has the same size as image .
@@ -3102,152 +3187,190 @@ public class Imgproc {
 
 
     //
-    // C++:  void cv::HoughLines(Mat image, Mat& lines, double rho, double theta, int threshold, double srn = 0, double stn = 0, double min_theta = 0, double max_theta = CV_PI)
+    // C++:  void cv::HoughLines(Mat image, Mat& lines, double rho, double theta, int threshold, double srn = 0, double stn = 0, double min_theta = 0, double max_theta = CV_PI, bool use_edgeval = false)
     //
 
     /**
      * Finds lines in a binary image using the standard Hough transform.
      *
      * The function implements the standard or standard multi-scale Hough transform algorithm for line
-     * detection. See &lt;http://homepages.inf.ed.ac.uk/rbf/HIPR2/hough.htm&gt; for a good explanation of Hough
+     * detection. See &lt;https://homepages.inf.ed.ac.uk/rbf/HIPR2/hough.htm&gt; for a good explanation of Hough
      * transform.
      *
      * @param image 8-bit, single-channel binary source image. The image may be modified by the function.
      * @param lines Output vector of lines. Each line is represented by a 2 or 3 element vector
-     * \((\rho, \theta)\) or \((\rho, \theta, \textrm{votes})\) . \(\rho\) is the distance from the coordinate origin \((0,0)\) (top-left corner of
-     * the image). \(\theta\) is the line rotation angle in radians (
-     * \(0 \sim \textrm{vertical line}, \pi/2 \sim \textrm{horizontal line}\) ).
+     * \((\rho, \theta)\) or \((\rho, \theta, \textrm{votes})\), where \(\rho\) is the distance from
+     * the coordinate origin \((0,0)\) (top-left corner of the image), \(\theta\) is the line rotation
+     * angle in radians ( \(0 \sim \textrm{vertical line}, \pi/2 \sim \textrm{horizontal line}\) ), and
      * \(\textrm{votes}\) is the value of accumulator.
      * @param rho Distance resolution of the accumulator in pixels.
      * @param theta Angle resolution of the accumulator in radians.
-     * @param threshold Accumulator threshold parameter. Only those lines are returned that get enough
+     * @param threshold %Accumulator threshold parameter. Only those lines are returned that get enough
      * votes ( \(&gt;\texttt{threshold}\) ).
-     * @param srn For the multi-scale Hough transform, it is a divisor for the distance resolution rho .
+     * @param srn For the multi-scale Hough transform, it is a divisor for the distance resolution rho.
      * The coarse accumulator distance resolution is rho and the accurate accumulator resolution is
-     * rho/srn . If both srn=0 and stn=0 , the classical Hough transform is used. Otherwise, both these
+     * rho/srn. If both srn=0 and stn=0, the classical Hough transform is used. Otherwise, both these
      * parameters should be positive.
      * @param stn For the multi-scale Hough transform, it is a divisor for the distance resolution theta.
      * @param min_theta For standard and multi-scale Hough transform, minimum angle to check for lines.
      * Must fall between 0 and max_theta.
-     * @param max_theta For standard and multi-scale Hough transform, maximum angle to check for lines.
-     * Must fall between min_theta and CV_PI.
+     * @param max_theta For standard and multi-scale Hough transform, an upper bound for the angle.
+     * Must fall between min_theta and CV_PI. The actual maximum angle in the accumulator may be slightly
+     * less than max_theta, depending on the parameters min_theta and theta.
+     * @param use_edgeval True if you want to use weighted Hough transform.
+     */
+    public static void HoughLines(Mat image, Mat lines, double rho, double theta, int threshold, double srn, double stn, double min_theta, double max_theta, boolean use_edgeval) {
+        HoughLines_0(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn, min_theta, max_theta, use_edgeval);
+    }
+
+    /**
+     * Finds lines in a binary image using the standard Hough transform.
+     *
+     * The function implements the standard or standard multi-scale Hough transform algorithm for line
+     * detection. See &lt;https://homepages.inf.ed.ac.uk/rbf/HIPR2/hough.htm&gt; for a good explanation of Hough
+     * transform.
+     *
+     * @param image 8-bit, single-channel binary source image. The image may be modified by the function.
+     * @param lines Output vector of lines. Each line is represented by a 2 or 3 element vector
+     * \((\rho, \theta)\) or \((\rho, \theta, \textrm{votes})\), where \(\rho\) is the distance from
+     * the coordinate origin \((0,0)\) (top-left corner of the image), \(\theta\) is the line rotation
+     * angle in radians ( \(0 \sim \textrm{vertical line}, \pi/2 \sim \textrm{horizontal line}\) ), and
+     * \(\textrm{votes}\) is the value of accumulator.
+     * @param rho Distance resolution of the accumulator in pixels.
+     * @param theta Angle resolution of the accumulator in radians.
+     * @param threshold %Accumulator threshold parameter. Only those lines are returned that get enough
+     * votes ( \(&gt;\texttt{threshold}\) ).
+     * @param srn For the multi-scale Hough transform, it is a divisor for the distance resolution rho.
+     * The coarse accumulator distance resolution is rho and the accurate accumulator resolution is
+     * rho/srn. If both srn=0 and stn=0, the classical Hough transform is used. Otherwise, both these
+     * parameters should be positive.
+     * @param stn For the multi-scale Hough transform, it is a divisor for the distance resolution theta.
+     * @param min_theta For standard and multi-scale Hough transform, minimum angle to check for lines.
+     * Must fall between 0 and max_theta.
+     * @param max_theta For standard and multi-scale Hough transform, an upper bound for the angle.
+     * Must fall between min_theta and CV_PI. The actual maximum angle in the accumulator may be slightly
+     * less than max_theta, depending on the parameters min_theta and theta.
      */
     public static void HoughLines(Mat image, Mat lines, double rho, double theta, int threshold, double srn, double stn, double min_theta, double max_theta) {
-        HoughLines_0(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn, min_theta, max_theta);
+        HoughLines_1(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn, min_theta, max_theta);
     }
 
     /**
      * Finds lines in a binary image using the standard Hough transform.
      *
      * The function implements the standard or standard multi-scale Hough transform algorithm for line
-     * detection. See &lt;http://homepages.inf.ed.ac.uk/rbf/HIPR2/hough.htm&gt; for a good explanation of Hough
+     * detection. See &lt;https://homepages.inf.ed.ac.uk/rbf/HIPR2/hough.htm&gt; for a good explanation of Hough
      * transform.
      *
      * @param image 8-bit, single-channel binary source image. The image may be modified by the function.
      * @param lines Output vector of lines. Each line is represented by a 2 or 3 element vector
-     * \((\rho, \theta)\) or \((\rho, \theta, \textrm{votes})\) . \(\rho\) is the distance from the coordinate origin \((0,0)\) (top-left corner of
-     * the image). \(\theta\) is the line rotation angle in radians (
-     * \(0 \sim \textrm{vertical line}, \pi/2 \sim \textrm{horizontal line}\) ).
+     * \((\rho, \theta)\) or \((\rho, \theta, \textrm{votes})\), where \(\rho\) is the distance from
+     * the coordinate origin \((0,0)\) (top-left corner of the image), \(\theta\) is the line rotation
+     * angle in radians ( \(0 \sim \textrm{vertical line}, \pi/2 \sim \textrm{horizontal line}\) ), and
      * \(\textrm{votes}\) is the value of accumulator.
      * @param rho Distance resolution of the accumulator in pixels.
      * @param theta Angle resolution of the accumulator in radians.
-     * @param threshold Accumulator threshold parameter. Only those lines are returned that get enough
+     * @param threshold %Accumulator threshold parameter. Only those lines are returned that get enough
      * votes ( \(&gt;\texttt{threshold}\) ).
-     * @param srn For the multi-scale Hough transform, it is a divisor for the distance resolution rho .
+     * @param srn For the multi-scale Hough transform, it is a divisor for the distance resolution rho.
      * The coarse accumulator distance resolution is rho and the accurate accumulator resolution is
-     * rho/srn . If both srn=0 and stn=0 , the classical Hough transform is used. Otherwise, both these
+     * rho/srn. If both srn=0 and stn=0, the classical Hough transform is used. Otherwise, both these
      * parameters should be positive.
      * @param stn For the multi-scale Hough transform, it is a divisor for the distance resolution theta.
      * @param min_theta For standard and multi-scale Hough transform, minimum angle to check for lines.
      * Must fall between 0 and max_theta.
-     * Must fall between min_theta and CV_PI.
+     * Must fall between min_theta and CV_PI. The actual maximum angle in the accumulator may be slightly
+     * less than max_theta, depending on the parameters min_theta and theta.
      */
     public static void HoughLines(Mat image, Mat lines, double rho, double theta, int threshold, double srn, double stn, double min_theta) {
-        HoughLines_1(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn, min_theta);
+        HoughLines_2(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn, min_theta);
     }
 
     /**
      * Finds lines in a binary image using the standard Hough transform.
      *
      * The function implements the standard or standard multi-scale Hough transform algorithm for line
-     * detection. See &lt;http://homepages.inf.ed.ac.uk/rbf/HIPR2/hough.htm&gt; for a good explanation of Hough
+     * detection. See &lt;https://homepages.inf.ed.ac.uk/rbf/HIPR2/hough.htm&gt; for a good explanation of Hough
      * transform.
      *
      * @param image 8-bit, single-channel binary source image. The image may be modified by the function.
      * @param lines Output vector of lines. Each line is represented by a 2 or 3 element vector
-     * \((\rho, \theta)\) or \((\rho, \theta, \textrm{votes})\) . \(\rho\) is the distance from the coordinate origin \((0,0)\) (top-left corner of
-     * the image). \(\theta\) is the line rotation angle in radians (
-     * \(0 \sim \textrm{vertical line}, \pi/2 \sim \textrm{horizontal line}\) ).
+     * \((\rho, \theta)\) or \((\rho, \theta, \textrm{votes})\), where \(\rho\) is the distance from
+     * the coordinate origin \((0,0)\) (top-left corner of the image), \(\theta\) is the line rotation
+     * angle in radians ( \(0 \sim \textrm{vertical line}, \pi/2 \sim \textrm{horizontal line}\) ), and
      * \(\textrm{votes}\) is the value of accumulator.
      * @param rho Distance resolution of the accumulator in pixels.
      * @param theta Angle resolution of the accumulator in radians.
-     * @param threshold Accumulator threshold parameter. Only those lines are returned that get enough
+     * @param threshold %Accumulator threshold parameter. Only those lines are returned that get enough
      * votes ( \(&gt;\texttt{threshold}\) ).
-     * @param srn For the multi-scale Hough transform, it is a divisor for the distance resolution rho .
+     * @param srn For the multi-scale Hough transform, it is a divisor for the distance resolution rho.
      * The coarse accumulator distance resolution is rho and the accurate accumulator resolution is
-     * rho/srn . If both srn=0 and stn=0 , the classical Hough transform is used. Otherwise, both these
+     * rho/srn. If both srn=0 and stn=0, the classical Hough transform is used. Otherwise, both these
      * parameters should be positive.
      * @param stn For the multi-scale Hough transform, it is a divisor for the distance resolution theta.
      * Must fall between 0 and max_theta.
-     * Must fall between min_theta and CV_PI.
+     * Must fall between min_theta and CV_PI. The actual maximum angle in the accumulator may be slightly
+     * less than max_theta, depending on the parameters min_theta and theta.
      */
     public static void HoughLines(Mat image, Mat lines, double rho, double theta, int threshold, double srn, double stn) {
-        HoughLines_2(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn);
+        HoughLines_3(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn);
     }
 
     /**
      * Finds lines in a binary image using the standard Hough transform.
      *
      * The function implements the standard or standard multi-scale Hough transform algorithm for line
-     * detection. See &lt;http://homepages.inf.ed.ac.uk/rbf/HIPR2/hough.htm&gt; for a good explanation of Hough
+     * detection. See &lt;https://homepages.inf.ed.ac.uk/rbf/HIPR2/hough.htm&gt; for a good explanation of Hough
      * transform.
      *
      * @param image 8-bit, single-channel binary source image. The image may be modified by the function.
      * @param lines Output vector of lines. Each line is represented by a 2 or 3 element vector
-     * \((\rho, \theta)\) or \((\rho, \theta, \textrm{votes})\) . \(\rho\) is the distance from the coordinate origin \((0,0)\) (top-left corner of
-     * the image). \(\theta\) is the line rotation angle in radians (
-     * \(0 \sim \textrm{vertical line}, \pi/2 \sim \textrm{horizontal line}\) ).
+     * \((\rho, \theta)\) or \((\rho, \theta, \textrm{votes})\), where \(\rho\) is the distance from
+     * the coordinate origin \((0,0)\) (top-left corner of the image), \(\theta\) is the line rotation
+     * angle in radians ( \(0 \sim \textrm{vertical line}, \pi/2 \sim \textrm{horizontal line}\) ), and
      * \(\textrm{votes}\) is the value of accumulator.
      * @param rho Distance resolution of the accumulator in pixels.
      * @param theta Angle resolution of the accumulator in radians.
-     * @param threshold Accumulator threshold parameter. Only those lines are returned that get enough
+     * @param threshold %Accumulator threshold parameter. Only those lines are returned that get enough
      * votes ( \(&gt;\texttt{threshold}\) ).
-     * @param srn For the multi-scale Hough transform, it is a divisor for the distance resolution rho .
+     * @param srn For the multi-scale Hough transform, it is a divisor for the distance resolution rho.
      * The coarse accumulator distance resolution is rho and the accurate accumulator resolution is
-     * rho/srn . If both srn=0 and stn=0 , the classical Hough transform is used. Otherwise, both these
+     * rho/srn. If both srn=0 and stn=0, the classical Hough transform is used. Otherwise, both these
      * parameters should be positive.
      * Must fall between 0 and max_theta.
-     * Must fall between min_theta and CV_PI.
+     * Must fall between min_theta and CV_PI. The actual maximum angle in the accumulator may be slightly
+     * less than max_theta, depending on the parameters min_theta and theta.
      */
     public static void HoughLines(Mat image, Mat lines, double rho, double theta, int threshold, double srn) {
-        HoughLines_3(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn);
+        HoughLines_4(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn);
     }
 
     /**
      * Finds lines in a binary image using the standard Hough transform.
      *
      * The function implements the standard or standard multi-scale Hough transform algorithm for line
-     * detection. See &lt;http://homepages.inf.ed.ac.uk/rbf/HIPR2/hough.htm&gt; for a good explanation of Hough
+     * detection. See &lt;https://homepages.inf.ed.ac.uk/rbf/HIPR2/hough.htm&gt; for a good explanation of Hough
      * transform.
      *
      * @param image 8-bit, single-channel binary source image. The image may be modified by the function.
      * @param lines Output vector of lines. Each line is represented by a 2 or 3 element vector
-     * \((\rho, \theta)\) or \((\rho, \theta, \textrm{votes})\) . \(\rho\) is the distance from the coordinate origin \((0,0)\) (top-left corner of
-     * the image). \(\theta\) is the line rotation angle in radians (
-     * \(0 \sim \textrm{vertical line}, \pi/2 \sim \textrm{horizontal line}\) ).
+     * \((\rho, \theta)\) or \((\rho, \theta, \textrm{votes})\), where \(\rho\) is the distance from
+     * the coordinate origin \((0,0)\) (top-left corner of the image), \(\theta\) is the line rotation
+     * angle in radians ( \(0 \sim \textrm{vertical line}, \pi/2 \sim \textrm{horizontal line}\) ), and
      * \(\textrm{votes}\) is the value of accumulator.
      * @param rho Distance resolution of the accumulator in pixels.
      * @param theta Angle resolution of the accumulator in radians.
-     * @param threshold Accumulator threshold parameter. Only those lines are returned that get enough
+     * @param threshold %Accumulator threshold parameter. Only those lines are returned that get enough
      * votes ( \(&gt;\texttt{threshold}\) ).
      * The coarse accumulator distance resolution is rho and the accurate accumulator resolution is
-     * rho/srn . If both srn=0 and stn=0 , the classical Hough transform is used. Otherwise, both these
+     * rho/srn. If both srn=0 and stn=0, the classical Hough transform is used. Otherwise, both these
      * parameters should be positive.
      * Must fall between 0 and max_theta.
-     * Must fall between min_theta and CV_PI.
+     * Must fall between min_theta and CV_PI. The actual maximum angle in the accumulator may be slightly
+     * less than max_theta, depending on the parameters min_theta and theta.
      */
     public static void HoughLines(Mat image, Mat lines, double rho, double theta, int threshold) {
-        HoughLines_4(image.nativeObj, lines.nativeObj, rho, theta, threshold);
+        HoughLines_5(image.nativeObj, lines.nativeObj, rho, theta, threshold);
     }
 
 
@@ -3277,7 +3400,7 @@ public class Imgproc {
      * line segment.
      * @param rho Distance resolution of the accumulator in pixels.
      * @param theta Angle resolution of the accumulator in radians.
-     * @param threshold Accumulator threshold parameter. Only those lines are returned that get enough
+     * @param threshold %Accumulator threshold parameter. Only those lines are returned that get enough
      * votes ( \(&gt;\texttt{threshold}\) ).
      * @param minLineLength Minimum line length. Line segments shorter than that are rejected.
      * @param maxLineGap Maximum allowed gap between points on the same line to link them.
@@ -3310,7 +3433,7 @@ public class Imgproc {
      * line segment.
      * @param rho Distance resolution of the accumulator in pixels.
      * @param theta Angle resolution of the accumulator in radians.
-     * @param threshold Accumulator threshold parameter. Only those lines are returned that get enough
+     * @param threshold %Accumulator threshold parameter. Only those lines are returned that get enough
      * votes ( \(&gt;\texttt{threshold}\) ).
      * @param minLineLength Minimum line length. Line segments shorter than that are rejected.
      *
@@ -3342,7 +3465,7 @@ public class Imgproc {
      * line segment.
      * @param rho Distance resolution of the accumulator in pixels.
      * @param theta Angle resolution of the accumulator in radians.
-     * @param threshold Accumulator threshold parameter. Only those lines are returned that get enough
+     * @param threshold %Accumulator threshold parameter. Only those lines are returned that get enough
      * votes ( \(&gt;\texttt{threshold}\) ).
      *
      * SEE: LineSegmentDetector
@@ -3365,13 +3488,14 @@ public class Imgproc {
      * @param lines Output vector of found lines. Each vector is encoded as a vector&lt;Vec3d&gt; \((votes, rho, theta)\).
      * The larger the value of 'votes', the higher the reliability of the Hough line.
      * @param lines_max Max count of Hough lines.
-     * @param threshold Accumulator threshold parameter. Only those lines are returned that get enough
+     * @param threshold %Accumulator threshold parameter. Only those lines are returned that get enough
      * votes ( \(&gt;\texttt{threshold}\) ).
      * @param min_rho Minimum value for \(\rho\) for the accumulator (Note: \(\rho\) can be negative. The absolute value \(|\rho|\) is the distance of a line to the origin.).
      * @param max_rho Maximum value for \(\rho\) for the accumulator.
      * @param rho_step Distance resolution of the accumulator.
      * @param min_theta Minimum angle value of the accumulator in radians.
-     * @param max_theta Maximum angle value of the accumulator in radians.
+     * @param max_theta Upper bound for the angle value of the accumulator in radians. The actual maximum
+     * angle may be slightly less than max_theta, depending on the parameters min_theta and theta_step.
      * @param theta_step Angle resolution of the accumulator in radians.
      */
     public static void HoughLinesPointSet(Mat point, Mat lines, int lines_max, int threshold, double min_rho, double max_rho, double rho_step, double min_theta, double max_theta, double theta_step) {
@@ -3413,7 +3537,7 @@ public class Imgproc {
      * @param param1 First method-specific parameter. In case of #HOUGH_GRADIENT and #HOUGH_GRADIENT_ALT,
      * it is the higher threshold of the two passed to the Canny edge detector (the lower one is twice smaller).
      * Note that #HOUGH_GRADIENT_ALT uses #Scharr algorithm to compute image derivatives, so the threshold value
-     * shough normally be higher, such as 300 or normally exposed and contrasty images.
+     * should normally be higher, such as 300 or normally exposed and contrasty images.
      * @param param2 Second method-specific parameter. In case of #HOUGH_GRADIENT, it is the
      * accumulator threshold for the circle centers at the detection stage. The smaller it is, the more
      * false circles may be detected. Circles, corresponding to the larger accumulator values, will be
@@ -3461,7 +3585,7 @@ public class Imgproc {
      * @param param1 First method-specific parameter. In case of #HOUGH_GRADIENT and #HOUGH_GRADIENT_ALT,
      * it is the higher threshold of the two passed to the Canny edge detector (the lower one is twice smaller).
      * Note that #HOUGH_GRADIENT_ALT uses #Scharr algorithm to compute image derivatives, so the threshold value
-     * shough normally be higher, such as 300 or normally exposed and contrasty images.
+     * should normally be higher, such as 300 or normally exposed and contrasty images.
      * @param param2 Second method-specific parameter. In case of #HOUGH_GRADIENT, it is the
      * accumulator threshold for the circle centers at the detection stage. The smaller it is, the more
      * false circles may be detected. Circles, corresponding to the larger accumulator values, will be
@@ -3508,7 +3632,7 @@ public class Imgproc {
      * @param param1 First method-specific parameter. In case of #HOUGH_GRADIENT and #HOUGH_GRADIENT_ALT,
      * it is the higher threshold of the two passed to the Canny edge detector (the lower one is twice smaller).
      * Note that #HOUGH_GRADIENT_ALT uses #Scharr algorithm to compute image derivatives, so the threshold value
-     * shough normally be higher, such as 300 or normally exposed and contrasty images.
+     * should normally be higher, such as 300 or normally exposed and contrasty images.
      * @param param2 Second method-specific parameter. In case of #HOUGH_GRADIENT, it is the
      * accumulator threshold for the circle centers at the detection stage. The smaller it is, the more
      * false circles may be detected. Circles, corresponding to the larger accumulator values, will be
@@ -3554,7 +3678,7 @@ public class Imgproc {
      * @param param1 First method-specific parameter. In case of #HOUGH_GRADIENT and #HOUGH_GRADIENT_ALT,
      * it is the higher threshold of the two passed to the Canny edge detector (the lower one is twice smaller).
      * Note that #HOUGH_GRADIENT_ALT uses #Scharr algorithm to compute image derivatives, so the threshold value
-     * shough normally be higher, such as 300 or normally exposed and contrasty images.
+     * should normally be higher, such as 300 or normally exposed and contrasty images.
      * accumulator threshold for the circle centers at the detection stage. The smaller it is, the more
      * false circles may be detected. Circles, corresponding to the larger accumulator values, will be
      * returned first. In the case of #HOUGH_GRADIENT_ALT algorithm, this is the circle "perfectness" measure.
@@ -3598,7 +3722,7 @@ public class Imgproc {
      * too large, some circles may be missed.
      * it is the higher threshold of the two passed to the Canny edge detector (the lower one is twice smaller).
      * Note that #HOUGH_GRADIENT_ALT uses #Scharr algorithm to compute image derivatives, so the threshold value
-     * shough normally be higher, such as 300 or normally exposed and contrasty images.
+     * should normally be higher, such as 300 or normally exposed and contrasty images.
      * accumulator threshold for the circle centers at the detection stage. The smaller it is, the more
      * false circles may be detected. Circles, corresponding to the larger accumulator values, will be
      * returned first. In the case of #HOUGH_GRADIENT_ALT algorithm, this is the circle "perfectness" measure.
@@ -3624,7 +3748,7 @@ public class Imgproc {
      * The function erodes the source image using the specified structuring element that determines the
      * shape of a pixel neighborhood over which the minimum is taken:
      *
-     * \(\texttt{dst} (x,y) =  \min _{(x',y'):  \, \texttt{element} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
+     * \(\texttt{dst} (x,y) =  \min _{(x',y'):  \, \texttt{kernel} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
      *
      * The function supports the in-place mode. Erosion can be applied several ( iterations ) times. In
      * case of multi-channel images, each channel is processed independently.
@@ -3632,7 +3756,7 @@ public class Imgproc {
      * @param src input image; the number of channels can be arbitrary, but the depth should be one of
      * CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
      * @param dst output image of the same size and type as src.
-     * @param kernel structuring element used for erosion; if {@code element=Mat()}, a {@code 3 x 3} rectangular
+     * @param kernel structuring element used for erosion; if {@code kernel=Mat()}, a {@code 3 x 3} rectangular
      * structuring element is used. Kernel can be created using #getStructuringElement.
      * @param anchor position of the anchor within the element; default value (-1, -1) means that the
      * anchor is at the element center.
@@ -3651,7 +3775,7 @@ public class Imgproc {
      * The function erodes the source image using the specified structuring element that determines the
      * shape of a pixel neighborhood over which the minimum is taken:
      *
-     * \(\texttt{dst} (x,y) =  \min _{(x',y'):  \, \texttt{element} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
+     * \(\texttt{dst} (x,y) =  \min _{(x',y'):  \, \texttt{kernel} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
      *
      * The function supports the in-place mode. Erosion can be applied several ( iterations ) times. In
      * case of multi-channel images, each channel is processed independently.
@@ -3659,7 +3783,7 @@ public class Imgproc {
      * @param src input image; the number of channels can be arbitrary, but the depth should be one of
      * CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
      * @param dst output image of the same size and type as src.
-     * @param kernel structuring element used for erosion; if {@code element=Mat()}, a {@code 3 x 3} rectangular
+     * @param kernel structuring element used for erosion; if {@code kernel=Mat()}, a {@code 3 x 3} rectangular
      * structuring element is used. Kernel can be created using #getStructuringElement.
      * @param anchor position of the anchor within the element; default value (-1, -1) means that the
      * anchor is at the element center.
@@ -3677,7 +3801,7 @@ public class Imgproc {
      * The function erodes the source image using the specified structuring element that determines the
      * shape of a pixel neighborhood over which the minimum is taken:
      *
-     * \(\texttt{dst} (x,y) =  \min _{(x',y'):  \, \texttt{element} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
+     * \(\texttt{dst} (x,y) =  \min _{(x',y'):  \, \texttt{kernel} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
      *
      * The function supports the in-place mode. Erosion can be applied several ( iterations ) times. In
      * case of multi-channel images, each channel is processed independently.
@@ -3685,7 +3809,7 @@ public class Imgproc {
      * @param src input image; the number of channels can be arbitrary, but the depth should be one of
      * CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
      * @param dst output image of the same size and type as src.
-     * @param kernel structuring element used for erosion; if {@code element=Mat()}, a {@code 3 x 3} rectangular
+     * @param kernel structuring element used for erosion; if {@code kernel=Mat()}, a {@code 3 x 3} rectangular
      * structuring element is used. Kernel can be created using #getStructuringElement.
      * @param anchor position of the anchor within the element; default value (-1, -1) means that the
      * anchor is at the element center.
@@ -3702,7 +3826,7 @@ public class Imgproc {
      * The function erodes the source image using the specified structuring element that determines the
      * shape of a pixel neighborhood over which the minimum is taken:
      *
-     * \(\texttt{dst} (x,y) =  \min _{(x',y'):  \, \texttt{element} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
+     * \(\texttt{dst} (x,y) =  \min _{(x',y'):  \, \texttt{kernel} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
      *
      * The function supports the in-place mode. Erosion can be applied several ( iterations ) times. In
      * case of multi-channel images, each channel is processed independently.
@@ -3710,7 +3834,7 @@ public class Imgproc {
      * @param src input image; the number of channels can be arbitrary, but the depth should be one of
      * CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
      * @param dst output image of the same size and type as src.
-     * @param kernel structuring element used for erosion; if {@code element=Mat()}, a {@code 3 x 3} rectangular
+     * @param kernel structuring element used for erosion; if {@code kernel=Mat()}, a {@code 3 x 3} rectangular
      * structuring element is used. Kernel can be created using #getStructuringElement.
      * @param anchor position of the anchor within the element; default value (-1, -1) means that the
      * anchor is at the element center.
@@ -3726,7 +3850,7 @@ public class Imgproc {
      * The function erodes the source image using the specified structuring element that determines the
      * shape of a pixel neighborhood over which the minimum is taken:
      *
-     * \(\texttt{dst} (x,y) =  \min _{(x',y'):  \, \texttt{element} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
+     * \(\texttt{dst} (x,y) =  \min _{(x',y'):  \, \texttt{kernel} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
      *
      * The function supports the in-place mode. Erosion can be applied several ( iterations ) times. In
      * case of multi-channel images, each channel is processed independently.
@@ -3734,7 +3858,7 @@ public class Imgproc {
      * @param src input image; the number of channels can be arbitrary, but the depth should be one of
      * CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
      * @param dst output image of the same size and type as src.
-     * @param kernel structuring element used for erosion; if {@code element=Mat()}, a {@code 3 x 3} rectangular
+     * @param kernel structuring element used for erosion; if {@code kernel=Mat()}, a {@code 3 x 3} rectangular
      * structuring element is used. Kernel can be created using #getStructuringElement.
      * anchor is at the element center.
      * SEE:  dilate, morphologyEx, getStructuringElement
@@ -3753,7 +3877,7 @@ public class Imgproc {
      *
      * The function dilates the source image using the specified structuring element that determines the
      * shape of a pixel neighborhood over which the maximum is taken:
-     * \(\texttt{dst} (x,y) =  \max _{(x',y'):  \, \texttt{element} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
+     * \(\texttt{dst} (x,y) =  \max _{(x',y'):  \, \texttt{kernel} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
      *
      * The function supports the in-place mode. Dilation can be applied several ( iterations ) times. In
      * case of multi-channel images, each channel is processed independently.
@@ -3761,12 +3885,12 @@ public class Imgproc {
      * @param src input image; the number of channels can be arbitrary, but the depth should be one of
      * CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
      * @param dst output image of the same size and type as src.
-     * @param kernel structuring element used for dilation; if elemenat=Mat(), a 3 x 3 rectangular
+     * @param kernel structuring element used for dilation; if {@code kernel=Mat()}, a {@code 3 x 3} rectangular
      * structuring element is used. Kernel can be created using #getStructuringElement
      * @param anchor position of the anchor within the element; default value (-1, -1) means that the
      * anchor is at the element center.
      * @param iterations number of times dilation is applied.
-     * @param borderType pixel extrapolation method, see #BorderTypes. #BORDER_WRAP is not suported.
+     * @param borderType pixel extrapolation method, see #BorderTypes. #BORDER_WRAP is not supported.
      * @param borderValue border value in case of a constant border
      * SEE:  erode, morphologyEx, getStructuringElement
      */
@@ -3779,7 +3903,7 @@ public class Imgproc {
      *
      * The function dilates the source image using the specified structuring element that determines the
      * shape of a pixel neighborhood over which the maximum is taken:
-     * \(\texttt{dst} (x,y) =  \max _{(x',y'):  \, \texttt{element} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
+     * \(\texttt{dst} (x,y) =  \max _{(x',y'):  \, \texttt{kernel} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
      *
      * The function supports the in-place mode. Dilation can be applied several ( iterations ) times. In
      * case of multi-channel images, each channel is processed independently.
@@ -3787,12 +3911,12 @@ public class Imgproc {
      * @param src input image; the number of channels can be arbitrary, but the depth should be one of
      * CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
      * @param dst output image of the same size and type as src.
-     * @param kernel structuring element used for dilation; if elemenat=Mat(), a 3 x 3 rectangular
+     * @param kernel structuring element used for dilation; if {@code kernel=Mat()}, a {@code 3 x 3} rectangular
      * structuring element is used. Kernel can be created using #getStructuringElement
      * @param anchor position of the anchor within the element; default value (-1, -1) means that the
      * anchor is at the element center.
      * @param iterations number of times dilation is applied.
-     * @param borderType pixel extrapolation method, see #BorderTypes. #BORDER_WRAP is not suported.
+     * @param borderType pixel extrapolation method, see #BorderTypes. #BORDER_WRAP is not supported.
      * SEE:  erode, morphologyEx, getStructuringElement
      */
     public static void dilate(Mat src, Mat dst, Mat kernel, Point anchor, int iterations, int borderType) {
@@ -3804,7 +3928,7 @@ public class Imgproc {
      *
      * The function dilates the source image using the specified structuring element that determines the
      * shape of a pixel neighborhood over which the maximum is taken:
-     * \(\texttt{dst} (x,y) =  \max _{(x',y'):  \, \texttt{element} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
+     * \(\texttt{dst} (x,y) =  \max _{(x',y'):  \, \texttt{kernel} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
      *
      * The function supports the in-place mode. Dilation can be applied several ( iterations ) times. In
      * case of multi-channel images, each channel is processed independently.
@@ -3812,7 +3936,7 @@ public class Imgproc {
      * @param src input image; the number of channels can be arbitrary, but the depth should be one of
      * CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
      * @param dst output image of the same size and type as src.
-     * @param kernel structuring element used for dilation; if elemenat=Mat(), a 3 x 3 rectangular
+     * @param kernel structuring element used for dilation; if {@code kernel=Mat()}, a {@code 3 x 3} rectangular
      * structuring element is used. Kernel can be created using #getStructuringElement
      * @param anchor position of the anchor within the element; default value (-1, -1) means that the
      * anchor is at the element center.
@@ -3828,7 +3952,7 @@ public class Imgproc {
      *
      * The function dilates the source image using the specified structuring element that determines the
      * shape of a pixel neighborhood over which the maximum is taken:
-     * \(\texttt{dst} (x,y) =  \max _{(x',y'):  \, \texttt{element} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
+     * \(\texttt{dst} (x,y) =  \max _{(x',y'):  \, \texttt{kernel} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
      *
      * The function supports the in-place mode. Dilation can be applied several ( iterations ) times. In
      * case of multi-channel images, each channel is processed independently.
@@ -3836,7 +3960,7 @@ public class Imgproc {
      * @param src input image; the number of channels can be arbitrary, but the depth should be one of
      * CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
      * @param dst output image of the same size and type as src.
-     * @param kernel structuring element used for dilation; if elemenat=Mat(), a 3 x 3 rectangular
+     * @param kernel structuring element used for dilation; if {@code kernel=Mat()}, a {@code 3 x 3} rectangular
      * structuring element is used. Kernel can be created using #getStructuringElement
      * @param anchor position of the anchor within the element; default value (-1, -1) means that the
      * anchor is at the element center.
@@ -3851,7 +3975,7 @@ public class Imgproc {
      *
      * The function dilates the source image using the specified structuring element that determines the
      * shape of a pixel neighborhood over which the maximum is taken:
-     * \(\texttt{dst} (x,y) =  \max _{(x',y'):  \, \texttt{element} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
+     * \(\texttt{dst} (x,y) =  \max _{(x',y'):  \, \texttt{kernel} (x',y') \ne0 } \texttt{src} (x+x',y+y')\)
      *
      * The function supports the in-place mode. Dilation can be applied several ( iterations ) times. In
      * case of multi-channel images, each channel is processed independently.
@@ -3859,7 +3983,7 @@ public class Imgproc {
      * @param src input image; the number of channels can be arbitrary, but the depth should be one of
      * CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
      * @param dst output image of the same size and type as src.
-     * @param kernel structuring element used for dilation; if elemenat=Mat(), a 3 x 3 rectangular
+     * @param kernel structuring element used for dilation; if {@code kernel=Mat()}, a {@code 3 x 3} rectangular
      * structuring element is used. Kernel can be created using #getStructuringElement
      * anchor is at the element center.
      * SEE:  erode, morphologyEx, getStructuringElement
@@ -4397,12 +4521,18 @@ public class Imgproc {
      *
      * \(\texttt{dst} (x,y) =  \texttt{src} (map_x(x,y),map_y(x,y))\)
      *
+     * with the WARP_RELATIVE_MAP flag :
+     *
+     * \(\texttt{dst} (x,y) =  \texttt{src} (x+map_x(x,y),y+map_y(x,y))\)
+     *
      * where values of pixels with non-integer coordinates are computed using one of available
      * interpolation methods. \(map_x\) and \(map_y\) can be encoded as separate floating-point maps
      * in \(map_1\) and \(map_2\) respectively, or interleaved floating-point maps of \((x,y)\) in
-     * \(map_1\), or fixed-point maps created by using #convertMaps. The reason you might want to
-     * convert from floating to fixed-point representations of a map is that they can yield much faster
-     * (\~2x) remapping operations. In the converted case, \(map_1\) contains pairs (cvFloor(x),
+     * \(map_1\), or fixed-point maps created by using #convertMaps. Fixed-point maps
+     * use a more compact representation, which can reduce memory bandwidth and benefit
+     * repeated remap calls that reuse the same map. Performance gains vary by hardware
+     * and are typically modest; measure before converting. In the converted case,
+     * \(map_1\) contains pairs (cvFloor(x),
      * cvFloor(y)) and \(map_2\) contains indices in a table of interpolation coefficients.
      *
      * This function cannot operate in-place.
@@ -4411,11 +4541,13 @@ public class Imgproc {
      * @param dst Destination image. It has the same size as map1 and the same type as src .
      * @param map1 The first map of either (x,y) points or just x values having the type CV_16SC2 ,
      * CV_32FC1, or CV_32FC2. See #convertMaps for details on converting a floating point
-     * representation to fixed-point for speed.
+     * representation to fixed-point.
      * @param map2 The second map of y values having the type CV_16UC1, CV_32FC1, or none (empty map
      * if map1 is (x,y) points), respectively.
      * @param interpolation Interpolation method (see #InterpolationFlags). The methods #INTER_AREA
-     * and #INTER_LINEAR_EXACT are not supported by this function.
+     * #INTER_LINEAR_EXACT and #INTER_NEAREST_EXACT are not supported by this function.
+     * The extra flag WARP_RELATIVE_MAP can be ORed to the interpolation method
+     * (e.g. INTER_LINEAR | WARP_RELATIVE_MAP)
      * @param borderMode Pixel extrapolation method (see #BorderTypes). When
      * borderMode=#BORDER_TRANSPARENT, it means that the pixels in the destination image that
      * corresponds to the "outliers" in the source image are not modified by the function.
@@ -4434,12 +4566,18 @@ public class Imgproc {
      *
      * \(\texttt{dst} (x,y) =  \texttt{src} (map_x(x,y),map_y(x,y))\)
      *
+     * with the WARP_RELATIVE_MAP flag :
+     *
+     * \(\texttt{dst} (x,y) =  \texttt{src} (x+map_x(x,y),y+map_y(x,y))\)
+     *
      * where values of pixels with non-integer coordinates are computed using one of available
      * interpolation methods. \(map_x\) and \(map_y\) can be encoded as separate floating-point maps
      * in \(map_1\) and \(map_2\) respectively, or interleaved floating-point maps of \((x,y)\) in
-     * \(map_1\), or fixed-point maps created by using #convertMaps. The reason you might want to
-     * convert from floating to fixed-point representations of a map is that they can yield much faster
-     * (\~2x) remapping operations. In the converted case, \(map_1\) contains pairs (cvFloor(x),
+     * \(map_1\), or fixed-point maps created by using #convertMaps. Fixed-point maps
+     * use a more compact representation, which can reduce memory bandwidth and benefit
+     * repeated remap calls that reuse the same map. Performance gains vary by hardware
+     * and are typically modest; measure before converting. In the converted case,
+     * \(map_1\) contains pairs (cvFloor(x),
      * cvFloor(y)) and \(map_2\) contains indices in a table of interpolation coefficients.
      *
      * This function cannot operate in-place.
@@ -4448,11 +4586,13 @@ public class Imgproc {
      * @param dst Destination image. It has the same size as map1 and the same type as src .
      * @param map1 The first map of either (x,y) points or just x values having the type CV_16SC2 ,
      * CV_32FC1, or CV_32FC2. See #convertMaps for details on converting a floating point
-     * representation to fixed-point for speed.
+     * representation to fixed-point.
      * @param map2 The second map of y values having the type CV_16UC1, CV_32FC1, or none (empty map
      * if map1 is (x,y) points), respectively.
      * @param interpolation Interpolation method (see #InterpolationFlags). The methods #INTER_AREA
-     * and #INTER_LINEAR_EXACT are not supported by this function.
+     * #INTER_LINEAR_EXACT and #INTER_NEAREST_EXACT are not supported by this function.
+     * The extra flag WARP_RELATIVE_MAP can be ORed to the interpolation method
+     * (e.g. INTER_LINEAR | WARP_RELATIVE_MAP)
      * @param borderMode Pixel extrapolation method (see #BorderTypes). When
      * borderMode=#BORDER_TRANSPARENT, it means that the pixels in the destination image that
      * corresponds to the "outliers" in the source image are not modified by the function.
@@ -4470,12 +4610,18 @@ public class Imgproc {
      *
      * \(\texttt{dst} (x,y) =  \texttt{src} (map_x(x,y),map_y(x,y))\)
      *
+     * with the WARP_RELATIVE_MAP flag :
+     *
+     * \(\texttt{dst} (x,y) =  \texttt{src} (x+map_x(x,y),y+map_y(x,y))\)
+     *
      * where values of pixels with non-integer coordinates are computed using one of available
      * interpolation methods. \(map_x\) and \(map_y\) can be encoded as separate floating-point maps
      * in \(map_1\) and \(map_2\) respectively, or interleaved floating-point maps of \((x,y)\) in
-     * \(map_1\), or fixed-point maps created by using #convertMaps. The reason you might want to
-     * convert from floating to fixed-point representations of a map is that they can yield much faster
-     * (\~2x) remapping operations. In the converted case, \(map_1\) contains pairs (cvFloor(x),
+     * \(map_1\), or fixed-point maps created by using #convertMaps. Fixed-point maps
+     * use a more compact representation, which can reduce memory bandwidth and benefit
+     * repeated remap calls that reuse the same map. Performance gains vary by hardware
+     * and are typically modest; measure before converting. In the converted case,
+     * \(map_1\) contains pairs (cvFloor(x),
      * cvFloor(y)) and \(map_2\) contains indices in a table of interpolation coefficients.
      *
      * This function cannot operate in-place.
@@ -4484,11 +4630,13 @@ public class Imgproc {
      * @param dst Destination image. It has the same size as map1 and the same type as src .
      * @param map1 The first map of either (x,y) points or just x values having the type CV_16SC2 ,
      * CV_32FC1, or CV_32FC2. See #convertMaps for details on converting a floating point
-     * representation to fixed-point for speed.
+     * representation to fixed-point.
      * @param map2 The second map of y values having the type CV_16UC1, CV_32FC1, or none (empty map
      * if map1 is (x,y) points), respectively.
      * @param interpolation Interpolation method (see #InterpolationFlags). The methods #INTER_AREA
-     * and #INTER_LINEAR_EXACT are not supported by this function.
+     * #INTER_LINEAR_EXACT and #INTER_NEAREST_EXACT are not supported by this function.
+     * The extra flag WARP_RELATIVE_MAP can be ORed to the interpolation method
+     * (e.g. INTER_LINEAR | WARP_RELATIVE_MAP)
      * borderMode=#BORDER_TRANSPARENT, it means that the pixels in the destination image that
      * corresponds to the "outliers" in the source image are not modified by the function.
      * <b>Note:</b>
@@ -5019,7 +5167,7 @@ public class Imgproc {
      * example. In case of multi-channel images, sums for each channel are accumulated independently.
      *
      * As a practical example, the next figure shows the calculation of the integral of a straight
-     * rectangle Rect(3,3,3,2) and of a tilted rectangle Rect(5,1,2,3) . The selected pixels in the
+     * rectangle Rect(4,4,3,2) and of a tilted rectangle Rect(5,1,2,3) . The selected pixels in the
      * original image are shown, as well as the relative pixels in the integral images sum and tilted .
      *
      * ![integral calculation example](pics/integral.png)
@@ -5058,7 +5206,7 @@ public class Imgproc {
      * example. In case of multi-channel images, sums for each channel are accumulated independently.
      *
      * As a practical example, the next figure shows the calculation of the integral of a straight
-     * rectangle Rect(3,3,3,2) and of a tilted rectangle Rect(5,1,2,3) . The selected pixels in the
+     * rectangle Rect(4,4,3,2) and of a tilted rectangle Rect(5,1,2,3) . The selected pixels in the
      * original image are shown, as well as the relative pixels in the integral images sum and tilted .
      *
      * ![integral calculation example](pics/integral.png)
@@ -5096,7 +5244,7 @@ public class Imgproc {
      * example. In case of multi-channel images, sums for each channel are accumulated independently.
      *
      * As a practical example, the next figure shows the calculation of the integral of a straight
-     * rectangle Rect(3,3,3,2) and of a tilted rectangle Rect(5,1,2,3) . The selected pixels in the
+     * rectangle Rect(4,4,3,2) and of a tilted rectangle Rect(5,1,2,3) . The selected pixels in the
      * original image are shown, as well as the relative pixels in the integral images sum and tilted .
      *
      * ![integral calculation example](pics/integral.png)
@@ -5343,7 +5491,7 @@ public class Imgproc {
      *
      * The operation takes advantage of the Fourier shift theorem for detecting the translational shift in
      * the frequency domain. It can be used for fast image registration as well as motion estimation. For
-     * more information please see &lt;http://en.wikipedia.org/wiki/Phase_correlation&gt;
+     * more information please see &lt;https://en.wikipedia.org/wiki/Phase_correlation&gt;
      *
      * Calculates the cross-power spectrum of two supplied source arrays. The arrays are padded if needed
      * with getOptimalDFTSize.
@@ -5351,9 +5499,9 @@ public class Imgproc {
      * The function performs the following equations:
      * <ul>
      *   <li>
-     *  First it applies a Hanning window (see &lt;http://en.wikipedia.org/wiki/Hann_function&gt;) to each
-     * image to remove possible edge effects. This window is cached until the array size changes to speed
-     * up processing time.
+     *  First it applies a Hanning window to each image to remove possible edge effects, if it's provided
+     * by user. See REF: createHanningWindow and &lt;https://en.wikipedia.org/wiki/Hann_function&gt;. This window may
+     * be cached until the array size changes to speed up processing time.
      *   </li>
      *   <li>
      *  Next it computes the forward DFTs of each source array:
@@ -5400,7 +5548,7 @@ public class Imgproc {
      *
      * The operation takes advantage of the Fourier shift theorem for detecting the translational shift in
      * the frequency domain. It can be used for fast image registration as well as motion estimation. For
-     * more information please see &lt;http://en.wikipedia.org/wiki/Phase_correlation&gt;
+     * more information please see &lt;https://en.wikipedia.org/wiki/Phase_correlation&gt;
      *
      * Calculates the cross-power spectrum of two supplied source arrays. The arrays are padded if needed
      * with getOptimalDFTSize.
@@ -5408,9 +5556,9 @@ public class Imgproc {
      * The function performs the following equations:
      * <ul>
      *   <li>
-     *  First it applies a Hanning window (see &lt;http://en.wikipedia.org/wiki/Hann_function&gt;) to each
-     * image to remove possible edge effects. This window is cached until the array size changes to speed
-     * up processing time.
+     *  First it applies a Hanning window to each image to remove possible edge effects, if it's provided
+     * by user. See REF: createHanningWindow and &lt;https://en.wikipedia.org/wiki/Hann_function&gt;. This window may
+     * be cached until the array size changes to speed up processing time.
      *   </li>
      *   <li>
      *  Next it computes the forward DFTs of each source array:
@@ -5453,7 +5601,7 @@ public class Imgproc {
      *
      * The operation takes advantage of the Fourier shift theorem for detecting the translational shift in
      * the frequency domain. It can be used for fast image registration as well as motion estimation. For
-     * more information please see &lt;http://en.wikipedia.org/wiki/Phase_correlation&gt;
+     * more information please see &lt;https://en.wikipedia.org/wiki/Phase_correlation&gt;
      *
      * Calculates the cross-power spectrum of two supplied source arrays. The arrays are padded if needed
      * with getOptimalDFTSize.
@@ -5461,9 +5609,9 @@ public class Imgproc {
      * The function performs the following equations:
      * <ul>
      *   <li>
-     *  First it applies a Hanning window (see &lt;http://en.wikipedia.org/wiki/Hann_function&gt;) to each
-     * image to remove possible edge effects. This window is cached until the array size changes to speed
-     * up processing time.
+     *  First it applies a Hanning window to each image to remove possible edge effects, if it's provided
+     * by user. See REF: createHanningWindow and &lt;https://en.wikipedia.org/wiki/Hann_function&gt;. This window may
+     * be cached until the array size changes to speed up processing time.
      *   </li>
      *   <li>
      *  Next it computes the forward DFTs of each source array:
@@ -5502,13 +5650,72 @@ public class Imgproc {
 
 
     //
+    // C++:  Point2d cv::phaseCorrelateIterative(Mat src1, Mat src2, int L2size = 7, int maxIters = 10)
+    //
+
+    /**
+     * Detects translational shifts between two images.
+     *
+     * This function extends the standard REF: phaseCorrelate method by improving sub-pixel accuracy
+     * through iterative shift refinement in the phase-correlation space, as described in
+     * CITE: hrazdira2020iterative.
+     *
+     * @param src1 Source floating point array (CV_32FC1 or CV_64FC1)
+     * @param src2 Source floating point array (CV_32FC1 or CV_64FC1)
+     * @param L2size The size of the correlation neighborhood used by the iterative shift refinement algorithm.
+     * @param maxIters The maximum number of iterations the iterative refinement algorithm will run.
+     * @return detected sub-pixel shift between the two arrays.
+     *
+     * SEE: phaseCorrelate, dft, idft, createHanningWindow
+     */
+    public static Point phaseCorrelateIterative(Mat src1, Mat src2, int L2size, int maxIters) {
+        return new Point(phaseCorrelateIterative_0(src1.nativeObj, src2.nativeObj, L2size, maxIters));
+    }
+
+    /**
+     * Detects translational shifts between two images.
+     *
+     * This function extends the standard REF: phaseCorrelate method by improving sub-pixel accuracy
+     * through iterative shift refinement in the phase-correlation space, as described in
+     * CITE: hrazdira2020iterative.
+     *
+     * @param src1 Source floating point array (CV_32FC1 or CV_64FC1)
+     * @param src2 Source floating point array (CV_32FC1 or CV_64FC1)
+     * @param L2size The size of the correlation neighborhood used by the iterative shift refinement algorithm.
+     * @return detected sub-pixel shift between the two arrays.
+     *
+     * SEE: phaseCorrelate, dft, idft, createHanningWindow
+     */
+    public static Point phaseCorrelateIterative(Mat src1, Mat src2, int L2size) {
+        return new Point(phaseCorrelateIterative_1(src1.nativeObj, src2.nativeObj, L2size));
+    }
+
+    /**
+     * Detects translational shifts between two images.
+     *
+     * This function extends the standard REF: phaseCorrelate method by improving sub-pixel accuracy
+     * through iterative shift refinement in the phase-correlation space, as described in
+     * CITE: hrazdira2020iterative.
+     *
+     * @param src1 Source floating point array (CV_32FC1 or CV_64FC1)
+     * @param src2 Source floating point array (CV_32FC1 or CV_64FC1)
+     * @return detected sub-pixel shift between the two arrays.
+     *
+     * SEE: phaseCorrelate, dft, idft, createHanningWindow
+     */
+    public static Point phaseCorrelateIterative(Mat src1, Mat src2) {
+        return new Point(phaseCorrelateIterative_2(src1.nativeObj, src2.nativeObj));
+    }
+
+
+    //
     // C++:  void cv::createHanningWindow(Mat& dst, Size winSize, int type)
     //
 
     /**
      * This function computes a Hanning window coefficients in two dimensions.
      *
-     * See (http://en.wikipedia.org/wiki/Hann_function) and (http://en.wikipedia.org/wiki/Window_function)
+     * See (https://en.wikipedia.org/wiki/Hann_function) and (https://en.wikipedia.org/wiki/Window_function)
      * for more information.
      *
      * An example is shown below:
@@ -5583,9 +5790,10 @@ public class Imgproc {
      * above values. In these cases, the function determines the optimal threshold value using the Otsu's
      * or Triangle algorithm and uses it instead of the specified thresh.
      *
-     * <b>Note:</b> Currently, the Otsu's and Triangle methods are implemented only for 8-bit single-channel images.
+     * <b>Note:</b> Currently, the Otsu's method is implemented only for CV_8UC1 and CV_16UC1 images,
+     * and the Triangle's method is implemented only for CV_8UC1 images.
      *
-     * @param src input array (multiple-channel, 8-bit or 32-bit floating point).
+     * @param src input array (multiple-channel, CV_8U, CV_16S, CV_16U, CV_32F or CV_64F).
      * @param dst output array of the same size  and type and the same number of channels as src.
      * @param thresh threshold value.
      * @param maxval maximum value to use with the #THRESH_BINARY and #THRESH_BINARY_INV thresholding
@@ -5593,10 +5801,37 @@ public class Imgproc {
      * @param type thresholding type (see #ThresholdTypes).
      * @return the computed threshold value if Otsu's or Triangle methods used.
      *
-     * SEE:  adaptiveThreshold, findContours, compare, min, max
+     * SEE:  thresholdWithMask, adaptiveThreshold, findContours, compare, min, max
      */
     public static double threshold(Mat src, Mat dst, double thresh, double maxval, int type) {
         return threshold_0(src.nativeObj, dst.nativeObj, thresh, maxval, type);
+    }
+
+
+    //
+    // C++:  double cv::thresholdWithMask(Mat src, Mat& dst, Mat mask, double thresh, double maxval, int type)
+    //
+
+    /**
+     * Same as #threshold, but with an optional mask
+     *
+     * <b>Note:</b> If the mask is empty, #thresholdWithMask is equivalent to #threshold.
+     * If the mask is not empty, dst *must* be of the same size and type as src, so that
+     * outliers pixels are left as-is
+     *
+     * @param src input array (multiple-channel, 8-bit or 32-bit floating point).
+     * @param dst output array of the same size  and type and the same number of channels as src.
+     * @param mask optional mask (same size as src, 8-bit).
+     * @param thresh threshold value.
+     * @param maxval maximum value to use with the #THRESH_BINARY and #THRESH_BINARY_INV thresholding
+     * types.
+     * @param type thresholding type (see #ThresholdTypes).
+     * @return the computed threshold value if Otsu's or Triangle methods used.
+     *
+     * SEE:  threshold, adaptiveThreshold, findContours, compare, min, max
+     */
+    public static double thresholdWithMask(Mat src, Mat dst, Mat mask, double thresh, double maxval, int type) {
+        return thresholdWithMask_0(src.nativeObj, dst.nativeObj, mask.nativeObj, thresh, maxval, type);
     }
 
 
@@ -5787,6 +6022,22 @@ public class Imgproc {
     // C++:  void cv::calcHist(vector_Mat images, vector_int channels, Mat mask, Mat& hist, vector_int histSize, vector_float ranges, bool accumulate = false)
     //
 
+    /**
+     *
+     *
+     * this variant supports only uniform histograms.
+     *
+     * ranges argument is either empty vector or a flattened vector of histSize.size()*2 elements
+     * (histSize.size() element pairs). The first and second elements of each pair specify the lower and
+     * upper boundaries.
+     * @param images automatically generated
+     * @param channels automatically generated
+     * @param mask automatically generated
+     * @param hist automatically generated
+     * @param histSize automatically generated
+     * @param ranges automatically generated
+     * @param accumulate automatically generated
+     */
     public static void calcHist(List<Mat> images, MatOfInt channels, Mat mask, Mat hist, MatOfInt histSize, MatOfFloat ranges, boolean accumulate) {
         Mat images_mat = Converters.vector_Mat_to_Mat(images);
         Mat channels_mat = channels;
@@ -5795,6 +6046,21 @@ public class Imgproc {
         calcHist_0(images_mat.nativeObj, channels_mat.nativeObj, mask.nativeObj, hist.nativeObj, histSize_mat.nativeObj, ranges_mat.nativeObj, accumulate);
     }
 
+    /**
+     *
+     *
+     * this variant supports only uniform histograms.
+     *
+     * ranges argument is either empty vector or a flattened vector of histSize.size()*2 elements
+     * (histSize.size() element pairs). The first and second elements of each pair specify the lower and
+     * upper boundaries.
+     * @param images automatically generated
+     * @param channels automatically generated
+     * @param mask automatically generated
+     * @param hist automatically generated
+     * @param histSize automatically generated
+     * @param ranges automatically generated
+     */
     public static void calcHist(List<Mat> images, MatOfInt channels, Mat mask, Mat hist, MatOfInt histSize, MatOfFloat ranges) {
         Mat images_mat = Converters.vector_Mat_to_Mat(images);
         Mat channels_mat = channels;
@@ -6200,7 +6466,7 @@ public class Imgproc {
     /**
      * Runs the GrabCut algorithm.
      *
-     * The function implements the [GrabCut image segmentation algorithm](http://en.wikipedia.org/wiki/GrabCut).
+     * The function implements the [GrabCut image segmentation algorithm](https://en.wikipedia.org/wiki/GrabCut).
      *
      * @param img Input 8-bit 3-channel image.
      * @param mask Input/output 8-bit single-channel mask. The mask is initialized by the function when
@@ -6223,7 +6489,7 @@ public class Imgproc {
     /**
      * Runs the GrabCut algorithm.
      *
-     * The function implements the [GrabCut image segmentation algorithm](http://en.wikipedia.org/wiki/GrabCut).
+     * The function implements the [GrabCut image segmentation algorithm](https://en.wikipedia.org/wiki/GrabCut).
      *
      * @param img Input 8-bit 3-channel image.
      * @param mask Input/output 8-bit single-channel mask. The mask is initialized by the function when
@@ -6528,7 +6794,7 @@ public class Imgproc {
     public static int floodFill(Mat image, Mat mask, Point seedPoint, Scalar newVal, Rect rect, Scalar loDiff, Scalar upDiff, int flags) {
         double[] rect_out = new double[4];
         int retVal = floodFill_0(image.nativeObj, mask.nativeObj, seedPoint.x, seedPoint.y, newVal.val[0], newVal.val[1], newVal.val[2], newVal.val[3], rect_out, loDiff.val[0], loDiff.val[1], loDiff.val[2], loDiff.val[3], upDiff.val[0], upDiff.val[1], upDiff.val[2], upDiff.val[3], flags);
-        if(rect!=null){ rect.x = (int)rect_out[0]; rect.y = (int)rect_out[1]; rect.width = (int)rect_out[2]; rect.height = (int)rect_out[3]; } 
+        if(rect!=null){ rect.x = (int)rect_out[0]; rect.y = (int)rect_out[1]; rect.width = (int)rect_out[2]; rect.height = (int)rect_out[3]; }
         return retVal;
     }
 
@@ -6630,7 +6896,7 @@ public class Imgproc {
     public static int floodFill(Mat image, Mat mask, Point seedPoint, Scalar newVal, Rect rect, Scalar loDiff, Scalar upDiff) {
         double[] rect_out = new double[4];
         int retVal = floodFill_1(image.nativeObj, mask.nativeObj, seedPoint.x, seedPoint.y, newVal.val[0], newVal.val[1], newVal.val[2], newVal.val[3], rect_out, loDiff.val[0], loDiff.val[1], loDiff.val[2], loDiff.val[3], upDiff.val[0], upDiff.val[1], upDiff.val[2], upDiff.val[3]);
-        if(rect!=null){ rect.x = (int)rect_out[0]; rect.y = (int)rect_out[1]; rect.width = (int)rect_out[2]; rect.height = (int)rect_out[3]; } 
+        if(rect!=null){ rect.x = (int)rect_out[0]; rect.y = (int)rect_out[1]; rect.width = (int)rect_out[2]; rect.height = (int)rect_out[3]; }
         return retVal;
     }
 
@@ -6731,7 +6997,7 @@ public class Imgproc {
     public static int floodFill(Mat image, Mat mask, Point seedPoint, Scalar newVal, Rect rect, Scalar loDiff) {
         double[] rect_out = new double[4];
         int retVal = floodFill_2(image.nativeObj, mask.nativeObj, seedPoint.x, seedPoint.y, newVal.val[0], newVal.val[1], newVal.val[2], newVal.val[3], rect_out, loDiff.val[0], loDiff.val[1], loDiff.val[2], loDiff.val[3]);
-        if(rect!=null){ rect.x = (int)rect_out[0]; rect.y = (int)rect_out[1]; rect.width = (int)rect_out[2]; rect.height = (int)rect_out[3]; } 
+        if(rect!=null){ rect.x = (int)rect_out[0]; rect.y = (int)rect_out[1]; rect.width = (int)rect_out[2]; rect.height = (int)rect_out[3]; }
         return retVal;
     }
 
@@ -6831,7 +7097,7 @@ public class Imgproc {
     public static int floodFill(Mat image, Mat mask, Point seedPoint, Scalar newVal, Rect rect) {
         double[] rect_out = new double[4];
         int retVal = floodFill_3(image.nativeObj, mask.nativeObj, seedPoint.x, seedPoint.y, newVal.val[0], newVal.val[1], newVal.val[2], newVal.val[3], rect_out);
-        if(rect!=null){ rect.x = (int)rect_out[0]; rect.y = (int)rect_out[1]; rect.width = (int)rect_out[2]; rect.height = (int)rect_out[3]; } 
+        if(rect!=null){ rect.x = (int)rect_out[0]; rect.y = (int)rect_out[1]; rect.width = (int)rect_out[2]; rect.height = (int)rect_out[3]; }
         return retVal;
     }
 
@@ -6952,7 +7218,7 @@ public class Imgproc {
 
 
     //
-    // C++:  void cv::cvtColor(Mat src, Mat& dst, int code, int dstCn = 0)
+    // C++:  void cv::cvtColor(Mat src, Mat& dst, int code, int dstCn = 0, AlgorithmHint hint = cv::ALGO_HINT_DEFAULT)
     //
 
     /**
@@ -7002,11 +7268,68 @@ public class Imgproc {
      * @param code color space conversion code (see #ColorConversionCodes).
      * @param dstCn number of channels in the destination image; if the parameter is 0, the number of the
      * channels is derived automatically from src and code.
+     * @param hint Implementation modfication flags. See #AlgorithmHint
      *
+     * <b>Note:</b> The source image (src) must be of an appropriate type for the desired color conversion. see ColorConversionCodes
+     * SEE: REF: imgproc_color_conversions
+     */
+    public static void cvtColor(Mat src, Mat dst, int code, int dstCn, int hint) {
+        cvtColor_0(src.nativeObj, dst.nativeObj, code, dstCn, hint);
+    }
+
+    /**
+     * Converts an image from one color space to another.
+     *
+     * The function converts an input image from one color space to another. In case of a transformation
+     * to-from RGB color space, the order of the channels should be specified explicitly (RGB or BGR). Note
+     * that the default color format in OpenCV is often referred to as RGB but it is actually BGR (the
+     * bytes are reversed). So the first byte in a standard (24-bit) color image will be an 8-bit Blue
+     * component, the second byte will be Green, and the third byte will be Red. The fourth, fifth, and
+     * sixth bytes would then be the second pixel (Blue, then Green, then Red), and so on.
+     *
+     * The conventional ranges for R, G, and B channel values are:
+     * <ul>
+     *   <li>
+     *    0 to 255 for CV_8U images
+     *   </li>
+     *   <li>
+     *    0 to 65535 for CV_16U images
+     *   </li>
+     *   <li>
+     *    0 to 1 for CV_32F images
+     *   </li>
+     * </ul>
+     *
+     * In case of linear transformations, the range does not matter. But in case of a non-linear
+     * transformation, an input RGB image should be normalized to the proper value range to get the correct
+     * results, for example, for RGB \(\rightarrow\) L\*u\*v\* transformation. For example, if you have a
+     * 32-bit floating-point image directly converted from an 8-bit image without any scaling, then it will
+     * have the 0..255 value range instead of 0..1 assumed by the function. So, before calling #cvtColor ,
+     * you need first to scale the image down:
+     * <code>
+     *     img *= 1./255;
+     *     cvtColor(img, img, COLOR_BGR2Luv);
+     * </code>
+     * If you use #cvtColor with 8-bit images, the conversion will have some information lost. For many
+     * applications, this will not be noticeable but it is recommended to use 32-bit images in applications
+     * that need the full range of colors or that convert an image before an operation and then convert
+     * back.
+     *
+     * If conversion adds the alpha channel, its value will set to the maximum of corresponding channel
+     * range: 255 for CV_8U, 65535 for CV_16U, 1 for CV_32F.
+     *
+     * @param src input image: 8-bit unsigned, 16-bit unsigned ( CV_16UC... ), or single-precision
+     * floating-point.
+     * @param dst output image of the same size and depth as src.
+     * @param code color space conversion code (see #ColorConversionCodes).
+     * @param dstCn number of channels in the destination image; if the parameter is 0, the number of the
+     * channels is derived automatically from src and code.
+     *
+     * <b>Note:</b> The source image (src) must be of an appropriate type for the desired color conversion. see ColorConversionCodes
      * SEE: REF: imgproc_color_conversions
      */
     public static void cvtColor(Mat src, Mat dst, int code, int dstCn) {
-        cvtColor_0(src.nativeObj, dst.nativeObj, code, dstCn);
+        cvtColor_1(src.nativeObj, dst.nativeObj, code, dstCn);
     }
 
     /**
@@ -7056,15 +7379,16 @@ public class Imgproc {
      * @param code color space conversion code (see #ColorConversionCodes).
      * channels is derived automatically from src and code.
      *
+     * <b>Note:</b> The source image (src) must be of an appropriate type for the desired color conversion. see ColorConversionCodes
      * SEE: REF: imgproc_color_conversions
      */
     public static void cvtColor(Mat src, Mat dst, int code) {
-        cvtColor_1(src.nativeObj, dst.nativeObj, code);
+        cvtColor_2(src.nativeObj, dst.nativeObj, code);
     }
 
 
     //
-    // C++:  void cv::cvtColorTwoPlane(Mat src1, Mat src2, Mat& dst, int code)
+    // C++:  void cv::cvtColorTwoPlane(Mat src1, Mat src2, Mat& dst, int code, AlgorithmHint hint = cv::ALGO_HINT_DEFAULT)
     //
 
     /**
@@ -7073,6 +7397,10 @@ public class Imgproc {
      *
      * This function only supports YUV420 to RGB conversion as of now.
      *
+     * @param src1 8-bit image (#CV_8U) of the Y plane.
+     * @param src2 image containing interleaved U/V plane.
+     * @param dst output image.
+     * @param code Specifies the type of conversion. It can take any of the following values:
      * <ul>
      *   <li>
      *  #COLOR_YUV2BGR_NV12
@@ -7099,13 +7427,51 @@ public class Imgproc {
      *  #COLOR_YUV2RGBA_NV21
      *   </li>
      * </ul>
-     * @param src1 automatically generated
-     * @param src2 automatically generated
-     * @param dst automatically generated
-     * @param code automatically generated
+     * @param hint Implementation modfication flags. See #AlgorithmHint
+     */
+    public static void cvtColorTwoPlane(Mat src1, Mat src2, Mat dst, int code, int hint) {
+        cvtColorTwoPlane_0(src1.nativeObj, src2.nativeObj, dst.nativeObj, code, hint);
+    }
+
+    /**
+     * Converts an image from one color space to another where the source image is
+     * stored in two planes.
+     *
+     * This function only supports YUV420 to RGB conversion as of now.
+     *
+     * @param src1 8-bit image (#CV_8U) of the Y plane.
+     * @param src2 image containing interleaved U/V plane.
+     * @param dst output image.
+     * @param code Specifies the type of conversion. It can take any of the following values:
+     * <ul>
+     *   <li>
+     *  #COLOR_YUV2BGR_NV12
+     *   </li>
+     *   <li>
+     *  #COLOR_YUV2RGB_NV12
+     *   </li>
+     *   <li>
+     *  #COLOR_YUV2BGRA_NV12
+     *   </li>
+     *   <li>
+     *  #COLOR_YUV2RGBA_NV12
+     *   </li>
+     *   <li>
+     *  #COLOR_YUV2BGR_NV21
+     *   </li>
+     *   <li>
+     *  #COLOR_YUV2RGB_NV21
+     *   </li>
+     *   <li>
+     *  #COLOR_YUV2BGRA_NV21
+     *   </li>
+     *   <li>
+     *  #COLOR_YUV2RGBA_NV21
+     *   </li>
+     * </ul>
      */
     public static void cvtColorTwoPlane(Mat src1, Mat src2, Mat dst, int code) {
-        cvtColorTwoPlane_0(src1.nativeObj, src2.nativeObj, dst.nativeObj, code);
+        cvtColorTwoPlane_1(src1.nativeObj, src2.nativeObj, dst.nativeObj, code);
     }
 
 
@@ -7158,6 +7524,7 @@ public class Imgproc {
      *
      *     #COLOR_BayerBG2BGRA , #COLOR_BayerGB2BGRA , #COLOR_BayerRG2BGRA , #COLOR_BayerGR2BGRA
      *
+     * <b>Note:</b> The source image (src) must be of an appropriate type for the desired color conversion. see ColorConversionCodes
      * SEE: cvtColor
      */
     public static void demosaicing(Mat src, Mat dst, int code, int dstCn) {
@@ -7208,6 +7575,7 @@ public class Imgproc {
      *
      *     #COLOR_BayerBG2BGRA , #COLOR_BayerGB2BGRA , #COLOR_BayerRG2BGRA , #COLOR_BayerGR2BGRA
      *
+     * <b>Note:</b> The source image (src) must be of an appropriate type for the desired color conversion. see ColorConversionCodes
      * SEE: cvtColor
      */
     public static void demosaicing(Mat src, Mat dst, int code) {
@@ -7225,14 +7593,26 @@ public class Imgproc {
      * The function computes moments, up to the 3rd order, of a vector shape or a rasterized shape. The
      * results are returned in the structure cv::Moments.
      *
-     * @param array Raster image (single-channel, 8-bit or floating-point 2D array) or an array (
-     * \(1 \times N\) or \(N \times 1\) ) of 2D points (Point or Point2f ).
+     * @param array Single channel raster image (CV_8U, CV_16U, CV_16S, CV_32F, CV_64F) or an array (
+     * \(1 \times N\) or \(N \times 1\) ) of 2D points (Point or Point2f).
      * @param binaryImage If it is true, all non-zero image pixels are treated as 1's. The parameter is
      * used for images only.
      * @return moments.
      *
      * <b>Note:</b> Only applicable to contour moments calculations from Python bindings: Note that the numpy
      * type for the input array should be either np.int32 or np.float32.
+     *
+     * <b>Note:</b> For contour-based moments, the zeroth-order moment \c m00 represents
+     * the contour area.
+     *
+     * If the input contour is degenerate (for example, a single point or all points
+     * are collinear), the area is zero and therefore \c m00 == 0.
+     *
+     * In this case, the centroid coordinates (\c m10/m00, \c m01/m00) are undefined
+     * and must be handled explicitly by the caller.
+     *
+     * A common workaround is to compute the center using cv::boundingRect() or by
+     * averaging the input points.
      *
      * SEE:  contourArea, arcLength
      */
@@ -7246,13 +7626,25 @@ public class Imgproc {
      * The function computes moments, up to the 3rd order, of a vector shape or a rasterized shape. The
      * results are returned in the structure cv::Moments.
      *
-     * @param array Raster image (single-channel, 8-bit or floating-point 2D array) or an array (
-     * \(1 \times N\) or \(N \times 1\) ) of 2D points (Point or Point2f ).
+     * @param array Single channel raster image (CV_8U, CV_16U, CV_16S, CV_32F, CV_64F) or an array (
+     * \(1 \times N\) or \(N \times 1\) ) of 2D points (Point or Point2f).
      * used for images only.
      * @return moments.
      *
      * <b>Note:</b> Only applicable to contour moments calculations from Python bindings: Note that the numpy
      * type for the input array should be either np.int32 or np.float32.
+     *
+     * <b>Note:</b> For contour-based moments, the zeroth-order moment \c m00 represents
+     * the contour area.
+     *
+     * If the input contour is degenerate (for example, a single point or all points
+     * are collinear), the area is zero and therefore \c m00 == 0.
+     *
+     * In this case, the centroid coordinates (\c m10/m00, \c m01/m00) are undefined
+     * and must be handled explicitly by the caller.
+     *
+     * A common workaround is to compute the center using cv::boundingRect() or by
+     * averaging the input points.
      *
      * SEE:  contourArea, arcLength
      */
@@ -7300,7 +7692,7 @@ public class Imgproc {
      *             of channels as template or only one channel, which is then used for all template and
      *             image channels. If the data type is #CV_8U, the mask is interpreted as a binary mask,
      *             meaning only elements where mask is nonzero are used and are kept unchanged independent
-     *             of the actual mask value (weight equals 1). For data tpye #CV_32F, the mask values are
+     *             of the actual mask value (weight equals 1). For data type #CV_32F, the mask values are
      *             used as weights. The exact formulas are documented in #TemplateMatchModes.
      */
     public static void matchTemplate(Mat image, Mat templ, Mat result, int method, Mat mask) {
@@ -7332,7 +7724,7 @@ public class Imgproc {
      *             of channels as template or only one channel, which is then used for all template and
      *             image channels. If the data type is #CV_8U, the mask is interpreted as a binary mask,
      *             meaning only elements where mask is nonzero are used and are kept unchanged independent
-     *             of the actual mask value (weight equals 1). For data tpye #CV_32F, the mask values are
+     *             of the actual mask value (weight equals 1). For data type #CV_32F, the mask values are
      *             used as weights. The exact formulas are documented in #TemplateMatchModes.
      */
     public static void matchTemplate(Mat image, Mat templ, Mat result, int method) {
@@ -7504,9 +7896,14 @@ public class Imgproc {
     /**
      * Finds contours in a binary image.
      *
-     * The function retrieves contours from the binary image using the algorithm CITE: Suzuki85 . The contours
+     * The function retrieves contours from the binary image. The contours
      * are a useful tool for shape analysis and object detection and recognition. See squares.cpp in the
      * OpenCV sample directory.
+     *
+     * <b>Note:</b> Since OpenCV 4.14, when mode is #RETR_LIST and no hierarchy is requested, this function
+     * automatically uses the TRUCO parallel algorithm CITE: TRUCO2026, a scalable lock-free method for
+     * contour extraction. In all other cases, the sequential CITE: Suzuki85 algorithm is used.
+     *
      * <b>Note:</b> Since opencv 3.2 source image is not modified by this function.
      *
      * @param image Source, an 8-bit single-channel image. Non-zero pixels are treated as 1's. Zero
@@ -7538,9 +7935,14 @@ public class Imgproc {
     /**
      * Finds contours in a binary image.
      *
-     * The function retrieves contours from the binary image using the algorithm CITE: Suzuki85 . The contours
+     * The function retrieves contours from the binary image. The contours
      * are a useful tool for shape analysis and object detection and recognition. See squares.cpp in the
      * OpenCV sample directory.
+     *
+     * <b>Note:</b> Since OpenCV 4.14, when mode is #RETR_LIST and no hierarchy is requested, this function
+     * automatically uses the TRUCO parallel algorithm CITE: TRUCO2026, a scalable lock-free method for
+     * contour extraction. In all other cases, the sequential CITE: Suzuki85 algorithm is used.
+     *
      * <b>Note:</b> Since opencv 3.2 source image is not modified by this function.
      *
      * @param image Source, an 8-bit single-channel image. Non-zero pixels are treated as 1's. Zero
@@ -7570,6 +7972,30 @@ public class Imgproc {
 
 
     //
+    // C++:  void cv::findContoursLinkRuns(Mat image, vector_Mat& contours, Mat& hierarchy)
+    //
+
+    public static void findContoursLinkRuns(Mat image, List<Mat> contours, Mat hierarchy) {
+        Mat contours_mat = new Mat();
+        findContoursLinkRuns_0(image.nativeObj, contours_mat.nativeObj, hierarchy.nativeObj);
+        Converters.Mat_to_vector_Mat(contours_mat, contours);
+        contours_mat.release();
+    }
+
+
+    //
+    // C++:  void cv::findContoursLinkRuns(Mat image, vector_Mat& contours)
+    //
+
+    public static void findContoursLinkRuns(Mat image, List<Mat> contours) {
+        Mat contours_mat = new Mat();
+        findContoursLinkRuns_1(image.nativeObj, contours_mat.nativeObj);
+        Converters.Mat_to_vector_Mat(contours_mat, contours);
+        contours_mat.release();
+    }
+
+
+    //
     // C++:  void cv::approxPolyDP(vector_Point2f curve, vector_Point2f& approxCurve, double epsilon, bool closed)
     //
 
@@ -7578,7 +8004,7 @@ public class Imgproc {
      *
      * The function cv::approxPolyDP approximates a curve or a polygon with another curve/polygon with less
      * vertices so that the distance between them is less or equal to the specified precision. It uses the
-     * Douglas-Peucker algorithm &lt;http://en.wikipedia.org/wiki/Ramer-Douglas-Peucker_algorithm&gt;
+     * Douglas-Peucker algorithm &lt;https://en.wikipedia.org/wiki/Ramer-Douglas-Peucker_algorithm&gt;
      *
      * @param curve Input vector of a 2D point stored in std::vector or Mat
      * @param approxCurve Result of the approximation. The type should match the type of the input curve.
@@ -7591,6 +8017,77 @@ public class Imgproc {
         Mat curve_mat = curve;
         Mat approxCurve_mat = approxCurve;
         approxPolyDP_0(curve_mat.nativeObj, approxCurve_mat.nativeObj, epsilon, closed);
+    }
+
+
+    //
+    // C++:  void cv::approxPolyN(Mat curve, Mat& approxCurve, int nsides, float epsilon_percentage = -1.0, bool ensure_convex = true)
+    //
+
+    /**
+     * Approximates a polygon with a convex hull with a specified accuracy and number of sides.
+     *
+     * The cv::approxPolyN function approximates a polygon with a convex hull
+     * so that the difference between the contour area of the original contour and the new polygon is minimal.
+     * It uses a greedy algorithm for contracting two vertices into one in such a way that the additional area is minimal.
+     * Straight lines formed by each edge of the convex contour are drawn and the areas of the resulting triangles are considered.
+     * Each vertex will lie either on the original contour or outside it.
+     *
+     * The algorithm based on the paper CITE: LowIlie2003 .
+     *
+     * @param curve Input vector of a 2D points stored in std::vector or Mat, points must be float or integer.
+     * @param approxCurve Result of the approximation. The type is vector of a 2D point (Point2f or Point) in std::vector or Mat.
+     * @param nsides The parameter defines the number of sides of the result polygon.
+     * @param epsilon_percentage defines the percentage of the maximum of additional area.
+     * If it equals -1, it is not used. Otherwise algorithm stops if additional area is greater than contourArea(_curve) * percentage.
+     * If additional area exceeds the limit, algorithm returns as many vertices as there were at the moment the limit was exceeded.
+     * @param ensure_convex If it is true, algorithm creates a convex hull of input contour. Otherwise input vector should be convex.
+     */
+    public static void approxPolyN(Mat curve, Mat approxCurve, int nsides, float epsilon_percentage, boolean ensure_convex) {
+        approxPolyN_0(curve.nativeObj, approxCurve.nativeObj, nsides, epsilon_percentage, ensure_convex);
+    }
+
+    /**
+     * Approximates a polygon with a convex hull with a specified accuracy and number of sides.
+     *
+     * The cv::approxPolyN function approximates a polygon with a convex hull
+     * so that the difference between the contour area of the original contour and the new polygon is minimal.
+     * It uses a greedy algorithm for contracting two vertices into one in such a way that the additional area is minimal.
+     * Straight lines formed by each edge of the convex contour are drawn and the areas of the resulting triangles are considered.
+     * Each vertex will lie either on the original contour or outside it.
+     *
+     * The algorithm based on the paper CITE: LowIlie2003 .
+     *
+     * @param curve Input vector of a 2D points stored in std::vector or Mat, points must be float or integer.
+     * @param approxCurve Result of the approximation. The type is vector of a 2D point (Point2f or Point) in std::vector or Mat.
+     * @param nsides The parameter defines the number of sides of the result polygon.
+     * @param epsilon_percentage defines the percentage of the maximum of additional area.
+     * If it equals -1, it is not used. Otherwise algorithm stops if additional area is greater than contourArea(_curve) * percentage.
+     * If additional area exceeds the limit, algorithm returns as many vertices as there were at the moment the limit was exceeded.
+     */
+    public static void approxPolyN(Mat curve, Mat approxCurve, int nsides, float epsilon_percentage) {
+        approxPolyN_1(curve.nativeObj, approxCurve.nativeObj, nsides, epsilon_percentage);
+    }
+
+    /**
+     * Approximates a polygon with a convex hull with a specified accuracy and number of sides.
+     *
+     * The cv::approxPolyN function approximates a polygon with a convex hull
+     * so that the difference between the contour area of the original contour and the new polygon is minimal.
+     * It uses a greedy algorithm for contracting two vertices into one in such a way that the additional area is minimal.
+     * Straight lines formed by each edge of the convex contour are drawn and the areas of the resulting triangles are considered.
+     * Each vertex will lie either on the original contour or outside it.
+     *
+     * The algorithm based on the paper CITE: LowIlie2003 .
+     *
+     * @param curve Input vector of a 2D points stored in std::vector or Mat, points must be float or integer.
+     * @param approxCurve Result of the approximation. The type is vector of a 2D point (Point2f or Point) in std::vector or Mat.
+     * @param nsides The parameter defines the number of sides of the result polygon.
+     * If it equals -1, it is not used. Otherwise algorithm stops if additional area is greater than contourArea(_curve) * percentage.
+     * If additional area exceeds the limit, algorithm returns as many vertices as there were at the moment the limit was exceeded.
+     */
+    public static void approxPolyN(Mat curve, Mat approxCurve, int nsides) {
+        approxPolyN_2(curve.nativeObj, approxCurve.nativeObj, nsides);
     }
 
 
@@ -7715,7 +8212,11 @@ public class Imgproc {
      * Finds a rotated rectangle of the minimum area enclosing the input 2D point set.
      *
      * The function calculates and returns the minimum-area bounding rectangle (possibly rotated) for a
-     * specified point set. Developer should keep in mind that the returned RotatedRect can contain negative
+     * specified point set. The angle of rotation represents the angle between the line connecting the starting
+     * and ending points (based on the clockwise order with greatest index for the corner with greatest \(y\))
+     * and the horizontal axis. This angle always falls between \([-90, 0)\) because, if the object
+     * rotates more than a rect angle, the next edge is used to measure the angle. The starting and ending points change
+     * as the object rotates.Developer should keep in mind that the returned RotatedRect can contain negative
      * indices when data is close to the containing Mat element boundary.
      *
      * @param points Input vector of 2D points, stored in std::vector&lt;&gt; or Mat
@@ -7734,11 +8235,14 @@ public class Imgproc {
     /**
      * Finds the four vertices of a rotated rect. Useful to draw the rotated rectangle.
      *
-     * The function finds the four vertices of a rotated rectangle. This function is useful to draw the
+     * The function finds the four vertices of a rotated rectangle. The four vertices are returned
+     * in clockwise order starting from the point with greatest \(y\). If two points have the
+     * same \(y\) coordinate the rightmost is the starting point. This function is useful to draw the
      * rectangle. In C++, instead of using this function, you can directly use RotatedRect::points method. Please
-     * visit the REF: tutorial_bounding_rotated_ellipses "tutorial on Creating Bounding rotated boxes and ellipses for contours" for more information.
+     * visit the REF: tutorial_bounding_rotated_ellipses "tutorial on Creating Bounding rotated boxes and ellipses
+     * for contours" for more information.
      *
-     * @param box The input rotated rectangle. It may be the output of
+     * @param box The input rotated rectangle. It may be the output of REF: minAreaRect.
      * @param points The output array of four vertices of rectangles.
      */
     public static void boxPoints(RotatedRect box, Mat points) {
@@ -7764,7 +8268,7 @@ public class Imgproc {
         double[] center_out = new double[2];
         double[] radius_out = new double[1];
         minEnclosingCircle_0(points_mat.nativeObj, center_out, radius_out);
-        if(center!=null){ center.x = center_out[0]; center.y = center_out[1]; } 
+        if(center!=null){ center.x = center_out[0]; center.y = center_out[1]; }
         if(radius!=null) radius[0] = (float)radius_out[0];
     }
 
@@ -7796,6 +8300,35 @@ public class Imgproc {
      */
     public static double minEnclosingTriangle(Mat points, Mat triangle) {
         return minEnclosingTriangle_0(points.nativeObj, triangle.nativeObj);
+    }
+
+
+    //
+    // C++:  double cv::minEnclosingConvexPolygon(Mat points, Mat& polygon, int k)
+    //
+
+    /**
+     * Finds a convex polygon of minimum area enclosing a 2D point set and returns its area.
+     *
+     * This function takes a given set of 2D points and finds the enclosing polygon with k vertices and minimal
+     * area. It takes the set of points and the parameter k as input and returns the area of the minimal
+     * enclosing polygon.
+     *
+     * The Implementation is based on a paper by Aggarwal, Chang and Yap CITE: Aggarwal1985. They
+     * provide a \(\theta(n²log(n)log(k))\) algorithm for finding the minimal convex polygon with k
+     * vertices enclosing a 2D convex polygon with n vertices (k &lt; n). Since the #minEnclosingConvexPolygon
+     * function takes a 2D point set as input, an additional preprocessing step of computing the convex hull
+     * of the 2D point set is required. The complexity of the #convexHull function is \(O(n log(n))\) which
+     * is lower than \(\theta(n²log(n)log(k))\). Thus the overall complexity of the function is
+     * \(O(n²log(n)log(k))\).
+     *
+     * @param points   Input vector of 2D points, stored in std::vector&lt;&gt; or Mat
+     * @param polygon  Output vector of 2D points defining the vertices of the enclosing polygon
+     * @param k        Number of vertices of the output polygon
+     * @return automatically generated
+     */
+    public static double minEnclosingConvexPolygon(Mat points, Mat polygon, int k) {
+        return minEnclosingConvexPolygon_0(points.nativeObj, polygon.nativeObj, k);
     }
 
 
@@ -7952,7 +8485,7 @@ public class Imgproc {
      * When false, no intersection is found. If the polygons share a side or the vertex of one polygon lies on an edge
      * of the other, they are not considered nested and an intersection will be found regardless of the value of handleNested.
      *
-     * @return Absolute value of area of intersecting polygon
+     * @return Area of intersecting polygon. May be negative, if algorithm has not converged, e.g. non-convex input.
      *
      * <b>Note:</b> intersectConvexConvex doesn't confirm that both polygons are convex and will return invalid results if they aren't.
      */
@@ -7969,7 +8502,7 @@ public class Imgproc {
      * When false, no intersection is found. If the polygons share a side or the vertex of one polygon lies on an edge
      * of the other, they are not considered nested and an intersection will be found regardless of the value of handleNested.
      *
-     * @return Absolute value of area of intersecting polygon
+     * @return Area of intersecting polygon. May be negative, if algorithm has not converged, e.g. non-convex input.
      *
      * <b>Note:</b> intersectConvexConvex doesn't confirm that both polygons are convex and will return invalid results if they aren't.
      */
@@ -7992,6 +8525,9 @@ public class Imgproc {
      * border of the containing Mat element.
      *
      * @param points Input 2D point set, stored in std::vector&lt;&gt; or Mat
+     *
+     * <b>Note:</b> Input point types are REF: Point2i or REF: Point2f and at least 5 points are required.
+     * <b>Note:</b> REF: getClosestEllipsePoints function can be used to compute the ellipse fitting error.
      * @return automatically generated
      */
     public static RotatedRect fitEllipse(MatOfPoint2f points) {
@@ -8039,6 +8575,9 @@ public class Imgproc {
      *  \)
      *
      *  @param points Input 2D point set, stored in std::vector&lt;&gt; or Mat
+     *
+     *  <b>Note:</b> Input point types are REF: Point2i or REF: Point2f and at least 5 points are required.
+     *  <b>Note:</b> REF: getClosestEllipsePoints function can be used to compute the ellipse fitting error.
      * @return automatically generated
      */
     public static RotatedRect fitEllipseAMS(Mat points) {
@@ -8055,7 +8594,7 @@ public class Imgproc {
      *
      *  The function calculates the ellipse that fits a set of 2D points.
      *  It returns the rotated rectangle in which the ellipse is inscribed.
-     *  The Direct least square (Direct) method by CITE: Fitzgibbon1999 is used.
+     *  The Direct least square (Direct) method by CITE: oy1998NumericallySD is used.
      *
      *  For an ellipse, this basis set is \( \chi= \left(x^2, x y, y^2, x, y, 1\right) \),
      *  which is a set of six free coefficients \( A^T=\left\{A_{\text{xx}},A_{\text{xy}},A_{\text{yy}},A_x,A_y,A_0\right\} \).
@@ -8092,10 +8631,35 @@ public class Imgproc {
      *  The scaling factor guarantees that  \(A^T C A =1\).
      *
      *  @param points Input 2D point set, stored in std::vector&lt;&gt; or Mat
+     *
+     *  <b>Note:</b> Input point types are REF: Point2i or REF: Point2f and at least 5 points are required.
+     *  <b>Note:</b> REF: getClosestEllipsePoints function can be used to compute the ellipse fitting error.
      * @return automatically generated
      */
     public static RotatedRect fitEllipseDirect(Mat points) {
         return new RotatedRect(fitEllipseDirect_0(points.nativeObj));
+    }
+
+
+    //
+    // C++:  void cv::getClosestEllipsePoints(RotatedRect ellipse_params, Mat points, Mat& closest_pts)
+    //
+
+    /**
+     * Compute for each 2d point the nearest 2d point located on a given ellipse.
+     *
+     *  The function computes the nearest 2d location on a given ellipse for a vector of 2d points and is based on CITE: Chatfield2017 code.
+     *  This function can be used to compute for instance the ellipse fitting error.
+     *
+     *  @param ellipse_params Ellipse parameters
+     *  @param points Input 2d points
+     *  @param closest_pts For each 2d point, their corresponding closest 2d point located on a given ellipse
+     *
+     *  <b>Note:</b> Input point types are REF: Point2i or REF: Point2f
+     *  SEE: fitEllipse, fitEllipseAMS, fitEllipseDirect
+     */
+    public static void getClosestEllipsePoints(RotatedRect ellipse_params, Mat points, Mat closest_pts) {
+        getClosestEllipsePoints_0(ellipse_params.center.x, ellipse_params.center.y, ellipse_params.size.width, ellipse_params.size.height, ellipse_params.angle, points.nativeObj, closest_pts.nativeObj);
     }
 
 
@@ -8136,7 +8700,7 @@ public class Imgproc {
      *   </li>
      * </ul>
      *
-     * The algorithm is based on the M-estimator ( &lt;http://en.wikipedia.org/wiki/M-estimator&gt; ) technique
+     * The algorithm is based on the M-estimator ( &lt;https://en.wikipedia.org/wiki/M-estimator&gt; ) technique
      * that iteratively fits the line using the weighted least-squares algorithm. After each iteration the
      * weights \(w_i\) are adjusted to be inversely proportional to \(\rho(r_i)\) .
      *
@@ -8243,7 +8807,7 @@ public class Imgproc {
     /**
      * Applies a GNU Octave/MATLAB equivalent colormap on a given image.
      *
-     * @param src The source image, grayscale or colored of type CV_8UC1 or CV_8UC3.
+     * @param src The source image, grayscale or colored of type CV_8UC1 or CV_8UC3. If CV_8UC3, then the CV_8UC1 image is generated internally using cv::COLOR_BGR2GRAY.
      * @param dst The result is the colormapped source image. Note: Mat::create is called on dst.
      * @param colormap The colormap to apply, see #ColormapTypes
      */
@@ -8259,8 +8823,8 @@ public class Imgproc {
     /**
      * Applies a user colormap on a given image.
      *
-     * @param src The source image, grayscale or colored of type CV_8UC1 or CV_8UC3.
-     * @param dst The result is the colormapped source image. Note: Mat::create is called on dst.
+     * @param src The source image, grayscale or colored of type CV_8UC1 or CV_8UC3. If CV_8UC3, then the CV_8UC1 image is generated internally using cv::COLOR_BGR2GRAY.
+     * @param dst The result is the colormapped source image of the same number of channels as userColor. Note: Mat::create is called on dst.
      * @param userColor The colormap to apply of type CV_8UC1 or CV_8UC3 and size 256
      */
     public static void applyColorMap(Mat src, Mat dst, Mat userColor) {
@@ -9317,8 +9881,8 @@ public class Imgproc {
         double[] pt1_out = new double[2];
         double[] pt2_out = new double[2];
         boolean retVal = clipLine_0(imgRect.x, imgRect.y, imgRect.width, imgRect.height, pt1.x, pt1.y, pt1_out, pt2.x, pt2.y, pt2_out);
-        if(pt1!=null){ pt1.x = pt1_out[0]; pt1.y = pt1_out[1]; } 
-        if(pt2!=null){ pt2.x = pt2_out[0]; pt2.y = pt2_out[1]; } 
+        if(pt1!=null){ pt1.x = pt1_out[0]; pt1.y = pt1_out[1]; }
+        if(pt2!=null){ pt2.x = pt2_out[0]; pt2.y = pt2_out[1]; }
         return retVal;
     }
 
@@ -9359,6 +9923,19 @@ public class Imgproc {
      * using the specified font are replaced by question marks. See #getTextSize for a text rendering code
      * example.
      *
+     * The {@code fontScale} parameter is a scale factor that is multiplied by the base font size:
+     * <ul>
+     *   <li>
+     *  When scale &gt; 1, the text is magnified.
+     *   </li>
+     *   <li>
+     *  When 0 &lt; scale &lt; 1, the text is minimized.
+     *   </li>
+     *   <li>
+     *  When scale &lt; 0, the text is mirrored or reversed.
+     *   </li>
+     * </ul>
+     *
      * @param img Image.
      * @param text Text string to be drawn.
      * @param org Bottom-left corner of the text string in the image.
@@ -9381,6 +9958,19 @@ public class Imgproc {
      * using the specified font are replaced by question marks. See #getTextSize for a text rendering code
      * example.
      *
+     * The {@code fontScale} parameter is a scale factor that is multiplied by the base font size:
+     * <ul>
+     *   <li>
+     *  When scale &gt; 1, the text is magnified.
+     *   </li>
+     *   <li>
+     *  When 0 &lt; scale &lt; 1, the text is minimized.
+     *   </li>
+     *   <li>
+     *  When scale &lt; 0, the text is mirrored or reversed.
+     *   </li>
+     * </ul>
+     *
      * @param img Image.
      * @param text Text string to be drawn.
      * @param org Bottom-left corner of the text string in the image.
@@ -9402,6 +9992,19 @@ public class Imgproc {
      * using the specified font are replaced by question marks. See #getTextSize for a text rendering code
      * example.
      *
+     * The {@code fontScale} parameter is a scale factor that is multiplied by the base font size:
+     * <ul>
+     *   <li>
+     *  When scale &gt; 1, the text is magnified.
+     *   </li>
+     *   <li>
+     *  When 0 &lt; scale &lt; 1, the text is minimized.
+     *   </li>
+     *   <li>
+     *  When scale &lt; 0, the text is mirrored or reversed.
+     *   </li>
+     * </ul>
+     *
      * @param img Image.
      * @param text Text string to be drawn.
      * @param org Bottom-left corner of the text string in the image.
@@ -9421,6 +10024,19 @@ public class Imgproc {
      * The function cv::putText renders the specified text string in the image. Symbols that cannot be rendered
      * using the specified font are replaced by question marks. See #getTextSize for a text rendering code
      * example.
+     *
+     * The {@code fontScale} parameter is a scale factor that is multiplied by the base font size:
+     * <ul>
+     *   <li>
+     *  When scale &gt; 1, the text is magnified.
+     *   </li>
+     *   <li>
+     *  When 0 &lt; scale &lt; 1, the text is minimized.
+     *   </li>
+     *   <li>
+     *  When scale &lt; 0, the text is mirrored or reversed.
+     *   </li>
+     * </ul>
      *
      * @param img Image.
      * @param text Text string to be drawn.
@@ -9468,8 +10084,29 @@ public class Imgproc {
 
 
     //
-    // C++:  void cv::HoughLinesWithAccumulator(Mat image, Mat& lines, double rho, double theta, int threshold, double srn = 0, double stn = 0, double min_theta = 0, double max_theta = CV_PI)
+    // C++:  void cv::HoughLinesWithAccumulator(Mat image, Mat& lines, double rho, double theta, int threshold, double srn = 0, double stn = 0, double min_theta = 0, double max_theta = CV_PI, bool use_edgeval = false)
     //
+
+    /**
+     * Finds lines in a binary image using the standard Hough transform and get accumulator.
+     *
+     * <b>Note:</b> This function is for bindings use only. Use original function in C++ code
+     *
+     * SEE: HoughLines
+     * @param image automatically generated
+     * @param lines automatically generated
+     * @param rho automatically generated
+     * @param theta automatically generated
+     * @param threshold automatically generated
+     * @param srn automatically generated
+     * @param stn automatically generated
+     * @param min_theta automatically generated
+     * @param max_theta automatically generated
+     * @param use_edgeval automatically generated
+     */
+    public static void HoughLinesWithAccumulator(Mat image, Mat lines, double rho, double theta, int threshold, double srn, double stn, double min_theta, double max_theta, boolean use_edgeval) {
+        HoughLinesWithAccumulator_0(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn, min_theta, max_theta, use_edgeval);
+    }
 
     /**
      * Finds lines in a binary image using the standard Hough transform and get accumulator.
@@ -9488,7 +10125,7 @@ public class Imgproc {
      * @param max_theta automatically generated
      */
     public static void HoughLinesWithAccumulator(Mat image, Mat lines, double rho, double theta, int threshold, double srn, double stn, double min_theta, double max_theta) {
-        HoughLinesWithAccumulator_0(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn, min_theta, max_theta);
+        HoughLinesWithAccumulator_1(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn, min_theta, max_theta);
     }
 
     /**
@@ -9507,7 +10144,7 @@ public class Imgproc {
      * @param min_theta automatically generated
      */
     public static void HoughLinesWithAccumulator(Mat image, Mat lines, double rho, double theta, int threshold, double srn, double stn, double min_theta) {
-        HoughLinesWithAccumulator_1(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn, min_theta);
+        HoughLinesWithAccumulator_2(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn, min_theta);
     }
 
     /**
@@ -9525,7 +10162,7 @@ public class Imgproc {
      * @param stn automatically generated
      */
     public static void HoughLinesWithAccumulator(Mat image, Mat lines, double rho, double theta, int threshold, double srn, double stn) {
-        HoughLinesWithAccumulator_2(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn);
+        HoughLinesWithAccumulator_3(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn, stn);
     }
 
     /**
@@ -9542,7 +10179,7 @@ public class Imgproc {
      * @param srn automatically generated
      */
     public static void HoughLinesWithAccumulator(Mat image, Mat lines, double rho, double theta, int threshold, double srn) {
-        HoughLinesWithAccumulator_3(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn);
+        HoughLinesWithAccumulator_4(image.nativeObj, lines.nativeObj, rho, theta, threshold, srn);
     }
 
     /**
@@ -9558,7 +10195,102 @@ public class Imgproc {
      * @param threshold automatically generated
      */
     public static void HoughLinesWithAccumulator(Mat image, Mat lines, double rho, double theta, int threshold) {
-        HoughLinesWithAccumulator_4(image.nativeObj, lines.nativeObj, rho, theta, threshold);
+        HoughLinesWithAccumulator_5(image.nativeObj, lines.nativeObj, rho, theta, threshold);
+    }
+
+
+    //
+    // C++:  void cv::HoughCirclesWithAccumulator(Mat image, Mat& circles, int method, double dp, double minDist, double param1 = 100, double param2 = 100, int minRadius = 0, int maxRadius = 0)
+    //
+
+    /**
+     * Finds circles in a grayscale image using the Hough transform and get accumulator.
+     *
+     * <b>Note:</b> This function is for bindings use only. Use original function in C++ code
+     *
+     * SEE: HoughCircles
+     * @param image automatically generated
+     * @param circles automatically generated
+     * @param method automatically generated
+     * @param dp automatically generated
+     * @param minDist automatically generated
+     * @param param1 automatically generated
+     * @param param2 automatically generated
+     * @param minRadius automatically generated
+     * @param maxRadius automatically generated
+     */
+    public static void HoughCirclesWithAccumulator(Mat image, Mat circles, int method, double dp, double minDist, double param1, double param2, int minRadius, int maxRadius) {
+        HoughCirclesWithAccumulator_0(image.nativeObj, circles.nativeObj, method, dp, minDist, param1, param2, minRadius, maxRadius);
+    }
+
+    /**
+     * Finds circles in a grayscale image using the Hough transform and get accumulator.
+     *
+     * <b>Note:</b> This function is for bindings use only. Use original function in C++ code
+     *
+     * SEE: HoughCircles
+     * @param image automatically generated
+     * @param circles automatically generated
+     * @param method automatically generated
+     * @param dp automatically generated
+     * @param minDist automatically generated
+     * @param param1 automatically generated
+     * @param param2 automatically generated
+     * @param minRadius automatically generated
+     */
+    public static void HoughCirclesWithAccumulator(Mat image, Mat circles, int method, double dp, double minDist, double param1, double param2, int minRadius) {
+        HoughCirclesWithAccumulator_1(image.nativeObj, circles.nativeObj, method, dp, minDist, param1, param2, minRadius);
+    }
+
+    /**
+     * Finds circles in a grayscale image using the Hough transform and get accumulator.
+     *
+     * <b>Note:</b> This function is for bindings use only. Use original function in C++ code
+     *
+     * SEE: HoughCircles
+     * @param image automatically generated
+     * @param circles automatically generated
+     * @param method automatically generated
+     * @param dp automatically generated
+     * @param minDist automatically generated
+     * @param param1 automatically generated
+     * @param param2 automatically generated
+     */
+    public static void HoughCirclesWithAccumulator(Mat image, Mat circles, int method, double dp, double minDist, double param1, double param2) {
+        HoughCirclesWithAccumulator_2(image.nativeObj, circles.nativeObj, method, dp, minDist, param1, param2);
+    }
+
+    /**
+     * Finds circles in a grayscale image using the Hough transform and get accumulator.
+     *
+     * <b>Note:</b> This function is for bindings use only. Use original function in C++ code
+     *
+     * SEE: HoughCircles
+     * @param image automatically generated
+     * @param circles automatically generated
+     * @param method automatically generated
+     * @param dp automatically generated
+     * @param minDist automatically generated
+     * @param param1 automatically generated
+     */
+    public static void HoughCirclesWithAccumulator(Mat image, Mat circles, int method, double dp, double minDist, double param1) {
+        HoughCirclesWithAccumulator_3(image.nativeObj, circles.nativeObj, method, dp, minDist, param1);
+    }
+
+    /**
+     * Finds circles in a grayscale image using the Hough transform and get accumulator.
+     *
+     * <b>Note:</b> This function is for bindings use only. Use original function in C++ code
+     *
+     * SEE: HoughCircles
+     * @param image automatically generated
+     * @param circles automatically generated
+     * @param method automatically generated
+     * @param dp automatically generated
+     * @param minDist automatically generated
+     */
+    public static void HoughCirclesWithAccumulator(Mat image, Mat circles, int method, double dp, double minDist) {
+        HoughCirclesWithAccumulator_4(image.nativeObj, circles.nativeObj, method, dp, minDist);
     }
 
 
@@ -9607,10 +10339,11 @@ public static Size getTextSize(String text, int fontFace, double fontScale, int 
     // C++:  void cv::medianBlur(Mat src, Mat& dst, int ksize)
     private static native void medianBlur_0(long src_nativeObj, long dst_nativeObj, int ksize);
 
-    // C++:  void cv::GaussianBlur(Mat src, Mat& dst, Size ksize, double sigmaX, double sigmaY = 0, int borderType = BORDER_DEFAULT)
-    private static native void GaussianBlur_0(long src_nativeObj, long dst_nativeObj, double ksize_width, double ksize_height, double sigmaX, double sigmaY, int borderType);
-    private static native void GaussianBlur_1(long src_nativeObj, long dst_nativeObj, double ksize_width, double ksize_height, double sigmaX, double sigmaY);
-    private static native void GaussianBlur_2(long src_nativeObj, long dst_nativeObj, double ksize_width, double ksize_height, double sigmaX);
+    // C++:  void cv::GaussianBlur(Mat src, Mat& dst, Size ksize, double sigmaX, double sigmaY = 0, int borderType = BORDER_DEFAULT, AlgorithmHint hint = cv::ALGO_HINT_DEFAULT)
+    private static native void GaussianBlur_0(long src_nativeObj, long dst_nativeObj, double ksize_width, double ksize_height, double sigmaX, double sigmaY, int borderType, int hint);
+    private static native void GaussianBlur_1(long src_nativeObj, long dst_nativeObj, double ksize_width, double ksize_height, double sigmaX, double sigmaY, int borderType);
+    private static native void GaussianBlur_2(long src_nativeObj, long dst_nativeObj, double ksize_width, double ksize_height, double sigmaX, double sigmaY);
+    private static native void GaussianBlur_3(long src_nativeObj, long dst_nativeObj, double ksize_width, double ksize_height, double sigmaX);
 
     // C++:  void cv::bilateralFilter(Mat src, Mat& dst, int d, double sigmaColor, double sigmaSpace, int borderType = BORDER_DEFAULT)
     private static native void bilateralFilter_0(long src_nativeObj, long dst_nativeObj, int d, double sigmaColor, double sigmaSpace, int borderType);
@@ -9632,6 +10365,9 @@ public static Size getTextSize(String text, int fontFace, double fontScale, int 
     private static native void blur_0(long src_nativeObj, long dst_nativeObj, double ksize_width, double ksize_height, double anchor_x, double anchor_y, int borderType);
     private static native void blur_1(long src_nativeObj, long dst_nativeObj, double ksize_width, double ksize_height, double anchor_x, double anchor_y);
     private static native void blur_2(long src_nativeObj, long dst_nativeObj, double ksize_width, double ksize_height);
+
+    // C++:  void cv::stackBlur(Mat src, Mat& dst, Size ksize)
+    private static native void stackBlur_0(long src_nativeObj, long dst_nativeObj, double ksize_width, double ksize_height);
 
     // C++:  void cv::filter2D(Mat src, Mat& dst, int ddepth, Mat kernel, Point anchor = Point(-1,-1), double delta = 0, int borderType = BORDER_DEFAULT)
     private static native void filter2D_0(long src_nativeObj, long dst_nativeObj, int ddepth, long kernel_nativeObj, double anchor_x, double anchor_y, double delta, int borderType);
@@ -9718,12 +10454,13 @@ public static Size getTextSize(String text, int fontFace, double fontScale, int 
     private static native void goodFeaturesToTrackWithQuality_3(long image_nativeObj, long corners_nativeObj, int maxCorners, double qualityLevel, double minDistance, long mask_nativeObj, long cornersQuality_nativeObj, int blockSize);
     private static native void goodFeaturesToTrackWithQuality_4(long image_nativeObj, long corners_nativeObj, int maxCorners, double qualityLevel, double minDistance, long mask_nativeObj, long cornersQuality_nativeObj);
 
-    // C++:  void cv::HoughLines(Mat image, Mat& lines, double rho, double theta, int threshold, double srn = 0, double stn = 0, double min_theta = 0, double max_theta = CV_PI)
-    private static native void HoughLines_0(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn, double min_theta, double max_theta);
-    private static native void HoughLines_1(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn, double min_theta);
-    private static native void HoughLines_2(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn);
-    private static native void HoughLines_3(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn);
-    private static native void HoughLines_4(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold);
+    // C++:  void cv::HoughLines(Mat image, Mat& lines, double rho, double theta, int threshold, double srn = 0, double stn = 0, double min_theta = 0, double max_theta = CV_PI, bool use_edgeval = false)
+    private static native void HoughLines_0(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn, double min_theta, double max_theta, boolean use_edgeval);
+    private static native void HoughLines_1(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn, double min_theta, double max_theta);
+    private static native void HoughLines_2(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn, double min_theta);
+    private static native void HoughLines_3(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn);
+    private static native void HoughLines_4(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn);
+    private static native void HoughLines_5(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold);
 
     // C++:  void cv::HoughLinesP(Mat image, Mat& lines, double rho, double theta, int threshold, double minLineLength = 0, double maxLineGap = 0)
     private static native void HoughLinesP_0(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double minLineLength, double maxLineGap);
@@ -9849,6 +10586,11 @@ public static Size getTextSize(String text, int fontFace, double fontScale, int 
     private static native double[] phaseCorrelate_1(long src1_nativeObj, long src2_nativeObj, long window_nativeObj);
     private static native double[] phaseCorrelate_2(long src1_nativeObj, long src2_nativeObj);
 
+    // C++:  Point2d cv::phaseCorrelateIterative(Mat src1, Mat src2, int L2size = 7, int maxIters = 10)
+    private static native double[] phaseCorrelateIterative_0(long src1_nativeObj, long src2_nativeObj, int L2size, int maxIters);
+    private static native double[] phaseCorrelateIterative_1(long src1_nativeObj, long src2_nativeObj, int L2size);
+    private static native double[] phaseCorrelateIterative_2(long src1_nativeObj, long src2_nativeObj);
+
     // C++:  void cv::createHanningWindow(Mat& dst, Size winSize, int type)
     private static native void createHanningWindow_0(long dst_nativeObj, double winSize_width, double winSize_height, int type);
 
@@ -9858,6 +10600,9 @@ public static Size getTextSize(String text, int fontFace, double fontScale, int 
 
     // C++:  double cv::threshold(Mat src, Mat& dst, double thresh, double maxval, int type)
     private static native double threshold_0(long src_nativeObj, long dst_nativeObj, double thresh, double maxval, int type);
+
+    // C++:  double cv::thresholdWithMask(Mat src, Mat& dst, Mat mask, double thresh, double maxval, int type)
+    private static native double thresholdWithMask_0(long src_nativeObj, long dst_nativeObj, long mask_nativeObj, double thresh, double maxval, int type);
 
     // C++:  void cv::adaptiveThreshold(Mat src, Mat& dst, double maxValue, int adaptiveMethod, int thresholdType, int blockSize, double C)
     private static native void adaptiveThreshold_0(long src_nativeObj, long dst_nativeObj, double maxValue, int adaptiveMethod, int thresholdType, int blockSize, double C);
@@ -9925,12 +10670,14 @@ public static Size getTextSize(String text, int fontFace, double fontScale, int 
     // C++:  void cv::blendLinear(Mat src1, Mat src2, Mat weights1, Mat weights2, Mat& dst)
     private static native void blendLinear_0(long src1_nativeObj, long src2_nativeObj, long weights1_nativeObj, long weights2_nativeObj, long dst_nativeObj);
 
-    // C++:  void cv::cvtColor(Mat src, Mat& dst, int code, int dstCn = 0)
-    private static native void cvtColor_0(long src_nativeObj, long dst_nativeObj, int code, int dstCn);
-    private static native void cvtColor_1(long src_nativeObj, long dst_nativeObj, int code);
+    // C++:  void cv::cvtColor(Mat src, Mat& dst, int code, int dstCn = 0, AlgorithmHint hint = cv::ALGO_HINT_DEFAULT)
+    private static native void cvtColor_0(long src_nativeObj, long dst_nativeObj, int code, int dstCn, int hint);
+    private static native void cvtColor_1(long src_nativeObj, long dst_nativeObj, int code, int dstCn);
+    private static native void cvtColor_2(long src_nativeObj, long dst_nativeObj, int code);
 
-    // C++:  void cv::cvtColorTwoPlane(Mat src1, Mat src2, Mat& dst, int code)
-    private static native void cvtColorTwoPlane_0(long src1_nativeObj, long src2_nativeObj, long dst_nativeObj, int code);
+    // C++:  void cv::cvtColorTwoPlane(Mat src1, Mat src2, Mat& dst, int code, AlgorithmHint hint = cv::ALGO_HINT_DEFAULT)
+    private static native void cvtColorTwoPlane_0(long src1_nativeObj, long src2_nativeObj, long dst_nativeObj, int code, int hint);
+    private static native void cvtColorTwoPlane_1(long src1_nativeObj, long src2_nativeObj, long dst_nativeObj, int code);
 
     // C++:  void cv::demosaicing(Mat src, Mat& dst, int code, int dstCn = 0)
     private static native void demosaicing_0(long src_nativeObj, long dst_nativeObj, int code, int dstCn);
@@ -9967,8 +10714,19 @@ public static Size getTextSize(String text, int fontFace, double fontScale, int 
     private static native void findContours_0(long image_nativeObj, long contours_mat_nativeObj, long hierarchy_nativeObj, int mode, int method, double offset_x, double offset_y);
     private static native void findContours_1(long image_nativeObj, long contours_mat_nativeObj, long hierarchy_nativeObj, int mode, int method);
 
+    // C++:  void cv::findContoursLinkRuns(Mat image, vector_Mat& contours, Mat& hierarchy)
+    private static native void findContoursLinkRuns_0(long image_nativeObj, long contours_mat_nativeObj, long hierarchy_nativeObj);
+
+    // C++:  void cv::findContoursLinkRuns(Mat image, vector_Mat& contours)
+    private static native void findContoursLinkRuns_1(long image_nativeObj, long contours_mat_nativeObj);
+
     // C++:  void cv::approxPolyDP(vector_Point2f curve, vector_Point2f& approxCurve, double epsilon, bool closed)
     private static native void approxPolyDP_0(long curve_mat_nativeObj, long approxCurve_mat_nativeObj, double epsilon, boolean closed);
+
+    // C++:  void cv::approxPolyN(Mat curve, Mat& approxCurve, int nsides, float epsilon_percentage = -1.0, bool ensure_convex = true)
+    private static native void approxPolyN_0(long curve_nativeObj, long approxCurve_nativeObj, int nsides, float epsilon_percentage, boolean ensure_convex);
+    private static native void approxPolyN_1(long curve_nativeObj, long approxCurve_nativeObj, int nsides, float epsilon_percentage);
+    private static native void approxPolyN_2(long curve_nativeObj, long approxCurve_nativeObj, int nsides);
 
     // C++:  double cv::arcLength(vector_Point2f curve, bool closed)
     private static native double arcLength_0(long curve_mat_nativeObj, boolean closed);
@@ -9991,6 +10749,9 @@ public static Size getTextSize(String text, int fontFace, double fontScale, int 
 
     // C++:  double cv::minEnclosingTriangle(Mat points, Mat& triangle)
     private static native double minEnclosingTriangle_0(long points_nativeObj, long triangle_nativeObj);
+
+    // C++:  double cv::minEnclosingConvexPolygon(Mat points, Mat& polygon, int k)
+    private static native double minEnclosingConvexPolygon_0(long points_nativeObj, long polygon_nativeObj, int k);
 
     // C++:  double cv::matchShapes(Mat contour1, Mat contour2, int method, double parameter)
     private static native double matchShapes_0(long contour1_nativeObj, long contour2_nativeObj, int method, double parameter);
@@ -10017,6 +10778,9 @@ public static Size getTextSize(String text, int fontFace, double fontScale, int 
 
     // C++:  RotatedRect cv::fitEllipseDirect(Mat points)
     private static native double[] fitEllipseDirect_0(long points_nativeObj);
+
+    // C++:  void cv::getClosestEllipsePoints(RotatedRect ellipse_params, Mat points, Mat& closest_pts)
+    private static native void getClosestEllipsePoints_0(double ellipse_params_center_x, double ellipse_params_center_y, double ellipse_params_size_width, double ellipse_params_size_height, double ellipse_params_angle, long points_nativeObj, long closest_pts_nativeObj);
 
     // C++:  void cv::fitLine(Mat points, Mat& line, int distType, double param, double reps, double aeps)
     private static native void fitLine_0(long points_nativeObj, long line_nativeObj, int distType, double param, double reps, double aeps);
@@ -10129,12 +10893,20 @@ public static Size getTextSize(String text, int fontFace, double fontScale, int 
     private static native double getFontScaleFromHeight_0(int fontFace, int pixelHeight, int thickness);
     private static native double getFontScaleFromHeight_1(int fontFace, int pixelHeight);
 
-    // C++:  void cv::HoughLinesWithAccumulator(Mat image, Mat& lines, double rho, double theta, int threshold, double srn = 0, double stn = 0, double min_theta = 0, double max_theta = CV_PI)
-    private static native void HoughLinesWithAccumulator_0(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn, double min_theta, double max_theta);
-    private static native void HoughLinesWithAccumulator_1(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn, double min_theta);
-    private static native void HoughLinesWithAccumulator_2(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn);
-    private static native void HoughLinesWithAccumulator_3(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn);
-    private static native void HoughLinesWithAccumulator_4(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold);
+    // C++:  void cv::HoughLinesWithAccumulator(Mat image, Mat& lines, double rho, double theta, int threshold, double srn = 0, double stn = 0, double min_theta = 0, double max_theta = CV_PI, bool use_edgeval = false)
+    private static native void HoughLinesWithAccumulator_0(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn, double min_theta, double max_theta, boolean use_edgeval);
+    private static native void HoughLinesWithAccumulator_1(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn, double min_theta, double max_theta);
+    private static native void HoughLinesWithAccumulator_2(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn, double min_theta);
+    private static native void HoughLinesWithAccumulator_3(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn, double stn);
+    private static native void HoughLinesWithAccumulator_4(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold, double srn);
+    private static native void HoughLinesWithAccumulator_5(long image_nativeObj, long lines_nativeObj, double rho, double theta, int threshold);
+
+    // C++:  void cv::HoughCirclesWithAccumulator(Mat image, Mat& circles, int method, double dp, double minDist, double param1 = 100, double param2 = 100, int minRadius = 0, int maxRadius = 0)
+    private static native void HoughCirclesWithAccumulator_0(long image_nativeObj, long circles_nativeObj, int method, double dp, double minDist, double param1, double param2, int minRadius, int maxRadius);
+    private static native void HoughCirclesWithAccumulator_1(long image_nativeObj, long circles_nativeObj, int method, double dp, double minDist, double param1, double param2, int minRadius);
+    private static native void HoughCirclesWithAccumulator_2(long image_nativeObj, long circles_nativeObj, int method, double dp, double minDist, double param1, double param2);
+    private static native void HoughCirclesWithAccumulator_3(long image_nativeObj, long circles_nativeObj, int method, double dp, double minDist, double param1);
+    private static native void HoughCirclesWithAccumulator_4(long image_nativeObj, long circles_nativeObj, int method, double dp, double minDist);
 private static native double[] n_getTextSize(String text, int fontFace, double fontScale, int thickness, int[] baseLine);
 
 }

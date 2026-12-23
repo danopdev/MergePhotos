@@ -49,6 +49,7 @@ public class Calib3d {
             CALIB_CB_ACCURACY = 32,
             CALIB_CB_LARGER = 64,
             CALIB_CB_MARKER = 128,
+            CALIB_CB_PLAIN = 256,
             CALIB_CB_SYMMETRIC_GRID = 1,
             CALIB_CB_ASYMMETRIC_GRID = 2,
             CALIB_CB_CLUSTERING = 4,
@@ -76,6 +77,7 @@ public class Calib3d {
             CALIB_ZERO_DISPARITY = 0x00400,
             CALIB_USE_LU = (1 << 17),
             CALIB_USE_EXTRINSIC_GUESS = (1 << 22),
+            CALIB_DISABLE_SCHUR_COMPLEMENT = (1 << 23),
             FM_7POINT = 1,
             FM_8POINT = 2,
             FM_LMEDS = 4,
@@ -123,6 +125,14 @@ public class Calib3d {
             NEIGH_FLANN_KNN = 0,
             NEIGH_GRID = 1,
             NEIGH_FLANN_RADIUS = 2;
+
+
+    // C++: enum PolishingMethod (cv.PolishingMethod)
+    public static final int
+            NONE_POLISHER = 0,
+            LSQ_POLISHER = 1,
+            MAGSAC = 2,
+            COV_POLISHER = 3;
 
 
     // C++: enum RobotWorldHandEyeCalibrationMethod (cv.RobotWorldHandEyeCalibrationMethod)
@@ -281,17 +291,17 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: RHO - PROSAC-based robust method
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Maximum allowed reprojection error to treat a point pair as an inlier
      * (used in the RANSAC and RHO methods only). That is, if
-     * \(\| \texttt{dstPoints} _i -  \texttt{convertPointsHomogeneous} ( \texttt{H} * \texttt{srcPoints} _i) \|_2  &gt;  \texttt{ransacReprojThreshold}\)
+     * \(\| \texttt{dstPoints} _i -  \texttt{convertPointsHomogeneous} ( \texttt{H} \cdot \texttt{srcPoints} _i) \|_2  &gt;  \texttt{ransacReprojThreshold}\)
      * then the point \(i\) is considered as an outlier. If srcPoints and dstPoints are measured in pixels,
      * it usually makes sense to set this parameter somewhere in the range of 1 to 10.
      * @param mask Optional output mask set by a robust method ( RANSAC or LMeDS ). Note that the input
      * mask values are ignored.
      * @param maxIters The maximum number of RANSAC iterations.
      * @param confidence Confidence level, between 0 and 1.
-     *   </li>
-     * </ul>
      *
      * The function finds and returns the perspective transformation \(H\) between the source and the
      * destination planes:
@@ -324,8 +334,8 @@ public class Calib3d {
      * noise is rather small, use the default method (method=0).
      *
      * The function is used to find initial intrinsic and extrinsic matrices. Homography matrix is
-     * determined up to a scale. Thus, it is normalized so that \(h_{33}=1\). Note that whenever an \(H\) matrix
-     * cannot be estimated, an empty one will be returned.
+     * determined up to a scale. If \(h_{33}\) is non-zero, the matrix is normalized so that \(h_{33}=1\).
+     * <b>Note:</b> Whenever an \(H\) matrix cannot be estimated, an empty one will be returned.
      *
      * SEE:
      * getAffineTransform, estimateAffine2D, estimateAffinePartial2D, getPerspectiveTransform, warpPerspective,
@@ -358,16 +368,16 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: RHO - PROSAC-based robust method
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Maximum allowed reprojection error to treat a point pair as an inlier
      * (used in the RANSAC and RHO methods only). That is, if
-     * \(\| \texttt{dstPoints} _i -  \texttt{convertPointsHomogeneous} ( \texttt{H} * \texttt{srcPoints} _i) \|_2  &gt;  \texttt{ransacReprojThreshold}\)
+     * \(\| \texttt{dstPoints} _i -  \texttt{convertPointsHomogeneous} ( \texttt{H} \cdot \texttt{srcPoints} _i) \|_2  &gt;  \texttt{ransacReprojThreshold}\)
      * then the point \(i\) is considered as an outlier. If srcPoints and dstPoints are measured in pixels,
      * it usually makes sense to set this parameter somewhere in the range of 1 to 10.
      * @param mask Optional output mask set by a robust method ( RANSAC or LMeDS ). Note that the input
      * mask values are ignored.
      * @param maxIters The maximum number of RANSAC iterations.
-     *   </li>
-     * </ul>
      *
      * The function finds and returns the perspective transformation \(H\) between the source and the
      * destination planes:
@@ -400,8 +410,8 @@ public class Calib3d {
      * noise is rather small, use the default method (method=0).
      *
      * The function is used to find initial intrinsic and extrinsic matrices. Homography matrix is
-     * determined up to a scale. Thus, it is normalized so that \(h_{33}=1\). Note that whenever an \(H\) matrix
-     * cannot be estimated, an empty one will be returned.
+     * determined up to a scale. If \(h_{33}\) is non-zero, the matrix is normalized so that \(h_{33}=1\).
+     * <b>Note:</b> Whenever an \(H\) matrix cannot be estimated, an empty one will be returned.
      *
      * SEE:
      * getAffineTransform, estimateAffine2D, estimateAffinePartial2D, getPerspectiveTransform, warpPerspective,
@@ -434,15 +444,15 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: RHO - PROSAC-based robust method
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Maximum allowed reprojection error to treat a point pair as an inlier
      * (used in the RANSAC and RHO methods only). That is, if
-     * \(\| \texttt{dstPoints} _i -  \texttt{convertPointsHomogeneous} ( \texttt{H} * \texttt{srcPoints} _i) \|_2  &gt;  \texttt{ransacReprojThreshold}\)
+     * \(\| \texttt{dstPoints} _i -  \texttt{convertPointsHomogeneous} ( \texttt{H} \cdot \texttt{srcPoints} _i) \|_2  &gt;  \texttt{ransacReprojThreshold}\)
      * then the point \(i\) is considered as an outlier. If srcPoints and dstPoints are measured in pixels,
      * it usually makes sense to set this parameter somewhere in the range of 1 to 10.
      * @param mask Optional output mask set by a robust method ( RANSAC or LMeDS ). Note that the input
      * mask values are ignored.
-     *   </li>
-     * </ul>
      *
      * The function finds and returns the perspective transformation \(H\) between the source and the
      * destination planes:
@@ -475,8 +485,8 @@ public class Calib3d {
      * noise is rather small, use the default method (method=0).
      *
      * The function is used to find initial intrinsic and extrinsic matrices. Homography matrix is
-     * determined up to a scale. Thus, it is normalized so that \(h_{33}=1\). Note that whenever an \(H\) matrix
-     * cannot be estimated, an empty one will be returned.
+     * determined up to a scale. If \(h_{33}\) is non-zero, the matrix is normalized so that \(h_{33}=1\).
+     * <b>Note:</b> Whenever an \(H\) matrix cannot be estimated, an empty one will be returned.
      *
      * SEE:
      * getAffineTransform, estimateAffine2D, estimateAffinePartial2D, getPerspectiveTransform, warpPerspective,
@@ -509,14 +519,14 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: RHO - PROSAC-based robust method
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Maximum allowed reprojection error to treat a point pair as an inlier
      * (used in the RANSAC and RHO methods only). That is, if
-     * \(\| \texttt{dstPoints} _i -  \texttt{convertPointsHomogeneous} ( \texttt{H} * \texttt{srcPoints} _i) \|_2  &gt;  \texttt{ransacReprojThreshold}\)
+     * \(\| \texttt{dstPoints} _i -  \texttt{convertPointsHomogeneous} ( \texttt{H} \cdot \texttt{srcPoints} _i) \|_2  &gt;  \texttt{ransacReprojThreshold}\)
      * then the point \(i\) is considered as an outlier. If srcPoints and dstPoints are measured in pixels,
      * it usually makes sense to set this parameter somewhere in the range of 1 to 10.
      * mask values are ignored.
-     *   </li>
-     * </ul>
      *
      * The function finds and returns the perspective transformation \(H\) between the source and the
      * destination planes:
@@ -549,8 +559,8 @@ public class Calib3d {
      * noise is rather small, use the default method (method=0).
      *
      * The function is used to find initial intrinsic and extrinsic matrices. Homography matrix is
-     * determined up to a scale. Thus, it is normalized so that \(h_{33}=1\). Note that whenever an \(H\) matrix
-     * cannot be estimated, an empty one will be returned.
+     * determined up to a scale. If \(h_{33}\) is non-zero, the matrix is normalized so that \(h_{33}=1\).
+     * <b>Note:</b> Whenever an \(H\) matrix cannot be estimated, an empty one will be returned.
      *
      * SEE:
      * getAffineTransform, estimateAffine2D, estimateAffinePartial2D, getPerspectiveTransform, warpPerspective,
@@ -583,13 +593,13 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: RHO - PROSAC-based robust method
+     *   </li>
+     * </ul>
      * (used in the RANSAC and RHO methods only). That is, if
-     * \(\| \texttt{dstPoints} _i -  \texttt{convertPointsHomogeneous} ( \texttt{H} * \texttt{srcPoints} _i) \|_2  &gt;  \texttt{ransacReprojThreshold}\)
+     * \(\| \texttt{dstPoints} _i -  \texttt{convertPointsHomogeneous} ( \texttt{H} \cdot \texttt{srcPoints} _i) \|_2  &gt;  \texttt{ransacReprojThreshold}\)
      * then the point \(i\) is considered as an outlier. If srcPoints and dstPoints are measured in pixels,
      * it usually makes sense to set this parameter somewhere in the range of 1 to 10.
      * mask values are ignored.
-     *   </li>
-     * </ul>
      *
      * The function finds and returns the perspective transformation \(H\) between the source and the
      * destination planes:
@@ -622,8 +632,8 @@ public class Calib3d {
      * noise is rather small, use the default method (method=0).
      *
      * The function is used to find initial intrinsic and extrinsic matrices. Homography matrix is
-     * determined up to a scale. Thus, it is normalized so that \(h_{33}=1\). Note that whenever an \(H\) matrix
-     * cannot be estimated, an empty one will be returned.
+     * determined up to a scale. If \(h_{33}\) is non-zero, the matrix is normalized so that \(h_{33}=1\).
+     * <b>Note:</b> Whenever an \(H\) matrix cannot be estimated, an empty one will be returned.
      *
      * SEE:
      * getAffineTransform, estimateAffine2D, estimateAffinePartial2D, getPerspectiveTransform, warpPerspective,
@@ -655,13 +665,13 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: RHO - PROSAC-based robust method
+     *   </li>
+     * </ul>
      * (used in the RANSAC and RHO methods only). That is, if
-     * \(\| \texttt{dstPoints} _i -  \texttt{convertPointsHomogeneous} ( \texttt{H} * \texttt{srcPoints} _i) \|_2  &gt;  \texttt{ransacReprojThreshold}\)
+     * \(\| \texttt{dstPoints} _i -  \texttt{convertPointsHomogeneous} ( \texttt{H} \cdot \texttt{srcPoints} _i) \|_2  &gt;  \texttt{ransacReprojThreshold}\)
      * then the point \(i\) is considered as an outlier. If srcPoints and dstPoints are measured in pixels,
      * it usually makes sense to set this parameter somewhere in the range of 1 to 10.
      * mask values are ignored.
-     *   </li>
-     * </ul>
      *
      * The function finds and returns the perspective transformation \(H\) between the source and the
      * destination planes:
@@ -694,8 +704,8 @@ public class Calib3d {
      * noise is rather small, use the default method (method=0).
      *
      * The function is used to find initial intrinsic and extrinsic matrices. Homography matrix is
-     * determined up to a scale. Thus, it is normalized so that \(h_{33}=1\). Note that whenever an \(H\) matrix
-     * cannot be estimated, an empty one will be returned.
+     * determined up to a scale. If \(h_{33}\) is non-zero, the matrix is normalized so that \(h_{33}=1\).
+     * <b>Note:</b> Whenever an \(H\) matrix cannot be estimated, an empty one will be returned.
      *
      * SEE:
      * getAffineTransform, estimateAffine2D, estimateAffinePartial2D, getPerspectiveTransform, warpPerspective,
@@ -716,7 +726,7 @@ public class Calib3d {
     public static Mat findHomography(MatOfPoint2f srcPoints, MatOfPoint2f dstPoints, Mat mask, UsacParams params) {
         Mat srcPoints_mat = srcPoints;
         Mat dstPoints_mat = dstPoints;
-        return new Mat(findHomography_6(srcPoints_mat.nativeObj, dstPoints_mat.nativeObj, mask.nativeObj, params.nativeObj));
+        return new Mat(findHomography_6(srcPoints_mat.nativeObj, dstPoints_mat.nativeObj, mask.nativeObj, params.getNativeObjAddr()));
     }
 
 
@@ -741,7 +751,7 @@ public class Calib3d {
      * It optionally returns three rotation matrices, one for each axis, and the three Euler angles in
      * degrees (as the return value) that could be used in OpenGL. Note, there is always more than one
      * sequence of rotations about the three principal axes that results in the same orientation of an
-     * object, e.g. see CITE: Slabaugh . Returned tree rotation matrices and corresponding three Euler angles
+     * object, e.g. see CITE: Slabaugh . Returned three rotation matrices and corresponding three Euler angles
      * are only one of the possible solutions.
      * @return automatically generated
      */
@@ -765,7 +775,7 @@ public class Calib3d {
      * It optionally returns three rotation matrices, one for each axis, and the three Euler angles in
      * degrees (as the return value) that could be used in OpenGL. Note, there is always more than one
      * sequence of rotations about the three principal axes that results in the same orientation of an
-     * object, e.g. see CITE: Slabaugh . Returned tree rotation matrices and corresponding three Euler angles
+     * object, e.g. see CITE: Slabaugh . Returned three rotation matrices and corresponding three Euler angles
      * are only one of the possible solutions.
      * @return automatically generated
      */
@@ -788,7 +798,7 @@ public class Calib3d {
      * It optionally returns three rotation matrices, one for each axis, and the three Euler angles in
      * degrees (as the return value) that could be used in OpenGL. Note, there is always more than one
      * sequence of rotations about the three principal axes that results in the same orientation of an
-     * object, e.g. see CITE: Slabaugh . Returned tree rotation matrices and corresponding three Euler angles
+     * object, e.g. see CITE: Slabaugh . Returned three rotation matrices and corresponding three Euler angles
      * are only one of the possible solutions.
      * @return automatically generated
      */
@@ -810,7 +820,7 @@ public class Calib3d {
      * It optionally returns three rotation matrices, one for each axis, and the three Euler angles in
      * degrees (as the return value) that could be used in OpenGL. Note, there is always more than one
      * sequence of rotations about the three principal axes that results in the same orientation of an
-     * object, e.g. see CITE: Slabaugh . Returned tree rotation matrices and corresponding three Euler angles
+     * object, e.g. see CITE: Slabaugh . Returned three rotation matrices and corresponding three Euler angles
      * are only one of the possible solutions.
      * @return automatically generated
      */
@@ -829,7 +839,8 @@ public class Calib3d {
      * @param projMatrix 3x4 input projection matrix P.
      * @param cameraMatrix Output 3x3 camera intrinsic matrix \(\cameramatrix{A}\).
      * @param rotMatrix Output 3x3 external rotation matrix R.
-     * @param transVect Output 4x1 translation vector T.
+     * @param transVect Output 4x1 vector representing the camera position in homogeneous coordinates.
+     * To obtain the translation vector, use t = -rotMatrix * transVect[:3].
      * @param rotMatrixX Optional 3x3 rotation matrix around x-axis.
      * @param rotMatrixY Optional 3x3 rotation matrix around y-axis.
      * @param rotMatrixZ Optional 3x3 rotation matrix around z-axis.
@@ -842,9 +853,9 @@ public class Calib3d {
      * It optionally returns three rotation matrices, one for each axis, and three Euler angles that could
      * be used in OpenGL. Note, there is always more than one sequence of rotations about the three
      * principal axes that results in the same orientation of an object, e.g. see CITE: Slabaugh . Returned
-     * tree rotation matrices and corresponding three Euler angles are only one of the possible solutions.
+     * three rotation matrices and corresponding three Euler angles are only one of the possible solutions.
      *
-     * The function is based on RQDecomp3x3 .
+     * The function is based on #RQDecomp3x3 .
      */
     public static void decomposeProjectionMatrix(Mat projMatrix, Mat cameraMatrix, Mat rotMatrix, Mat transVect, Mat rotMatrixX, Mat rotMatrixY, Mat rotMatrixZ, Mat eulerAngles) {
         decomposeProjectionMatrix_0(projMatrix.nativeObj, cameraMatrix.nativeObj, rotMatrix.nativeObj, transVect.nativeObj, rotMatrixX.nativeObj, rotMatrixY.nativeObj, rotMatrixZ.nativeObj, eulerAngles.nativeObj);
@@ -856,7 +867,8 @@ public class Calib3d {
      * @param projMatrix 3x4 input projection matrix P.
      * @param cameraMatrix Output 3x3 camera intrinsic matrix \(\cameramatrix{A}\).
      * @param rotMatrix Output 3x3 external rotation matrix R.
-     * @param transVect Output 4x1 translation vector T.
+     * @param transVect Output 4x1 vector representing the camera position in homogeneous coordinates.
+     * To obtain the translation vector, use t = -rotMatrix * transVect[:3].
      * @param rotMatrixX Optional 3x3 rotation matrix around x-axis.
      * @param rotMatrixY Optional 3x3 rotation matrix around y-axis.
      * @param rotMatrixZ Optional 3x3 rotation matrix around z-axis.
@@ -868,9 +880,9 @@ public class Calib3d {
      * It optionally returns three rotation matrices, one for each axis, and three Euler angles that could
      * be used in OpenGL. Note, there is always more than one sequence of rotations about the three
      * principal axes that results in the same orientation of an object, e.g. see CITE: Slabaugh . Returned
-     * tree rotation matrices and corresponding three Euler angles are only one of the possible solutions.
+     * three rotation matrices and corresponding three Euler angles are only one of the possible solutions.
      *
-     * The function is based on RQDecomp3x3 .
+     * The function is based on #RQDecomp3x3 .
      */
     public static void decomposeProjectionMatrix(Mat projMatrix, Mat cameraMatrix, Mat rotMatrix, Mat transVect, Mat rotMatrixX, Mat rotMatrixY, Mat rotMatrixZ) {
         decomposeProjectionMatrix_1(projMatrix.nativeObj, cameraMatrix.nativeObj, rotMatrix.nativeObj, transVect.nativeObj, rotMatrixX.nativeObj, rotMatrixY.nativeObj, rotMatrixZ.nativeObj);
@@ -882,7 +894,8 @@ public class Calib3d {
      * @param projMatrix 3x4 input projection matrix P.
      * @param cameraMatrix Output 3x3 camera intrinsic matrix \(\cameramatrix{A}\).
      * @param rotMatrix Output 3x3 external rotation matrix R.
-     * @param transVect Output 4x1 translation vector T.
+     * @param transVect Output 4x1 vector representing the camera position in homogeneous coordinates.
+     * To obtain the translation vector, use t = -rotMatrix * transVect[:3].
      * @param rotMatrixX Optional 3x3 rotation matrix around x-axis.
      * @param rotMatrixY Optional 3x3 rotation matrix around y-axis.
      * degrees.
@@ -893,9 +906,9 @@ public class Calib3d {
      * It optionally returns three rotation matrices, one for each axis, and three Euler angles that could
      * be used in OpenGL. Note, there is always more than one sequence of rotations about the three
      * principal axes that results in the same orientation of an object, e.g. see CITE: Slabaugh . Returned
-     * tree rotation matrices and corresponding three Euler angles are only one of the possible solutions.
+     * three rotation matrices and corresponding three Euler angles are only one of the possible solutions.
      *
-     * The function is based on RQDecomp3x3 .
+     * The function is based on #RQDecomp3x3 .
      */
     public static void decomposeProjectionMatrix(Mat projMatrix, Mat cameraMatrix, Mat rotMatrix, Mat transVect, Mat rotMatrixX, Mat rotMatrixY) {
         decomposeProjectionMatrix_2(projMatrix.nativeObj, cameraMatrix.nativeObj, rotMatrix.nativeObj, transVect.nativeObj, rotMatrixX.nativeObj, rotMatrixY.nativeObj);
@@ -907,7 +920,8 @@ public class Calib3d {
      * @param projMatrix 3x4 input projection matrix P.
      * @param cameraMatrix Output 3x3 camera intrinsic matrix \(\cameramatrix{A}\).
      * @param rotMatrix Output 3x3 external rotation matrix R.
-     * @param transVect Output 4x1 translation vector T.
+     * @param transVect Output 4x1 vector representing the camera position in homogeneous coordinates.
+     * To obtain the translation vector, use t = -rotMatrix * transVect[:3].
      * @param rotMatrixX Optional 3x3 rotation matrix around x-axis.
      * degrees.
      *
@@ -917,9 +931,9 @@ public class Calib3d {
      * It optionally returns three rotation matrices, one for each axis, and three Euler angles that could
      * be used in OpenGL. Note, there is always more than one sequence of rotations about the three
      * principal axes that results in the same orientation of an object, e.g. see CITE: Slabaugh . Returned
-     * tree rotation matrices and corresponding three Euler angles are only one of the possible solutions.
+     * three rotation matrices and corresponding three Euler angles are only one of the possible solutions.
      *
-     * The function is based on RQDecomp3x3 .
+     * The function is based on #RQDecomp3x3 .
      */
     public static void decomposeProjectionMatrix(Mat projMatrix, Mat cameraMatrix, Mat rotMatrix, Mat transVect, Mat rotMatrixX) {
         decomposeProjectionMatrix_3(projMatrix.nativeObj, cameraMatrix.nativeObj, rotMatrix.nativeObj, transVect.nativeObj, rotMatrixX.nativeObj);
@@ -931,7 +945,8 @@ public class Calib3d {
      * @param projMatrix 3x4 input projection matrix P.
      * @param cameraMatrix Output 3x3 camera intrinsic matrix \(\cameramatrix{A}\).
      * @param rotMatrix Output 3x3 external rotation matrix R.
-     * @param transVect Output 4x1 translation vector T.
+     * @param transVect Output 4x1 vector representing the camera position in homogeneous coordinates.
+     * To obtain the translation vector, use t = -rotMatrix * transVect[:3].
      * degrees.
      *
      * The function computes a decomposition of a projection matrix into a calibration and a rotation
@@ -940,9 +955,9 @@ public class Calib3d {
      * It optionally returns three rotation matrices, one for each axis, and three Euler angles that could
      * be used in OpenGL. Note, there is always more than one sequence of rotations about the three
      * principal axes that results in the same orientation of an object, e.g. see CITE: Slabaugh . Returned
-     * tree rotation matrices and corresponding three Euler angles are only one of the possible solutions.
+     * three rotation matrices and corresponding three Euler angles are only one of the possible solutions.
      *
-     * The function is based on RQDecomp3x3 .
+     * The function is based on #RQDecomp3x3 .
      */
     public static void decomposeProjectionMatrix(Mat projMatrix, Mat cameraMatrix, Mat rotMatrix, Mat transVect) {
         decomposeProjectionMatrix_4(projMatrix.nativeObj, cameraMatrix.nativeObj, rotMatrix.nativeObj, transVect.nativeObj);
@@ -999,10 +1014,10 @@ public class Calib3d {
      * \(\begin{array}{l} \texttt{rvec3} =  \mathrm{rodrigues} ^{-1} \left ( \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \mathrm{rodrigues} ( \texttt{rvec1} ) \right )  \\ \texttt{tvec3} =  \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \texttt{tvec1} +  \texttt{tvec2} \end{array} ,\)
      *
      * where \(\mathrm{rodrigues}\) denotes a rotation vector to a rotation matrix transformation, and
-     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See Rodrigues for details.
+     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See #Rodrigues for details.
      *
      * Also, the functions can compute the derivatives of the output vectors with regards to the input
-     * vectors (see matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
+     * vectors (see #matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
      * your own code where Levenberg-Marquardt or another gradient-based solver is used to optimize a
      * function that contains a matrix multiplication.
      */
@@ -1032,10 +1047,10 @@ public class Calib3d {
      * \(\begin{array}{l} \texttt{rvec3} =  \mathrm{rodrigues} ^{-1} \left ( \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \mathrm{rodrigues} ( \texttt{rvec1} ) \right )  \\ \texttt{tvec3} =  \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \texttt{tvec1} +  \texttt{tvec2} \end{array} ,\)
      *
      * where \(\mathrm{rodrigues}\) denotes a rotation vector to a rotation matrix transformation, and
-     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See Rodrigues for details.
+     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See #Rodrigues for details.
      *
      * Also, the functions can compute the derivatives of the output vectors with regards to the input
-     * vectors (see matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
+     * vectors (see #matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
      * your own code where Levenberg-Marquardt or another gradient-based solver is used to optimize a
      * function that contains a matrix multiplication.
      */
@@ -1064,10 +1079,10 @@ public class Calib3d {
      * \(\begin{array}{l} \texttt{rvec3} =  \mathrm{rodrigues} ^{-1} \left ( \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \mathrm{rodrigues} ( \texttt{rvec1} ) \right )  \\ \texttt{tvec3} =  \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \texttt{tvec1} +  \texttt{tvec2} \end{array} ,\)
      *
      * where \(\mathrm{rodrigues}\) denotes a rotation vector to a rotation matrix transformation, and
-     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See Rodrigues for details.
+     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See #Rodrigues for details.
      *
      * Also, the functions can compute the derivatives of the output vectors with regards to the input
-     * vectors (see matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
+     * vectors (see #matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
      * your own code where Levenberg-Marquardt or another gradient-based solver is used to optimize a
      * function that contains a matrix multiplication.
      */
@@ -1095,10 +1110,10 @@ public class Calib3d {
      * \(\begin{array}{l} \texttt{rvec3} =  \mathrm{rodrigues} ^{-1} \left ( \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \mathrm{rodrigues} ( \texttt{rvec1} ) \right )  \\ \texttt{tvec3} =  \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \texttt{tvec1} +  \texttt{tvec2} \end{array} ,\)
      *
      * where \(\mathrm{rodrigues}\) denotes a rotation vector to a rotation matrix transformation, and
-     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See Rodrigues for details.
+     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See #Rodrigues for details.
      *
      * Also, the functions can compute the derivatives of the output vectors with regards to the input
-     * vectors (see matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
+     * vectors (see #matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
      * your own code where Levenberg-Marquardt or another gradient-based solver is used to optimize a
      * function that contains a matrix multiplication.
      */
@@ -1125,10 +1140,10 @@ public class Calib3d {
      * \(\begin{array}{l} \texttt{rvec3} =  \mathrm{rodrigues} ^{-1} \left ( \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \mathrm{rodrigues} ( \texttt{rvec1} ) \right )  \\ \texttt{tvec3} =  \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \texttt{tvec1} +  \texttt{tvec2} \end{array} ,\)
      *
      * where \(\mathrm{rodrigues}\) denotes a rotation vector to a rotation matrix transformation, and
-     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See Rodrigues for details.
+     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See #Rodrigues for details.
      *
      * Also, the functions can compute the derivatives of the output vectors with regards to the input
-     * vectors (see matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
+     * vectors (see #matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
      * your own code where Levenberg-Marquardt or another gradient-based solver is used to optimize a
      * function that contains a matrix multiplication.
      */
@@ -1154,10 +1169,10 @@ public class Calib3d {
      * \(\begin{array}{l} \texttt{rvec3} =  \mathrm{rodrigues} ^{-1} \left ( \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \mathrm{rodrigues} ( \texttt{rvec1} ) \right )  \\ \texttt{tvec3} =  \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \texttt{tvec1} +  \texttt{tvec2} \end{array} ,\)
      *
      * where \(\mathrm{rodrigues}\) denotes a rotation vector to a rotation matrix transformation, and
-     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See Rodrigues for details.
+     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See #Rodrigues for details.
      *
      * Also, the functions can compute the derivatives of the output vectors with regards to the input
-     * vectors (see matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
+     * vectors (see #matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
      * your own code where Levenberg-Marquardt or another gradient-based solver is used to optimize a
      * function that contains a matrix multiplication.
      */
@@ -1182,10 +1197,10 @@ public class Calib3d {
      * \(\begin{array}{l} \texttt{rvec3} =  \mathrm{rodrigues} ^{-1} \left ( \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \mathrm{rodrigues} ( \texttt{rvec1} ) \right )  \\ \texttt{tvec3} =  \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \texttt{tvec1} +  \texttt{tvec2} \end{array} ,\)
      *
      * where \(\mathrm{rodrigues}\) denotes a rotation vector to a rotation matrix transformation, and
-     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See Rodrigues for details.
+     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See #Rodrigues for details.
      *
      * Also, the functions can compute the derivatives of the output vectors with regards to the input
-     * vectors (see matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
+     * vectors (see #matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
      * your own code where Levenberg-Marquardt or another gradient-based solver is used to optimize a
      * function that contains a matrix multiplication.
      */
@@ -1209,10 +1224,10 @@ public class Calib3d {
      * \(\begin{array}{l} \texttt{rvec3} =  \mathrm{rodrigues} ^{-1} \left ( \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \mathrm{rodrigues} ( \texttt{rvec1} ) \right )  \\ \texttt{tvec3} =  \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \texttt{tvec1} +  \texttt{tvec2} \end{array} ,\)
      *
      * where \(\mathrm{rodrigues}\) denotes a rotation vector to a rotation matrix transformation, and
-     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See Rodrigues for details.
+     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See #Rodrigues for details.
      *
      * Also, the functions can compute the derivatives of the output vectors with regards to the input
-     * vectors (see matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
+     * vectors (see #matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
      * your own code where Levenberg-Marquardt or another gradient-based solver is used to optimize a
      * function that contains a matrix multiplication.
      */
@@ -1235,10 +1250,10 @@ public class Calib3d {
      * \(\begin{array}{l} \texttt{rvec3} =  \mathrm{rodrigues} ^{-1} \left ( \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \mathrm{rodrigues} ( \texttt{rvec1} ) \right )  \\ \texttt{tvec3} =  \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \texttt{tvec1} +  \texttt{tvec2} \end{array} ,\)
      *
      * where \(\mathrm{rodrigues}\) denotes a rotation vector to a rotation matrix transformation, and
-     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See Rodrigues for details.
+     * \(\mathrm{rodrigues}^{-1}\) denotes the inverse transformation. See #Rodrigues for details.
      *
      * Also, the functions can compute the derivatives of the output vectors with regards to the input
-     * vectors (see matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
+     * vectors (see #matMulDeriv ). The functions are used inside #stereoCalibrate but can also be used in
      * your own code where Levenberg-Marquardt or another gradient-based solver is used to optimize a
      * function that contains a matrix multiplication.
      */
@@ -1254,6 +1269,28 @@ public class Calib3d {
     /**
      * Projects 3D points to an image plane.
      *
+     * The function computes the 2D projections of 3D points to the image plane, given intrinsic and
+     * extrinsic camera parameters. Optionally, the function computes Jacobians -matrices of partial
+     * derivatives of image points coordinates (as functions of all the input parameters) with respect to
+     * the particular parameters, intrinsic and/or extrinsic. The Jacobians are used during the global
+     * optimization in REF: calibrateCamera, REF: solvePnP, and REF: stereoCalibrate. The function itself
+     * can also be used to compute a re-projection error, given the current intrinsic and extrinsic
+     * parameters.
+     *
+     * <b>Note:</b> <b>Coordinate Systems:</b>
+     * <ul>
+     *   <li>
+     *  <b>Input ({@code objectPoints})</b>: 3D points in the <b>world coordinate frame</b>.
+     *   </li>
+     *   <li>
+     *  <b>Output ({@code imagePoints})</b>: 2D projections in <b>pixel coordinates</b> of the image plane, with distortion applied.
+     *   The coordinates \((u, v)\) are measured in pixels from the top-left corner of the image.
+     *   </li>
+     * </ul>
+     *
+     * The transformation chain is: World coordinates → Camera coordinates (via rvec/tvec) → Normalized camera coordinates
+     * → Distortion applied → Pixel coordinates (via cameraMatrix).
+     *
      * @param objectPoints Array of object points expressed wrt. the world coordinate frame. A 3xN/Nx3
      * 1-channel or 1xN/Nx1 3-channel (or vector&lt;Point3f&gt; ), where N is the number of points in the view.
      * @param rvec The rotation vector (REF: Rodrigues) that, together with tvec, performs a change of
@@ -1262,7 +1299,7 @@ public class Calib3d {
      * @param cameraMatrix Camera intrinsic matrix \(\cameramatrix{A}\) .
      * @param distCoeffs Input vector of distortion coefficients
      * \(\distcoeffs\) . If the vector is empty, the zero distortion coefficients are assumed.
-     * @param imagePoints Output array of image points, 1xN/Nx1 2-channel, or
+     * @param imagePoints Output array of image points in <b>pixel coordinates</b>, 1xN/Nx1 2-channel, or
      * vector&lt;Point2f&gt; .
      * @param jacobian Optional output 2Nx(10+&lt;numDistCoeffs&gt;) jacobian matrix of derivatives of image
      * points with respect to components of the rotation vector, translation vector, focal lengths,
@@ -1271,14 +1308,6 @@ public class Calib3d {
      * @param aspectRatio Optional "fixed aspect ratio" parameter. If the parameter is not 0, the
      * function assumes that the aspect ratio (\(f_x / f_y\)) is fixed and correspondingly adjusts the
      * jacobian matrix.
-     *
-     * The function computes the 2D projections of 3D points to the image plane, given intrinsic and
-     * extrinsic camera parameters. Optionally, the function computes Jacobians -matrices of partial
-     * derivatives of image points coordinates (as functions of all the input parameters) with respect to
-     * the particular parameters, intrinsic and/or extrinsic. The Jacobians are used during the global
-     * optimization in REF: calibrateCamera, REF: solvePnP, and REF: stereoCalibrate. The function itself
-     * can also be used to compute a re-projection error, given the current intrinsic and extrinsic
-     * parameters.
      *
      * <b>Note:</b> By setting rvec = tvec = \([0, 0, 0]\), or by setting cameraMatrix to a 3x3 identity matrix,
      * or by passing zero distortion coefficients, one can get various useful partial cases of the
@@ -1295,6 +1324,28 @@ public class Calib3d {
     /**
      * Projects 3D points to an image plane.
      *
+     * The function computes the 2D projections of 3D points to the image plane, given intrinsic and
+     * extrinsic camera parameters. Optionally, the function computes Jacobians -matrices of partial
+     * derivatives of image points coordinates (as functions of all the input parameters) with respect to
+     * the particular parameters, intrinsic and/or extrinsic. The Jacobians are used during the global
+     * optimization in REF: calibrateCamera, REF: solvePnP, and REF: stereoCalibrate. The function itself
+     * can also be used to compute a re-projection error, given the current intrinsic and extrinsic
+     * parameters.
+     *
+     * <b>Note:</b> <b>Coordinate Systems:</b>
+     * <ul>
+     *   <li>
+     *  <b>Input ({@code objectPoints})</b>: 3D points in the <b>world coordinate frame</b>.
+     *   </li>
+     *   <li>
+     *  <b>Output ({@code imagePoints})</b>: 2D projections in <b>pixel coordinates</b> of the image plane, with distortion applied.
+     *   The coordinates \((u, v)\) are measured in pixels from the top-left corner of the image.
+     *   </li>
+     * </ul>
+     *
+     * The transformation chain is: World coordinates → Camera coordinates (via rvec/tvec) → Normalized camera coordinates
+     * → Distortion applied → Pixel coordinates (via cameraMatrix).
+     *
      * @param objectPoints Array of object points expressed wrt. the world coordinate frame. A 3xN/Nx3
      * 1-channel or 1xN/Nx1 3-channel (or vector&lt;Point3f&gt; ), where N is the number of points in the view.
      * @param rvec The rotation vector (REF: Rodrigues) that, together with tvec, performs a change of
@@ -1303,7 +1354,7 @@ public class Calib3d {
      * @param cameraMatrix Camera intrinsic matrix \(\cameramatrix{A}\) .
      * @param distCoeffs Input vector of distortion coefficients
      * \(\distcoeffs\) . If the vector is empty, the zero distortion coefficients are assumed.
-     * @param imagePoints Output array of image points, 1xN/Nx1 2-channel, or
+     * @param imagePoints Output array of image points in <b>pixel coordinates</b>, 1xN/Nx1 2-channel, or
      * vector&lt;Point2f&gt; .
      * @param jacobian Optional output 2Nx(10+&lt;numDistCoeffs&gt;) jacobian matrix of derivatives of image
      * points with respect to components of the rotation vector, translation vector, focal lengths,
@@ -1311,14 +1362,6 @@ public class Calib3d {
      * components of the jacobian are returned via different output parameters.
      * function assumes that the aspect ratio (\(f_x / f_y\)) is fixed and correspondingly adjusts the
      * jacobian matrix.
-     *
-     * The function computes the 2D projections of 3D points to the image plane, given intrinsic and
-     * extrinsic camera parameters. Optionally, the function computes Jacobians -matrices of partial
-     * derivatives of image points coordinates (as functions of all the input parameters) with respect to
-     * the particular parameters, intrinsic and/or extrinsic. The Jacobians are used during the global
-     * optimization in REF: calibrateCamera, REF: solvePnP, and REF: stereoCalibrate. The function itself
-     * can also be used to compute a re-projection error, given the current intrinsic and extrinsic
-     * parameters.
      *
      * <b>Note:</b> By setting rvec = tvec = \([0, 0, 0]\), or by setting cameraMatrix to a 3x3 identity matrix,
      * or by passing zero distortion coefficients, one can get various useful partial cases of the
@@ -1335,6 +1378,28 @@ public class Calib3d {
     /**
      * Projects 3D points to an image plane.
      *
+     * The function computes the 2D projections of 3D points to the image plane, given intrinsic and
+     * extrinsic camera parameters. Optionally, the function computes Jacobians -matrices of partial
+     * derivatives of image points coordinates (as functions of all the input parameters) with respect to
+     * the particular parameters, intrinsic and/or extrinsic. The Jacobians are used during the global
+     * optimization in REF: calibrateCamera, REF: solvePnP, and REF: stereoCalibrate. The function itself
+     * can also be used to compute a re-projection error, given the current intrinsic and extrinsic
+     * parameters.
+     *
+     * <b>Note:</b> <b>Coordinate Systems:</b>
+     * <ul>
+     *   <li>
+     *  <b>Input ({@code objectPoints})</b>: 3D points in the <b>world coordinate frame</b>.
+     *   </li>
+     *   <li>
+     *  <b>Output ({@code imagePoints})</b>: 2D projections in <b>pixel coordinates</b> of the image plane, with distortion applied.
+     *   The coordinates \((u, v)\) are measured in pixels from the top-left corner of the image.
+     *   </li>
+     * </ul>
+     *
+     * The transformation chain is: World coordinates → Camera coordinates (via rvec/tvec) → Normalized camera coordinates
+     * → Distortion applied → Pixel coordinates (via cameraMatrix).
+     *
      * @param objectPoints Array of object points expressed wrt. the world coordinate frame. A 3xN/Nx3
      * 1-channel or 1xN/Nx1 3-channel (or vector&lt;Point3f&gt; ), where N is the number of points in the view.
      * @param rvec The rotation vector (REF: Rodrigues) that, together with tvec, performs a change of
@@ -1343,21 +1408,13 @@ public class Calib3d {
      * @param cameraMatrix Camera intrinsic matrix \(\cameramatrix{A}\) .
      * @param distCoeffs Input vector of distortion coefficients
      * \(\distcoeffs\) . If the vector is empty, the zero distortion coefficients are assumed.
-     * @param imagePoints Output array of image points, 1xN/Nx1 2-channel, or
+     * @param imagePoints Output array of image points in <b>pixel coordinates</b>, 1xN/Nx1 2-channel, or
      * vector&lt;Point2f&gt; .
      * points with respect to components of the rotation vector, translation vector, focal lengths,
      * coordinates of the principal point and the distortion coefficients. In the old interface different
      * components of the jacobian are returned via different output parameters.
      * function assumes that the aspect ratio (\(f_x / f_y\)) is fixed and correspondingly adjusts the
      * jacobian matrix.
-     *
-     * The function computes the 2D projections of 3D points to the image plane, given intrinsic and
-     * extrinsic camera parameters. Optionally, the function computes Jacobians -matrices of partial
-     * derivatives of image points coordinates (as functions of all the input parameters) with respect to
-     * the particular parameters, intrinsic and/or extrinsic. The Jacobians are used during the global
-     * optimization in REF: calibrateCamera, REF: solvePnP, and REF: stereoCalibrate. The function itself
-     * can also be used to compute a re-projection error, given the current intrinsic and extrinsic
-     * parameters.
      *
      * <b>Note:</b> By setting rvec = tvec = \([0, 0, 0]\), or by setting cameraMatrix to a 3x3 identity matrix,
      * or by passing zero distortion coefficients, one can get various useful partial cases of the
@@ -1377,7 +1434,9 @@ public class Calib3d {
     //
 
     /**
-     * Finds an object pose from 3D-2D point correspondences.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences:
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -1468,7 +1527,8 @@ public class Calib3d {
      *   <li>
      *       With REF: SOLVEPNP_ITERATIVE method and {@code useExtrinsicGuess=true}, the minimum number of points is 3 (3 points
      *        are sufficient to compute a pose but there are up to 4 solutions). The initial solution should be close to the
-     *        global solution to converge.
+     *        global solution to converge. The function returns true if some solution is found. User code is responsible for
+     *        solution quality assessment.
      *   </li>
      *   <li>
      *       With REF: SOLVEPNP_IPPE input points must be &gt;= 4 and object points must be coplanar.
@@ -1490,11 +1550,8 @@ public class Calib3d {
      *           point 3: [-squareLength / 2, -squareLength / 2, 0]
      *     </li>
      *   </ul>
-     *   <ul>
-     *     <li>
+     *   <li>
      *       With REF: SOLVEPNP_SQPNP input points must be &gt;= 3
-     *     </li>
-     *   </ul>
      *   </li>
      * </ul>
      * @return automatically generated
@@ -1507,7 +1564,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences:
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -1597,7 +1656,8 @@ public class Calib3d {
      *   <li>
      *       With REF: SOLVEPNP_ITERATIVE method and {@code useExtrinsicGuess=true}, the minimum number of points is 3 (3 points
      *        are sufficient to compute a pose but there are up to 4 solutions). The initial solution should be close to the
-     *        global solution to converge.
+     *        global solution to converge. The function returns true if some solution is found. User code is responsible for
+     *        solution quality assessment.
      *   </li>
      *   <li>
      *       With REF: SOLVEPNP_IPPE input points must be &gt;= 4 and object points must be coplanar.
@@ -1619,11 +1679,8 @@ public class Calib3d {
      *           point 3: [-squareLength / 2, -squareLength / 2, 0]
      *     </li>
      *   </ul>
-     *   <ul>
-     *     <li>
+     *   <li>
      *       With REF: SOLVEPNP_SQPNP input points must be &gt;= 3
-     *     </li>
-     *   </ul>
      *   </li>
      * </ul>
      * @return automatically generated
@@ -1636,7 +1693,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences:
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -1725,7 +1784,8 @@ public class Calib3d {
      *   <li>
      *       With REF: SOLVEPNP_ITERATIVE method and {@code useExtrinsicGuess=true}, the minimum number of points is 3 (3 points
      *        are sufficient to compute a pose but there are up to 4 solutions). The initial solution should be close to the
-     *        global solution to converge.
+     *        global solution to converge. The function returns true if some solution is found. User code is responsible for
+     *        solution quality assessment.
      *   </li>
      *   <li>
      *       With REF: SOLVEPNP_IPPE input points must be &gt;= 4 and object points must be coplanar.
@@ -1747,11 +1807,8 @@ public class Calib3d {
      *           point 3: [-squareLength / 2, -squareLength / 2, 0]
      *     </li>
      *   </ul>
-     *   <ul>
-     *     <li>
+     *   <li>
      *       With REF: SOLVEPNP_SQPNP input points must be &gt;= 3
-     *     </li>
-     *   </ul>
      *   </li>
      * </ul>
      * @return automatically generated
@@ -1769,7 +1826,9 @@ public class Calib3d {
     //
 
     /**
-     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -1804,8 +1863,8 @@ public class Calib3d {
      * <b>Note:</b>
      * <ul>
      *   <li>
-     *       An example of how to use solvePNPRansac for object detection can be found at
-     *         opencv_source_code/samples/cpp/tutorial_code/calib3d/real_time_pose_estimation/
+     *       An example of how to use solvePnPRansac for object detection can be found at
+     *         REF: tutorial_real_time_pose
      *   </li>
      *   <li>
      *       The default method used to estimate the camera pose for the Minimal Sample Sets step
@@ -1834,7 +1893,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -1868,8 +1929,8 @@ public class Calib3d {
      * <b>Note:</b>
      * <ul>
      *   <li>
-     *       An example of how to use solvePNPRansac for object detection can be found at
-     *         opencv_source_code/samples/cpp/tutorial_code/calib3d/real_time_pose_estimation/
+     *       An example of how to use solvePnPRansac for object detection can be found at
+     *         REF: tutorial_real_time_pose
      *   </li>
      *   <li>
      *       The default method used to estimate the camera pose for the Minimal Sample Sets step
@@ -1898,7 +1959,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -1931,8 +1994,8 @@ public class Calib3d {
      * <b>Note:</b>
      * <ul>
      *   <li>
-     *       An example of how to use solvePNPRansac for object detection can be found at
-     *         opencv_source_code/samples/cpp/tutorial_code/calib3d/real_time_pose_estimation/
+     *       An example of how to use solvePnPRansac for object detection can be found at
+     *         REF: tutorial_real_time_pose
      *   </li>
      *   <li>
      *       The default method used to estimate the camera pose for the Minimal Sample Sets step
@@ -1961,7 +2024,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -1993,8 +2058,8 @@ public class Calib3d {
      * <b>Note:</b>
      * <ul>
      *   <li>
-     *       An example of how to use solvePNPRansac for object detection can be found at
-     *         opencv_source_code/samples/cpp/tutorial_code/calib3d/real_time_pose_estimation/
+     *       An example of how to use solvePnPRansac for object detection can be found at
+     *         REF: tutorial_real_time_pose
      *   </li>
      *   <li>
      *       The default method used to estimate the camera pose for the Minimal Sample Sets step
@@ -2023,7 +2088,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -2054,8 +2121,8 @@ public class Calib3d {
      * <b>Note:</b>
      * <ul>
      *   <li>
-     *       An example of how to use solvePNPRansac for object detection can be found at
-     *         opencv_source_code/samples/cpp/tutorial_code/calib3d/real_time_pose_estimation/
+     *       An example of how to use solvePnPRansac for object detection can be found at
+     *         REF: tutorial_real_time_pose
      *   </li>
      *   <li>
      *       The default method used to estimate the camera pose for the Minimal Sample Sets step
@@ -2084,7 +2151,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -2114,8 +2183,8 @@ public class Calib3d {
      * <b>Note:</b>
      * <ul>
      *   <li>
-     *       An example of how to use solvePNPRansac for object detection can be found at
-     *         opencv_source_code/samples/cpp/tutorial_code/calib3d/real_time_pose_estimation/
+     *       An example of how to use solvePnPRansac for object detection can be found at
+     *         REF: tutorial_real_time_pose
      *   </li>
      *   <li>
      *       The default method used to estimate the camera pose for the Minimal Sample Sets step
@@ -2144,7 +2213,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -2173,8 +2244,8 @@ public class Calib3d {
      * <b>Note:</b>
      * <ul>
      *   <li>
-     *       An example of how to use solvePNPRansac for object detection can be found at
-     *         opencv_source_code/samples/cpp/tutorial_code/calib3d/real_time_pose_estimation/
+     *       An example of how to use solvePnPRansac for object detection can be found at
+     *         REF: tutorial_real_time_pose
      *   </li>
      *   <li>
      *       The default method used to estimate the camera pose for the Minimal Sample Sets step
@@ -2211,7 +2282,7 @@ public class Calib3d {
         Mat objectPoints_mat = objectPoints;
         Mat imagePoints_mat = imagePoints;
         Mat distCoeffs_mat = distCoeffs;
-        return solvePnPRansac_7(objectPoints_mat.nativeObj, imagePoints_mat.nativeObj, cameraMatrix.nativeObj, distCoeffs_mat.nativeObj, rvec.nativeObj, tvec.nativeObj, inliers.nativeObj, params.nativeObj);
+        return solvePnPRansac_7(objectPoints_mat.nativeObj, imagePoints_mat.nativeObj, cameraMatrix.nativeObj, distCoeffs_mat.nativeObj, rvec.nativeObj, tvec.nativeObj, inliers.nativeObj, params.getNativeObjAddr());
     }
 
     public static boolean solvePnPRansac(MatOfPoint3f objectPoints, MatOfPoint2f imagePoints, Mat cameraMatrix, MatOfDouble distCoeffs, Mat rvec, Mat tvec, Mat inliers) {
@@ -2227,7 +2298,9 @@ public class Calib3d {
     //
 
     /**
-     * Finds an object pose from 3 3D-2D point correspondences.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from <b>3</b> 3D-2D point correspondences.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -2245,8 +2318,8 @@ public class Calib3d {
      * @param flags Method for solving a P3P problem:
      * <ul>
      *   <li>
-     *    REF: SOLVEPNP_P3P Method is based on the paper of X.S. Gao, X.-R. Hou, J. Tang, H.-F. Chang
-     * "Complete Solution Classification for the Perspective-Three-Point Problem" (CITE: gao2003complete).
+     *    REF: SOLVEPNP_P3P Method is based on the paper of Ding, Y., Yang, J., Larsson, V., Olsson, C., &amp; Åstrom, K.
+     * "Revisiting the P3P Problem" (CITE: ding2023revisiting).
      *   </li>
      *   <li>
      *    REF: SOLVEPNP_AP3P Method is based on the paper of T. Ke and S. Roumeliotis.
@@ -2435,7 +2508,9 @@ public class Calib3d {
     //
 
     /**
-     * Finds an object pose from 3D-2D point correspondences.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -2556,6 +2631,8 @@ public class Calib3d {
      *           point 3: [-squareLength / 2, -squareLength / 2, 0]
      *     </li>
      *   </ul>
+     *   <li>
+     *       With REF: SOLVEPNP_SQPNP input points must be &gt;= 3
      *   </li>
      * </ul>
      * @return automatically generated
@@ -2572,7 +2649,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -2692,6 +2771,8 @@ public class Calib3d {
      *           point 3: [-squareLength / 2, -squareLength / 2, 0]
      *     </li>
      *   </ul>
+     *   <li>
+     *       With REF: SOLVEPNP_SQPNP input points must be &gt;= 3
      *   </li>
      * </ul>
      * @return automatically generated
@@ -2708,7 +2789,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -2827,6 +2910,8 @@ public class Calib3d {
      *           point 3: [-squareLength / 2, -squareLength / 2, 0]
      *     </li>
      *   </ul>
+     *   <li>
+     *       With REF: SOLVEPNP_SQPNP input points must be &gt;= 3
      *   </li>
      * </ul>
      * @return automatically generated
@@ -2843,7 +2928,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -2961,6 +3048,8 @@ public class Calib3d {
      *           point 3: [-squareLength / 2, -squareLength / 2, 0]
      *     </li>
      *   </ul>
+     *   <li>
+     *       With REF: SOLVEPNP_SQPNP input points must be &gt;= 3
      *   </li>
      * </ul>
      * @return automatically generated
@@ -2977,7 +3066,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -3094,6 +3185,8 @@ public class Calib3d {
      *           point 3: [-squareLength / 2, -squareLength / 2, 0]
      *     </li>
      *   </ul>
+     *   <li>
+     *       With REF: SOLVEPNP_SQPNP input points must be &gt;= 3
      *   </li>
      * </ul>
      * @return automatically generated
@@ -3110,7 +3203,9 @@ public class Calib3d {
     }
 
     /**
-     * Finds an object pose from 3D-2D point correspondences.
+     * Finds an object pose \( {}^{c}\mathbf{T}_o \) from 3D-2D point correspondences.
+     *
+     * ![Perspective projection, from object to camera frame](pics/pinhole_homogeneous_transformation.jpg){ width=50% }
      *
      * SEE: REF: calib3d_solvePnP
      *
@@ -3226,6 +3321,8 @@ public class Calib3d {
      *           point 3: [-squareLength / 2, -squareLength / 2, 0]
      *     </li>
      *   </ul>
+     *   <li>
+     *       With REF: SOLVEPNP_SQPNP input points must be &gt;= 3
      *   </li>
      * </ul>
      * @return automatically generated
@@ -3256,7 +3353,7 @@ public class Calib3d {
      * old interface all the per-view vectors are concatenated.
      * @param imageSize Image size in pixels used to initialize the principal point.
      * @param aspectRatio If it is zero or negative, both \(f_x\) and \(f_y\) are estimated independently.
-     * Otherwise, \(f_x = f_y * \texttt{aspectRatio}\) .
+     * Otherwise, \(f_x = f_y \cdot \texttt{aspectRatio}\) .
      *
      * The function estimates and returns an initial camera intrinsic matrix for the camera calibration process.
      * Currently, the function only supports planar calibration patterns, which are patterns where each
@@ -3280,7 +3377,7 @@ public class Calib3d {
      * @param imagePoints Vector of vectors of the projections of the calibration pattern points. In the
      * old interface all the per-view vectors are concatenated.
      * @param imageSize Image size in pixels used to initialize the principal point.
-     * Otherwise, \(f_x = f_y * \texttt{aspectRatio}\) .
+     * Otherwise, \(f_x = f_y \cdot \texttt{aspectRatio}\) .
      *
      * The function estimates and returns an initial camera intrinsic matrix for the camera calibration process.
      * Currently, the function only supports planar calibration patterns, which are patterns where each
@@ -3305,7 +3402,7 @@ public class Calib3d {
      *
      * @param image Source chessboard view. It must be an 8-bit grayscale or color image.
      * @param patternSize Number of inner corners per a chessboard row and column
-     * ( patternSize = cv::Size(points_per_row,points_per_colum) = cv::Size(columns,rows) ).
+     * ( patternSize = cv::Size(points_per_row,points_per_column) = cv::Size(columns,rows) ).
      * @param corners Output array of detected corners.
      * @param flags Various operation flags that can be zero or a combination of the following values:
      * <ul>
@@ -3314,7 +3411,7 @@ public class Calib3d {
      * and white, rather than a fixed threshold level (computed from the average image brightness).
      *   </li>
      *   <li>
-     *    REF: CALIB_CB_NORMALIZE_IMAGE Normalize the image gamma with equalizeHist before
+     *    REF: CALIB_CB_NORMALIZE_IMAGE Normalize the image gamma with #equalizeHist before
      * applying fixed or adaptive thresholding.
      *   </li>
      *   <li>
@@ -3326,6 +3423,12 @@ public class Calib3d {
      * and shortcut the call if none is found. This can drastically speed up the call in the
      * degenerate condition when no chessboard is observed.
      *   </li>
+     *   <li>
+     *    REF: CALIB_CB_PLAIN All other flags are ignored. The input image is taken as is.
+     * No image processing is done to improve to find the checkerboard. This has the effect of speeding up the
+     * execution of the function but could lead to not recognizing the checkerboard if the image
+     * is not previously binarized in the appropriate manner.
+     *   </li>
      * </ul>
      *
      * The function attempts to determine whether the input image is a view of the chessboard pattern and
@@ -3334,7 +3437,7 @@ public class Calib3d {
      * Otherwise, if the function fails to find all the corners or reorder them, it returns 0. For example,
      * a regular chessboard has 8 x 8 squares and 7 x 7 internal corners, that is, points where the black
      * squares touch each other. The detected coordinates are approximate, and to determine their positions
-     * more accurately, the function calls cornerSubPix. You also may use the function cornerSubPix with
+     * more accurately, the function calls #cornerSubPix. You also may use the function #cornerSubPix with
      * different parameters if returned coordinates are not accurate enough.
      *
      * Sample usage of detecting and drawing chessboard corners: :
@@ -3360,7 +3463,8 @@ public class Calib3d {
      * border and the background is dark, the outer black squares cannot be segmented properly and so the
      * square grouping and ordering algorithm fails.
      *
-     * Use gen_pattern.py (REF: tutorial_camera_calibration_pattern) to create checkerboard.
+     * Use the {@code generate_pattern.py} Python script (REF: tutorial_camera_calibration_pattern)
+     * to create the desired checkerboard pattern.
      * @return automatically generated
      */
     public static boolean findChessboardCorners(Mat image, Size patternSize, MatOfPoint2f corners, int flags) {
@@ -3373,7 +3477,7 @@ public class Calib3d {
      *
      * @param image Source chessboard view. It must be an 8-bit grayscale or color image.
      * @param patternSize Number of inner corners per a chessboard row and column
-     * ( patternSize = cv::Size(points_per_row,points_per_colum) = cv::Size(columns,rows) ).
+     * ( patternSize = cv::Size(points_per_row,points_per_column) = cv::Size(columns,rows) ).
      * @param corners Output array of detected corners.
      * <ul>
      *   <li>
@@ -3381,7 +3485,7 @@ public class Calib3d {
      * and white, rather than a fixed threshold level (computed from the average image brightness).
      *   </li>
      *   <li>
-     *    REF: CALIB_CB_NORMALIZE_IMAGE Normalize the image gamma with equalizeHist before
+     *    REF: CALIB_CB_NORMALIZE_IMAGE Normalize the image gamma with #equalizeHist before
      * applying fixed or adaptive thresholding.
      *   </li>
      *   <li>
@@ -3393,6 +3497,12 @@ public class Calib3d {
      * and shortcut the call if none is found. This can drastically speed up the call in the
      * degenerate condition when no chessboard is observed.
      *   </li>
+     *   <li>
+     *    REF: CALIB_CB_PLAIN All other flags are ignored. The input image is taken as is.
+     * No image processing is done to improve to find the checkerboard. This has the effect of speeding up the
+     * execution of the function but could lead to not recognizing the checkerboard if the image
+     * is not previously binarized in the appropriate manner.
+     *   </li>
      * </ul>
      *
      * The function attempts to determine whether the input image is a view of the chessboard pattern and
@@ -3401,7 +3511,7 @@ public class Calib3d {
      * Otherwise, if the function fails to find all the corners or reorder them, it returns 0. For example,
      * a regular chessboard has 8 x 8 squares and 7 x 7 internal corners, that is, points where the black
      * squares touch each other. The detected coordinates are approximate, and to determine their positions
-     * more accurately, the function calls cornerSubPix. You also may use the function cornerSubPix with
+     * more accurately, the function calls #cornerSubPix. You also may use the function #cornerSubPix with
      * different parameters if returned coordinates are not accurate enough.
      *
      * Sample usage of detecting and drawing chessboard corners: :
@@ -3427,7 +3537,8 @@ public class Calib3d {
      * border and the background is dark, the outer black squares cannot be segmented properly and so the
      * square grouping and ordering algorithm fails.
      *
-     * Use gen_pattern.py (REF: tutorial_camera_calibration_pattern) to create checkerboard.
+     * Use the {@code generate_pattern.py} Python script (REF: tutorial_camera_calibration_pattern)
+     * to create the desired checkerboard pattern.
      * @return automatically generated
      */
     public static boolean findChessboardCorners(Mat image, Size patternSize, MatOfPoint2f corners) {
@@ -3454,7 +3565,7 @@ public class Calib3d {
      *
      * @param image Source chessboard view. It must be an 8-bit grayscale or color image.
      * @param patternSize Number of inner corners per a chessboard row and column
-     * ( patternSize = cv::Size(points_per_row,points_per_colum) = cv::Size(columns,rows) ).
+     * ( patternSize = cv::Size(points_per_row,points_per_column) = cv::Size(columns,rows) ).
      * @param corners Output array of detected corners.
      * @param flags Various operation flags that can be zero or a combination of the following values:
      * <ul>
@@ -3473,9 +3584,11 @@ public class Calib3d {
      *   <li>
      *    REF: CALIB_CB_MARKER The detected pattern must have a marker (see description).
      * This should be used if an accurate camera calibration is required.
-     * @param meta Optional output arrray of detected corners (CV_8UC1 and size = cv::Size(columns,rows)).
-     * Each entry stands for one corner of the pattern and can have one of the following values:
      *   </li>
+     * </ul>
+     * @param meta Optional output array of detected corners (CV_8UC1 and size = cv::Size(columns,rows)).
+     * Each entry stands for one corner of the pattern and can have one of the following values:
+     * <ul>
      *   <li>
      *    0 = no meta data attached
      *   </li>
@@ -3519,8 +3632,9 @@ public class Calib3d {
      * a sample checkerboard optimized for the detection. However, any other checkerboard
      * can be used as well.
      *
-     * Use gen_pattern.py (REF: tutorial_camera_calibration_pattern) to create checkerboard.
-     * ![Checkerboard](pics/checkerboard_radon.png)
+     * Use the {@code generate_pattern.py} Python script (REF: tutorial_camera_calibration_pattern)
+     * to create the corresponding checkerboard pattern:
+     * \image html pics/checkerboard_radon.png width=60%
      * @return automatically generated
      */
     public static boolean findChessboardCornersSBWithMeta(Mat image, Size patternSize, Mat corners, int flags, Mat meta) {
@@ -3823,6 +3937,9 @@ public class Calib3d {
      * estimate extrinsic parameters. Use REF: solvePnP instead.
      *   </li>
      *   <li>
+     *    REF: CALIB_DISABLE_SCHUR_COMPLEMENT Disable Schur complement and use the Bouguet calibration engine (CITE: Zhang2000, CITE: BouguetMCT).
+     *   </li>
+     *   <li>
      *    REF: CALIB_FIX_PRINCIPAL_POINT The principal point is not changed during the global
      * optimization. It stays at the center or at a different location specified when
      *  REF: CALIB_USE_INTRINSIC_GUESS is set too.
@@ -3870,14 +3987,16 @@ public class Calib3d {
      *    REF: CALIB_FIX_TAUX_TAUY The coefficients of the tilted sensor model are not changed during
      * the optimization. If REF: CALIB_USE_INTRINSIC_GUESS is set, the coefficient from the
      * supplied distCoeffs matrix is used. Otherwise, it is set to 0.
-     * @param criteria Termination criteria for the iterative optimization algorithm.
      *   </li>
      * </ul>
+     * @param criteria Termination criteria for the iterative optimization algorithm.
      *
      * @return the overall RMS re-projection error.
      *
      * The function estimates the intrinsic camera parameters and extrinsic parameters for each of the
-     * views. The algorithm is based on CITE: Zhang2000 and CITE: BouguetMCT . The coordinates of 3D object
+     * views. By default, the optimization follows a sparse bundle adjustment formulation with Schur
+     * complement; see CITE: Triggs2000_bundle_adjustment and CITE: Lourakis2009_sba for background. Use
+     * REF: CALIB_DISABLE_SCHUR_COMPLEMENT to switch to the Bouguet calibration engine. The coordinates of 3D object
      * points and their corresponding 2D projections in each view must be specified. That may be achieved
      * by using an object with known geometry and easily detectable feature points. Such an object is
      * called a calibration rig or calibration pattern, and OpenCV has built-in support for a chessboard as
@@ -3912,12 +4031,24 @@ public class Calib3d {
      *   </li>
      * </ul>
      *
+     * <ul>
+     *   <li>
+     *    In practice, robust acquisition is essential for stable results: use multiple board poses with
+     *     significant tilt, avoid collecting all views at a single working distance, span the expected
+     *     working-distance range (a larger board with larger squares can help for longer distances).
+     *   </li>
+     * </ul>
+     *
      * <b>Note:</b>
      *     If you use a non-square (i.e. non-N-by-N) grid and REF: findChessboardCorners for calibration,
      *     and REF: calibrateCamera returns bad values (zero distortion coefficients, \(c_x\) and
      *     \(c_y\) very far from the image center, and/or large differences between \(f_x\) and
      *     \(f_y\) (ratios of 10:1 or more)), then you are probably using patternSize=cvSize(rows,cols)
      *     instead of using patternSize=cvSize(cols,rows) in REF: findChessboardCorners.
+     *
+     * <b>Note:</b>
+     *     The function may throw exceptions, if unsupported combination of parameters is provided or
+     *     the system is underconstrained.
      *
      * SEE:
      *    calibrateCameraRO, findChessboardCorners, solvePnP, initCameraMatrix2D, stereoCalibrate,
@@ -3989,6 +4120,9 @@ public class Calib3d {
      * estimate extrinsic parameters. Use REF: solvePnP instead.
      *   </li>
      *   <li>
+     *    REF: CALIB_DISABLE_SCHUR_COMPLEMENT Disable Schur complement and use the Bouguet calibration engine (CITE: Zhang2000, CITE: BouguetMCT).
+     *   </li>
+     *   <li>
      *    REF: CALIB_FIX_PRINCIPAL_POINT The principal point is not changed during the global
      * optimization. It stays at the center or at a different location specified when
      *  REF: CALIB_USE_INTRINSIC_GUESS is set too.
@@ -4042,7 +4176,9 @@ public class Calib3d {
      * @return the overall RMS re-projection error.
      *
      * The function estimates the intrinsic camera parameters and extrinsic parameters for each of the
-     * views. The algorithm is based on CITE: Zhang2000 and CITE: BouguetMCT . The coordinates of 3D object
+     * views. By default, the optimization follows a sparse bundle adjustment formulation with Schur
+     * complement; see CITE: Triggs2000_bundle_adjustment and CITE: Lourakis2009_sba for background. Use
+     * REF: CALIB_DISABLE_SCHUR_COMPLEMENT to switch to the Bouguet calibration engine. The coordinates of 3D object
      * points and their corresponding 2D projections in each view must be specified. That may be achieved
      * by using an object with known geometry and easily detectable feature points. Such an object is
      * called a calibration rig or calibration pattern, and OpenCV has built-in support for a chessboard as
@@ -4077,12 +4213,24 @@ public class Calib3d {
      *   </li>
      * </ul>
      *
+     * <ul>
+     *   <li>
+     *    In practice, robust acquisition is essential for stable results: use multiple board poses with
+     *     significant tilt, avoid collecting all views at a single working distance, span the expected
+     *     working-distance range (a larger board with larger squares can help for longer distances).
+     *   </li>
+     * </ul>
+     *
      * <b>Note:</b>
      *     If you use a non-square (i.e. non-N-by-N) grid and REF: findChessboardCorners for calibration,
      *     and REF: calibrateCamera returns bad values (zero distortion coefficients, \(c_x\) and
      *     \(c_y\) very far from the image center, and/or large differences between \(f_x\) and
      *     \(f_y\) (ratios of 10:1 or more)), then you are probably using patternSize=cvSize(rows,cols)
      *     instead of using patternSize=cvSize(cols,rows) in REF: findChessboardCorners.
+     *
+     * <b>Note:</b>
+     *     The function may throw exceptions, if unsupported combination of parameters is provided or
+     *     the system is underconstrained.
      *
      * SEE:
      *    calibrateCameraRO, findChessboardCorners, solvePnP, initCameraMatrix2D, stereoCalibrate,
@@ -4153,6 +4301,9 @@ public class Calib3d {
      * estimate extrinsic parameters. Use REF: solvePnP instead.
      *   </li>
      *   <li>
+     *    REF: CALIB_DISABLE_SCHUR_COMPLEMENT Disable Schur complement and use the Bouguet calibration engine (CITE: Zhang2000, CITE: BouguetMCT).
+     *   </li>
+     *   <li>
      *    REF: CALIB_FIX_PRINCIPAL_POINT The principal point is not changed during the global
      * optimization. It stays at the center or at a different location specified when
      *  REF: CALIB_USE_INTRINSIC_GUESS is set too.
@@ -4206,7 +4357,9 @@ public class Calib3d {
      * @return the overall RMS re-projection error.
      *
      * The function estimates the intrinsic camera parameters and extrinsic parameters for each of the
-     * views. The algorithm is based on CITE: Zhang2000 and CITE: BouguetMCT . The coordinates of 3D object
+     * views. By default, the optimization follows a sparse bundle adjustment formulation with Schur
+     * complement; see CITE: Triggs2000_bundle_adjustment and CITE: Lourakis2009_sba for background. Use
+     * REF: CALIB_DISABLE_SCHUR_COMPLEMENT to switch to the Bouguet calibration engine. The coordinates of 3D object
      * points and their corresponding 2D projections in each view must be specified. That may be achieved
      * by using an object with known geometry and easily detectable feature points. Such an object is
      * called a calibration rig or calibration pattern, and OpenCV has built-in support for a chessboard as
@@ -4241,12 +4394,24 @@ public class Calib3d {
      *   </li>
      * </ul>
      *
+     * <ul>
+     *   <li>
+     *    In practice, robust acquisition is essential for stable results: use multiple board poses with
+     *     significant tilt, avoid collecting all views at a single working distance, span the expected
+     *     working-distance range (a larger board with larger squares can help for longer distances).
+     *   </li>
+     * </ul>
+     *
      * <b>Note:</b>
      *     If you use a non-square (i.e. non-N-by-N) grid and REF: findChessboardCorners for calibration,
      *     and REF: calibrateCamera returns bad values (zero distortion coefficients, \(c_x\) and
      *     \(c_y\) very far from the image center, and/or large differences between \(f_x\) and
      *     \(f_y\) (ratios of 10:1 or more)), then you are probably using patternSize=cvSize(rows,cols)
      *     instead of using patternSize=cvSize(cols,rows) in REF: findChessboardCorners.
+     *
+     * <b>Note:</b>
+     *     The function may throw exceptions, if unsupported combination of parameters is provided or
+     *     the system is underconstrained.
      *
      * SEE:
      *    calibrateCameraRO, findChessboardCorners, solvePnP, initCameraMatrix2D, stereoCalibrate,
@@ -4367,8 +4532,8 @@ public class Calib3d {
      * @return the overall RMS re-projection error.
      *
      * The function estimates the intrinsic camera parameters and extrinsic parameters for each of the
-     * views. The algorithm is based on CITE: Zhang2000, CITE: BouguetMCT and CITE: strobl2011iccv. See
-     * #calibrateCamera for other detailed explanations.
+     * views. The object-releasing extension follows CITE: strobl2011iccv and uses the same optimization
+     * core as #calibrateCamera. See #calibrateCamera for other detailed explanations.
      * SEE:
      *    calibrateCamera, findChessboardCorners, solvePnP, initCameraMatrix2D, stereoCalibrate, undistort
      */
@@ -4437,8 +4602,8 @@ public class Calib3d {
      * @return the overall RMS re-projection error.
      *
      * The function estimates the intrinsic camera parameters and extrinsic parameters for each of the
-     * views. The algorithm is based on CITE: Zhang2000, CITE: BouguetMCT and CITE: strobl2011iccv. See
-     * #calibrateCamera for other detailed explanations.
+     * views. The object-releasing extension follows CITE: strobl2011iccv and uses the same optimization
+     * core as #calibrateCamera. See #calibrateCamera for other detailed explanations.
      * SEE:
      *    calibrateCamera, findChessboardCorners, solvePnP, initCameraMatrix2D, stereoCalibrate, undistort
      */
@@ -4506,8 +4671,8 @@ public class Calib3d {
      * @return the overall RMS re-projection error.
      *
      * The function estimates the intrinsic camera parameters and extrinsic parameters for each of the
-     * views. The algorithm is based on CITE: Zhang2000, CITE: BouguetMCT and CITE: strobl2011iccv. See
-     * #calibrateCamera for other detailed explanations.
+     * views. The object-releasing extension follows CITE: strobl2011iccv and uses the same optimization
+     * core as #calibrateCamera. See #calibrateCamera for other detailed explanations.
      * SEE:
      *    calibrateCamera, findChessboardCorners, solvePnP, initCameraMatrix2D, stereoCalibrate, undistort
      */
@@ -4604,13 +4769,13 @@ public class Calib3d {
         if(fovx!=null) fovx[0] = (double)fovx_out[0];
         if(fovy!=null) fovy[0] = (double)fovy_out[0];
         if(focalLength!=null) focalLength[0] = (double)focalLength_out[0];
-        if(principalPoint!=null){ principalPoint.x = principalPoint_out[0]; principalPoint.y = principalPoint_out[1]; } 
+        if(principalPoint!=null){ principalPoint.x = principalPoint_out[0]; principalPoint.y = principalPoint_out[1]; }
         if(aspectRatio!=null) aspectRatio[0] = (double)aspectRatio_out[0];
     }
 
 
     //
-    // C++:  double cv::stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat& cameraMatrix1, Mat& distCoeffs1, Mat& cameraMatrix2, Mat& distCoeffs2, Size imageSize, Mat& R, Mat& T, Mat& E, Mat& F, Mat& perViewErrors, int flags = CALIB_FIX_INTRINSIC, TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 30, 1e-6))
+    // C++:  double cv::stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat& cameraMatrix1, Mat& distCoeffs1, Mat& cameraMatrix2, Mat& distCoeffs2, Size imageSize, Mat& R, Mat& T, Mat& E, Mat& F, vector_Mat& rvecs, vector_Mat& tvecs, Mat& perViewErrors, int flags = CALIB_FIX_INTRINSIC, TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 30, 1e-6))
     //
 
     /**
@@ -4644,6 +4809,15 @@ public class Calib3d {
      * @param T Output translation vector, see description above.
      * @param E Output essential matrix.
      * @param F Output fundamental matrix.
+     * @param rvecs Output vector of rotation vectors ( REF: Rodrigues ) estimated for each pattern view in the
+     * coordinate system of the first camera of the stereo pair (e.g. std::vector&lt;cv::Mat&gt;). More in detail, each
+     * i-th rotation vector together with the corresponding i-th translation vector (see the next output parameter
+     * description) brings the calibration pattern from the object coordinate space (in which object points are
+     * specified) to the camera coordinate space of the first camera of the stereo pair. In more technical terms,
+     * the tuple of the i-th rotation and translation vector performs a change of basis from object coordinate space
+     * to camera coordinate space of the first camera of the stereo pair.
+     * @param tvecs Output vector of translation vectors estimated for each pattern view, see parameter description
+     * of previous output parameter ( rvecs ).
      * @param perViewErrors Output vector of the RMS re-projection error estimated for each pattern view.
      * @param flags Different flags that may be zero or a combination of the following values:
      * <ul>
@@ -4708,9 +4882,9 @@ public class Calib3d {
      *    REF: CALIB_FIX_TAUX_TAUY The coefficients of the tilted sensor model are not changed during
      * the optimization. If REF: CALIB_USE_INTRINSIC_GUESS is set, the coefficient from the
      * supplied distCoeffs matrix is used. Otherwise, it is set to 0.
+     *   </li>
+     * </ul>
      * @param criteria Termination criteria for the iterative optimization algorithm.
-     *   </li>
-     * </ul>
      *
      * The function estimates the transformation between two cameras making a stereo pair. If one computes
      * the poses of an object relative to the first camera and to the second camera,
@@ -4767,11 +4941,18 @@ public class Calib3d {
      * re-projection error.
      * @return automatically generated
      */
-    public static double stereoCalibrateExtended(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat cameraMatrix1, Mat distCoeffs1, Mat cameraMatrix2, Mat distCoeffs2, Size imageSize, Mat R, Mat T, Mat E, Mat F, Mat perViewErrors, int flags, TermCriteria criteria) {
+    public static double stereoCalibrateExtended(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat cameraMatrix1, Mat distCoeffs1, Mat cameraMatrix2, Mat distCoeffs2, Size imageSize, Mat R, Mat T, Mat E, Mat F, List<Mat> rvecs, List<Mat> tvecs, Mat perViewErrors, int flags, TermCriteria criteria) {
         Mat objectPoints_mat = Converters.vector_Mat_to_Mat(objectPoints);
         Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
         Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
-        return stereoCalibrateExtended_0(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, E.nativeObj, F.nativeObj, perViewErrors.nativeObj, flags, criteria.type, criteria.maxCount, criteria.epsilon);
+        Mat rvecs_mat = new Mat();
+        Mat tvecs_mat = new Mat();
+        double retVal = stereoCalibrateExtended_0(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, E.nativeObj, F.nativeObj, rvecs_mat.nativeObj, tvecs_mat.nativeObj, perViewErrors.nativeObj, flags, criteria.type, criteria.maxCount, criteria.epsilon);
+        Converters.Mat_to_vector_Mat(rvecs_mat, rvecs);
+        rvecs_mat.release();
+        Converters.Mat_to_vector_Mat(tvecs_mat, tvecs);
+        tvecs_mat.release();
+        return retVal;
     }
 
     /**
@@ -4805,6 +4986,15 @@ public class Calib3d {
      * @param T Output translation vector, see description above.
      * @param E Output essential matrix.
      * @param F Output fundamental matrix.
+     * @param rvecs Output vector of rotation vectors ( REF: Rodrigues ) estimated for each pattern view in the
+     * coordinate system of the first camera of the stereo pair (e.g. std::vector&lt;cv::Mat&gt;). More in detail, each
+     * i-th rotation vector together with the corresponding i-th translation vector (see the next output parameter
+     * description) brings the calibration pattern from the object coordinate space (in which object points are
+     * specified) to the camera coordinate space of the first camera of the stereo pair. In more technical terms,
+     * the tuple of the i-th rotation and translation vector performs a change of basis from object coordinate space
+     * to camera coordinate space of the first camera of the stereo pair.
+     * @param tvecs Output vector of translation vectors estimated for each pattern view, see parameter description
+     * of previous output parameter ( rvecs ).
      * @param perViewErrors Output vector of the RMS re-projection error estimated for each pattern view.
      * @param flags Different flags that may be zero or a combination of the following values:
      * <ul>
@@ -4927,11 +5117,18 @@ public class Calib3d {
      * re-projection error.
      * @return automatically generated
      */
-    public static double stereoCalibrateExtended(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat cameraMatrix1, Mat distCoeffs1, Mat cameraMatrix2, Mat distCoeffs2, Size imageSize, Mat R, Mat T, Mat E, Mat F, Mat perViewErrors, int flags) {
+    public static double stereoCalibrateExtended(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat cameraMatrix1, Mat distCoeffs1, Mat cameraMatrix2, Mat distCoeffs2, Size imageSize, Mat R, Mat T, Mat E, Mat F, List<Mat> rvecs, List<Mat> tvecs, Mat perViewErrors, int flags) {
         Mat objectPoints_mat = Converters.vector_Mat_to_Mat(objectPoints);
         Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
         Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
-        return stereoCalibrateExtended_1(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, E.nativeObj, F.nativeObj, perViewErrors.nativeObj, flags);
+        Mat rvecs_mat = new Mat();
+        Mat tvecs_mat = new Mat();
+        double retVal = stereoCalibrateExtended_1(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, E.nativeObj, F.nativeObj, rvecs_mat.nativeObj, tvecs_mat.nativeObj, perViewErrors.nativeObj, flags);
+        Converters.Mat_to_vector_Mat(rvecs_mat, rvecs);
+        rvecs_mat.release();
+        Converters.Mat_to_vector_Mat(tvecs_mat, tvecs);
+        tvecs_mat.release();
+        return retVal;
     }
 
     /**
@@ -4965,6 +5162,15 @@ public class Calib3d {
      * @param T Output translation vector, see description above.
      * @param E Output essential matrix.
      * @param F Output fundamental matrix.
+     * @param rvecs Output vector of rotation vectors ( REF: Rodrigues ) estimated for each pattern view in the
+     * coordinate system of the first camera of the stereo pair (e.g. std::vector&lt;cv::Mat&gt;). More in detail, each
+     * i-th rotation vector together with the corresponding i-th translation vector (see the next output parameter
+     * description) brings the calibration pattern from the object coordinate space (in which object points are
+     * specified) to the camera coordinate space of the first camera of the stereo pair. In more technical terms,
+     * the tuple of the i-th rotation and translation vector performs a change of basis from object coordinate space
+     * to camera coordinate space of the first camera of the stereo pair.
+     * @param tvecs Output vector of translation vectors estimated for each pattern view, see parameter description
+     * of previous output parameter ( rvecs ).
      * @param perViewErrors Output vector of the RMS re-projection error estimated for each pattern view.
      * <ul>
      *   <li>
@@ -5086,11 +5292,18 @@ public class Calib3d {
      * re-projection error.
      * @return automatically generated
      */
-    public static double stereoCalibrateExtended(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat cameraMatrix1, Mat distCoeffs1, Mat cameraMatrix2, Mat distCoeffs2, Size imageSize, Mat R, Mat T, Mat E, Mat F, Mat perViewErrors) {
+    public static double stereoCalibrateExtended(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat cameraMatrix1, Mat distCoeffs1, Mat cameraMatrix2, Mat distCoeffs2, Size imageSize, Mat R, Mat T, Mat E, Mat F, List<Mat> rvecs, List<Mat> tvecs, Mat perViewErrors) {
         Mat objectPoints_mat = Converters.vector_Mat_to_Mat(objectPoints);
         Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
         Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
-        return stereoCalibrateExtended_2(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, E.nativeObj, F.nativeObj, perViewErrors.nativeObj);
+        Mat rvecs_mat = new Mat();
+        Mat tvecs_mat = new Mat();
+        double retVal = stereoCalibrateExtended_2(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, E.nativeObj, F.nativeObj, rvecs_mat.nativeObj, tvecs_mat.nativeObj, perViewErrors.nativeObj);
+        Converters.Mat_to_vector_Mat(rvecs_mat, rvecs);
+        rvecs_mat.release();
+        Converters.Mat_to_vector_Mat(tvecs_mat, tvecs);
+        tvecs_mat.release();
+        return retVal;
     }
 
 
@@ -5117,6 +5330,32 @@ public class Calib3d {
         Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
         Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
         return stereoCalibrate_2(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, E.nativeObj, F.nativeObj);
+    }
+
+
+    //
+    // C++:  double cv::stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat& cameraMatrix1, Mat& distCoeffs1, Mat& cameraMatrix2, Mat& distCoeffs2, Size imageSize, Mat& R, Mat& T, Mat& E, Mat& F, Mat& perViewErrors, int flags = CALIB_FIX_INTRINSIC, TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 30, 1e-6))
+    //
+
+    public static double stereoCalibrate(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat cameraMatrix1, Mat distCoeffs1, Mat cameraMatrix2, Mat distCoeffs2, Size imageSize, Mat R, Mat T, Mat E, Mat F, Mat perViewErrors, int flags, TermCriteria criteria) {
+        Mat objectPoints_mat = Converters.vector_Mat_to_Mat(objectPoints);
+        Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
+        Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
+        return stereoCalibrate_3(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, E.nativeObj, F.nativeObj, perViewErrors.nativeObj, flags, criteria.type, criteria.maxCount, criteria.epsilon);
+    }
+
+    public static double stereoCalibrate(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat cameraMatrix1, Mat distCoeffs1, Mat cameraMatrix2, Mat distCoeffs2, Size imageSize, Mat R, Mat T, Mat E, Mat F, Mat perViewErrors, int flags) {
+        Mat objectPoints_mat = Converters.vector_Mat_to_Mat(objectPoints);
+        Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
+        Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
+        return stereoCalibrate_4(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, E.nativeObj, F.nativeObj, perViewErrors.nativeObj, flags);
+    }
+
+    public static double stereoCalibrate(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat cameraMatrix1, Mat distCoeffs1, Mat cameraMatrix2, Mat distCoeffs2, Size imageSize, Mat R, Mat T, Mat E, Mat F, Mat perViewErrors) {
+        Mat objectPoints_mat = Converters.vector_Mat_to_Mat(objectPoints);
+        Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
+        Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
+        return stereoCalibrate_5(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, E.nativeObj, F.nativeObj, perViewErrors.nativeObj);
     }
 
 
@@ -5196,10 +5435,17 @@ public class Calib3d {
      *                      \end{bmatrix}\)
      *
      *     \(\texttt{P2} = \begin{bmatrix}
-     *                         f &amp; 0 &amp; cx_2 &amp; T_x*f \\
+     *                         f &amp; 0 &amp; cx_2 &amp; T_x \cdot f \\
      *                         0 &amp; f &amp; cy &amp; 0 \\
      *                         0 &amp; 0 &amp; 1 &amp; 0
      *                      \end{bmatrix} ,\)
+     *
+     *     \(\texttt{Q} = \begin{bmatrix}
+     *                         1 &amp; 0 &amp; 0 &amp; -cx_1 \\
+     *                         0 &amp; 1 &amp; 0 &amp; -cy \\
+     *                         0 &amp; 0 &amp; 0 &amp; f \\
+     *                         0 &amp; 0 &amp; -\frac{1}{T_x} &amp; \frac{cx_1 - cx_2}{T_x}
+     *                     \end{bmatrix} \)
      *
      *     where \(T_x\) is a horizontal shift between the cameras and \(cx_1=cx_2\) if
      *     REF: CALIB_ZERO_DISPARITY is set.
@@ -5220,9 +5466,16 @@ public class Calib3d {
      *
      *     \(\texttt{P2} = \begin{bmatrix}
      *                         f &amp; 0 &amp; cx &amp; 0 \\
-     *                         0 &amp; f &amp; cy_2 &amp; T_y*f \\
+     *                         0 &amp; f &amp; cy_2 &amp; T_y \cdot f \\
      *                         0 &amp; 0 &amp; 1 &amp; 0
      *                      \end{bmatrix},\)
+     *
+     *     \(\texttt{Q} = \begin{bmatrix}
+     *                         1 &amp; 0 &amp; 0 &amp; -cx \\
+     *                         0 &amp; 1 &amp; 0 &amp; -cy_1 \\
+     *                         0 &amp; 0 &amp; 0 &amp; f \\
+     *                         0 &amp; 0 &amp; -\frac{1}{T_y} &amp; \frac{cy_1 - cy_2}{T_y}
+     *                     \end{bmatrix} \)
      *
      *     where \(T_y\) is a vertical shift between the cameras and \(cy_1=cy_2\) if
      *     REF: CALIB_ZERO_DISPARITY is set.
@@ -5242,8 +5495,8 @@ public class Calib3d {
         double[] validPixROI1_out = new double[4];
         double[] validPixROI2_out = new double[4];
         stereoRectify_0(cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, R1.nativeObj, R2.nativeObj, P1.nativeObj, P2.nativeObj, Q.nativeObj, flags, alpha, newImageSize.width, newImageSize.height, validPixROI1_out, validPixROI2_out);
-        if(validPixROI1!=null){ validPixROI1.x = (int)validPixROI1_out[0]; validPixROI1.y = (int)validPixROI1_out[1]; validPixROI1.width = (int)validPixROI1_out[2]; validPixROI1.height = (int)validPixROI1_out[3]; } 
-        if(validPixROI2!=null){ validPixROI2.x = (int)validPixROI2_out[0]; validPixROI2.y = (int)validPixROI2_out[1]; validPixROI2.width = (int)validPixROI2_out[2]; validPixROI2.height = (int)validPixROI2_out[3]; } 
+        if(validPixROI1!=null){ validPixROI1.x = (int)validPixROI1_out[0]; validPixROI1.y = (int)validPixROI1_out[1]; validPixROI1.width = (int)validPixROI1_out[2]; validPixROI1.height = (int)validPixROI1_out[3]; }
+        if(validPixROI2!=null){ validPixROI2.x = (int)validPixROI2_out[0]; validPixROI2.y = (int)validPixROI2_out[1]; validPixROI2.width = (int)validPixROI2_out[2]; validPixROI2.height = (int)validPixROI2_out[3]; }
     }
 
     /**
@@ -5317,10 +5570,17 @@ public class Calib3d {
      *                      \end{bmatrix}\)
      *
      *     \(\texttt{P2} = \begin{bmatrix}
-     *                         f &amp; 0 &amp; cx_2 &amp; T_x*f \\
+     *                         f &amp; 0 &amp; cx_2 &amp; T_x \cdot f \\
      *                         0 &amp; f &amp; cy &amp; 0 \\
      *                         0 &amp; 0 &amp; 1 &amp; 0
      *                      \end{bmatrix} ,\)
+     *
+     *     \(\texttt{Q} = \begin{bmatrix}
+     *                         1 &amp; 0 &amp; 0 &amp; -cx_1 \\
+     *                         0 &amp; 1 &amp; 0 &amp; -cy \\
+     *                         0 &amp; 0 &amp; 0 &amp; f \\
+     *                         0 &amp; 0 &amp; -\frac{1}{T_x} &amp; \frac{cx_1 - cx_2}{T_x}
+     *                     \end{bmatrix} \)
      *
      *     where \(T_x\) is a horizontal shift between the cameras and \(cx_1=cx_2\) if
      *     REF: CALIB_ZERO_DISPARITY is set.
@@ -5341,9 +5601,16 @@ public class Calib3d {
      *
      *     \(\texttt{P2} = \begin{bmatrix}
      *                         f &amp; 0 &amp; cx &amp; 0 \\
-     *                         0 &amp; f &amp; cy_2 &amp; T_y*f \\
+     *                         0 &amp; f &amp; cy_2 &amp; T_y \cdot f \\
      *                         0 &amp; 0 &amp; 1 &amp; 0
      *                      \end{bmatrix},\)
+     *
+     *     \(\texttt{Q} = \begin{bmatrix}
+     *                         1 &amp; 0 &amp; 0 &amp; -cx \\
+     *                         0 &amp; 1 &amp; 0 &amp; -cy_1 \\
+     *                         0 &amp; 0 &amp; 0 &amp; f \\
+     *                         0 &amp; 0 &amp; -\frac{1}{T_y} &amp; \frac{cy_1 - cy_2}{T_y}
+     *                     \end{bmatrix} \)
      *
      *     where \(T_y\) is a vertical shift between the cameras and \(cy_1=cy_2\) if
      *     REF: CALIB_ZERO_DISPARITY is set.
@@ -5362,7 +5629,7 @@ public class Calib3d {
     public static void stereoRectify(Mat cameraMatrix1, Mat distCoeffs1, Mat cameraMatrix2, Mat distCoeffs2, Size imageSize, Mat R, Mat T, Mat R1, Mat R2, Mat P1, Mat P2, Mat Q, int flags, double alpha, Size newImageSize, Rect validPixROI1) {
         double[] validPixROI1_out = new double[4];
         stereoRectify_1(cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, R1.nativeObj, R2.nativeObj, P1.nativeObj, P2.nativeObj, Q.nativeObj, flags, alpha, newImageSize.width, newImageSize.height, validPixROI1_out);
-        if(validPixROI1!=null){ validPixROI1.x = (int)validPixROI1_out[0]; validPixROI1.y = (int)validPixROI1_out[1]; validPixROI1.width = (int)validPixROI1_out[2]; validPixROI1.height = (int)validPixROI1_out[3]; } 
+        if(validPixROI1!=null){ validPixROI1.x = (int)validPixROI1_out[0]; validPixROI1.y = (int)validPixROI1_out[1]; validPixROI1.width = (int)validPixROI1_out[2]; validPixROI1.height = (int)validPixROI1_out[3]; }
     }
 
     /**
@@ -5435,10 +5702,17 @@ public class Calib3d {
      *                      \end{bmatrix}\)
      *
      *     \(\texttt{P2} = \begin{bmatrix}
-     *                         f &amp; 0 &amp; cx_2 &amp; T_x*f \\
+     *                         f &amp; 0 &amp; cx_2 &amp; T_x \cdot f \\
      *                         0 &amp; f &amp; cy &amp; 0 \\
      *                         0 &amp; 0 &amp; 1 &amp; 0
      *                      \end{bmatrix} ,\)
+     *
+     *     \(\texttt{Q} = \begin{bmatrix}
+     *                         1 &amp; 0 &amp; 0 &amp; -cx_1 \\
+     *                         0 &amp; 1 &amp; 0 &amp; -cy \\
+     *                         0 &amp; 0 &amp; 0 &amp; f \\
+     *                         0 &amp; 0 &amp; -\frac{1}{T_x} &amp; \frac{cx_1 - cx_2}{T_x}
+     *                     \end{bmatrix} \)
      *
      *     where \(T_x\) is a horizontal shift between the cameras and \(cx_1=cx_2\) if
      *     REF: CALIB_ZERO_DISPARITY is set.
@@ -5459,9 +5733,16 @@ public class Calib3d {
      *
      *     \(\texttt{P2} = \begin{bmatrix}
      *                         f &amp; 0 &amp; cx &amp; 0 \\
-     *                         0 &amp; f &amp; cy_2 &amp; T_y*f \\
+     *                         0 &amp; f &amp; cy_2 &amp; T_y \cdot f \\
      *                         0 &amp; 0 &amp; 1 &amp; 0
      *                      \end{bmatrix},\)
+     *
+     *     \(\texttt{Q} = \begin{bmatrix}
+     *                         1 &amp; 0 &amp; 0 &amp; -cx \\
+     *                         0 &amp; 1 &amp; 0 &amp; -cy_1 \\
+     *                         0 &amp; 0 &amp; 0 &amp; f \\
+     *                         0 &amp; 0 &amp; -\frac{1}{T_y} &amp; \frac{cy_1 - cy_2}{T_y}
+     *                     \end{bmatrix} \)
      *
      *     where \(T_y\) is a vertical shift between the cameras and \(cy_1=cy_2\) if
      *     REF: CALIB_ZERO_DISPARITY is set.
@@ -5550,10 +5831,17 @@ public class Calib3d {
      *                      \end{bmatrix}\)
      *
      *     \(\texttt{P2} = \begin{bmatrix}
-     *                         f &amp; 0 &amp; cx_2 &amp; T_x*f \\
+     *                         f &amp; 0 &amp; cx_2 &amp; T_x \cdot f \\
      *                         0 &amp; f &amp; cy &amp; 0 \\
      *                         0 &amp; 0 &amp; 1 &amp; 0
      *                      \end{bmatrix} ,\)
+     *
+     *     \(\texttt{Q} = \begin{bmatrix}
+     *                         1 &amp; 0 &amp; 0 &amp; -cx_1 \\
+     *                         0 &amp; 1 &amp; 0 &amp; -cy \\
+     *                         0 &amp; 0 &amp; 0 &amp; f \\
+     *                         0 &amp; 0 &amp; -\frac{1}{T_x} &amp; \frac{cx_1 - cx_2}{T_x}
+     *                     \end{bmatrix} \)
      *
      *     where \(T_x\) is a horizontal shift between the cameras and \(cx_1=cx_2\) if
      *     REF: CALIB_ZERO_DISPARITY is set.
@@ -5574,9 +5862,16 @@ public class Calib3d {
      *
      *     \(\texttt{P2} = \begin{bmatrix}
      *                         f &amp; 0 &amp; cx &amp; 0 \\
-     *                         0 &amp; f &amp; cy_2 &amp; T_y*f \\
+     *                         0 &amp; f &amp; cy_2 &amp; T_y \cdot f \\
      *                         0 &amp; 0 &amp; 1 &amp; 0
      *                      \end{bmatrix},\)
+     *
+     *     \(\texttt{Q} = \begin{bmatrix}
+     *                         1 &amp; 0 &amp; 0 &amp; -cx \\
+     *                         0 &amp; 1 &amp; 0 &amp; -cy_1 \\
+     *                         0 &amp; 0 &amp; 0 &amp; f \\
+     *                         0 &amp; 0 &amp; -\frac{1}{T_y} &amp; \frac{cy_1 - cy_2}{T_y}
+     *                     \end{bmatrix} \)
      *
      *     where \(T_y\) is a vertical shift between the cameras and \(cy_1=cy_2\) if
      *     REF: CALIB_ZERO_DISPARITY is set.
@@ -5664,10 +5959,17 @@ public class Calib3d {
      *                      \end{bmatrix}\)
      *
      *     \(\texttt{P2} = \begin{bmatrix}
-     *                         f &amp; 0 &amp; cx_2 &amp; T_x*f \\
+     *                         f &amp; 0 &amp; cx_2 &amp; T_x \cdot f \\
      *                         0 &amp; f &amp; cy &amp; 0 \\
      *                         0 &amp; 0 &amp; 1 &amp; 0
      *                      \end{bmatrix} ,\)
+     *
+     *     \(\texttt{Q} = \begin{bmatrix}
+     *                         1 &amp; 0 &amp; 0 &amp; -cx_1 \\
+     *                         0 &amp; 1 &amp; 0 &amp; -cy \\
+     *                         0 &amp; 0 &amp; 0 &amp; f \\
+     *                         0 &amp; 0 &amp; -\frac{1}{T_x} &amp; \frac{cx_1 - cx_2}{T_x}
+     *                     \end{bmatrix} \)
      *
      *     where \(T_x\) is a horizontal shift between the cameras and \(cx_1=cx_2\) if
      *     REF: CALIB_ZERO_DISPARITY is set.
@@ -5688,9 +5990,16 @@ public class Calib3d {
      *
      *     \(\texttt{P2} = \begin{bmatrix}
      *                         f &amp; 0 &amp; cx &amp; 0 \\
-     *                         0 &amp; f &amp; cy_2 &amp; T_y*f \\
+     *                         0 &amp; f &amp; cy_2 &amp; T_y \cdot f \\
      *                         0 &amp; 0 &amp; 1 &amp; 0
      *                      \end{bmatrix},\)
+     *
+     *     \(\texttt{Q} = \begin{bmatrix}
+     *                         1 &amp; 0 &amp; 0 &amp; -cx \\
+     *                         0 &amp; 1 &amp; 0 &amp; -cy_1 \\
+     *                         0 &amp; 0 &amp; 0 &amp; f \\
+     *                         0 &amp; 0 &amp; -\frac{1}{T_y} &amp; \frac{cy_1 - cy_2}{T_y}
+     *                     \end{bmatrix} \)
      *
      *     where \(T_y\) is a vertical shift between the cameras and \(cy_1=cy_2\) if
      *     REF: CALIB_ZERO_DISPARITY is set.
@@ -5777,10 +6086,17 @@ public class Calib3d {
      *                      \end{bmatrix}\)
      *
      *     \(\texttt{P2} = \begin{bmatrix}
-     *                         f &amp; 0 &amp; cx_2 &amp; T_x*f \\
+     *                         f &amp; 0 &amp; cx_2 &amp; T_x \cdot f \\
      *                         0 &amp; f &amp; cy &amp; 0 \\
      *                         0 &amp; 0 &amp; 1 &amp; 0
      *                      \end{bmatrix} ,\)
+     *
+     *     \(\texttt{Q} = \begin{bmatrix}
+     *                         1 &amp; 0 &amp; 0 &amp; -cx_1 \\
+     *                         0 &amp; 1 &amp; 0 &amp; -cy \\
+     *                         0 &amp; 0 &amp; 0 &amp; f \\
+     *                         0 &amp; 0 &amp; -\frac{1}{T_x} &amp; \frac{cx_1 - cx_2}{T_x}
+     *                     \end{bmatrix} \)
      *
      *     where \(T_x\) is a horizontal shift between the cameras and \(cx_1=cx_2\) if
      *     REF: CALIB_ZERO_DISPARITY is set.
@@ -5801,9 +6117,16 @@ public class Calib3d {
      *
      *     \(\texttt{P2} = \begin{bmatrix}
      *                         f &amp; 0 &amp; cx &amp; 0 \\
-     *                         0 &amp; f &amp; cy_2 &amp; T_y*f \\
+     *                         0 &amp; f &amp; cy_2 &amp; T_y \cdot f \\
      *                         0 &amp; 0 &amp; 1 &amp; 0
      *                      \end{bmatrix},\)
+     *
+     *     \(\texttt{Q} = \begin{bmatrix}
+     *                         1 &amp; 0 &amp; 0 &amp; -cx \\
+     *                         0 &amp; 1 &amp; 0 &amp; -cy_1 \\
+     *                         0 &amp; 0 &amp; 0 &amp; f \\
+     *                         0 &amp; 0 &amp; -\frac{1}{T_y} &amp; \frac{cy_1 - cy_2}{T_y}
+     *                     \end{bmatrix} \)
      *
      *     where \(T_y\) is a vertical shift between the cameras and \(cy_1=cy_2\) if
      *     REF: CALIB_ZERO_DISPARITY is set.
@@ -5841,8 +6164,8 @@ public class Calib3d {
      * @param H2 Output rectification homography matrix for the second image.
      * @param threshold Optional threshold used to filter out the outliers. If the parameter is greater
      * than zero, all the point pairs that do not comply with the epipolar geometry (that is, the points
-     * for which \(|\texttt{points2[i]}^T*\texttt{F}*\texttt{points1[i]}|&gt;\texttt{threshold}\) ) are
-     * rejected prior to computing the homographies. Otherwise, all the points are considered inliers.
+     * for which \(|\texttt{points2[i]}^T \cdot \texttt{F} \cdot \texttt{points1[i]}|&gt;\texttt{threshold}\) )
+     * are rejected prior to computing the homographies. Otherwise, all the points are considered inliers.
      *
      * The function computes the rectification transformations without knowing intrinsic parameters of the
      * cameras and their relative position in the space, which explains the suffix "uncalibrated". Another
@@ -5875,8 +6198,8 @@ public class Calib3d {
      * @param H1 Output rectification homography matrix for the first image.
      * @param H2 Output rectification homography matrix for the second image.
      * than zero, all the point pairs that do not comply with the epipolar geometry (that is, the points
-     * for which \(|\texttt{points2[i]}^T*\texttt{F}*\texttt{points1[i]}|&gt;\texttt{threshold}\) ) are
-     * rejected prior to computing the homographies. Otherwise, all the points are considered inliers.
+     * for which \(|\texttt{points2[i]}^T \cdot \texttt{F} \cdot \texttt{points1[i]}|&gt;\texttt{threshold}\) )
+     * are rejected prior to computing the homographies. Otherwise, all the points are considered inliers.
      *
      * The function computes the rectification transformations without knowing intrinsic parameters of the
      * cameras and their relative position in the space, which explains the suffix "uncalibrated". Another
@@ -5908,8 +6231,8 @@ public class Calib3d {
         double[] roi1_out = new double[4];
         double[] roi2_out = new double[4];
         float retVal = rectify3Collinear_0(cameraMatrix1.nativeObj, distCoeffs1.nativeObj, cameraMatrix2.nativeObj, distCoeffs2.nativeObj, cameraMatrix3.nativeObj, distCoeffs3.nativeObj, imgpt1_mat.nativeObj, imgpt3_mat.nativeObj, imageSize.width, imageSize.height, R12.nativeObj, T12.nativeObj, R13.nativeObj, T13.nativeObj, R1.nativeObj, R2.nativeObj, R3.nativeObj, P1.nativeObj, P2.nativeObj, P3.nativeObj, Q.nativeObj, alpha, newImgSize.width, newImgSize.height, roi1_out, roi2_out, flags);
-        if(roi1!=null){ roi1.x = (int)roi1_out[0]; roi1.y = (int)roi1_out[1]; roi1.width = (int)roi1_out[2]; roi1.height = (int)roi1_out[3]; } 
-        if(roi2!=null){ roi2.x = (int)roi2_out[0]; roi2.y = (int)roi2_out[1]; roi2.width = (int)roi2_out[2]; roi2.height = (int)roi2_out[3]; } 
+        if(roi1!=null){ roi1.x = (int)roi1_out[0]; roi1.y = (int)roi1_out[1]; roi1.width = (int)roi1_out[2]; roi1.height = (int)roi1_out[3]; }
+        if(roi2!=null){ roi2.x = (int)roi2_out[0]; roi2.y = (int)roi2_out[1]; roi2.width = (int)roi2_out[2]; roi2.height = (int)roi2_out[3]; }
         return retVal;
     }
 
@@ -5948,7 +6271,7 @@ public class Calib3d {
     public static Mat getOptimalNewCameraMatrix(Mat cameraMatrix, Mat distCoeffs, Size imageSize, double alpha, Size newImgSize, Rect validPixROI, boolean centerPrincipalPoint) {
         double[] validPixROI_out = new double[4];
         Mat retVal = new Mat(getOptimalNewCameraMatrix_0(cameraMatrix.nativeObj, distCoeffs.nativeObj, imageSize.width, imageSize.height, alpha, newImgSize.width, newImgSize.height, validPixROI_out, centerPrincipalPoint));
-        if(validPixROI!=null){ validPixROI.x = (int)validPixROI_out[0]; validPixROI.y = (int)validPixROI_out[1]; validPixROI.width = (int)validPixROI_out[2]; validPixROI.height = (int)validPixROI_out[3]; } 
+        if(validPixROI!=null){ validPixROI.x = (int)validPixROI_out[0]; validPixROI.y = (int)validPixROI_out[1]; validPixROI.width = (int)validPixROI_out[2]; validPixROI.height = (int)validPixROI_out[3]; }
         return retVal;
     }
 
@@ -5981,7 +6304,7 @@ public class Calib3d {
     public static Mat getOptimalNewCameraMatrix(Mat cameraMatrix, Mat distCoeffs, Size imageSize, double alpha, Size newImgSize, Rect validPixROI) {
         double[] validPixROI_out = new double[4];
         Mat retVal = new Mat(getOptimalNewCameraMatrix_1(cameraMatrix.nativeObj, distCoeffs.nativeObj, imageSize.width, imageSize.height, alpha, newImgSize.width, newImgSize.height, validPixROI_out));
-        if(validPixROI!=null){ validPixROI.x = (int)validPixROI_out[0]; validPixROI.y = (int)validPixROI_out[1]; validPixROI.width = (int)validPixROI_out[2]; validPixROI.height = (int)validPixROI_out[3]; } 
+        if(validPixROI!=null){ validPixROI.x = (int)validPixROI_out[0]; validPixROI.y = (int)validPixROI_out[1]; validPixROI.width = (int)validPixROI_out[2]; validPixROI.height = (int)validPixROI_out[3]; }
         return retVal;
     }
 
@@ -6831,6 +7154,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: FM_LMEDS for the LMedS algorithm. \(N \ge 8\)
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Parameter used only for RANSAC. It is the maximum distance from a point to an epipolar
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
@@ -6839,8 +7164,6 @@ public class Calib3d {
      * of confidence (probability) that the estimated matrix is correct.
      * @param mask optional output mask
      * @param maxIters The maximum number of robust method iterations.
-     *   </li>
-     * </ul>
      *
      * The epipolar geometry is described by the following equation:
      *
@@ -6854,7 +7177,7 @@ public class Calib3d {
      * algorithm, the function may return up to 3 solutions ( \(9 \times 3\) matrix that stores all 3
      * matrices sequentially).
      *
-     * The calculated fundamental matrix may be passed further to computeCorrespondEpilines that finds the
+     * The calculated fundamental matrix may be passed further to #computeCorrespondEpilines that finds the
      * epipolar lines corresponding to the specified points. It can also be passed to
      * #stereoRectifyUncalibrated to compute the rectification transformation. :
      * <code>
@@ -6900,6 +7223,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: FM_LMEDS for the LMedS algorithm. \(N \ge 8\)
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Parameter used only for RANSAC. It is the maximum distance from a point to an epipolar
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
@@ -6907,8 +7232,6 @@ public class Calib3d {
      * @param confidence Parameter used for the RANSAC and LMedS methods only. It specifies a desirable level
      * of confidence (probability) that the estimated matrix is correct.
      * @param maxIters The maximum number of robust method iterations.
-     *   </li>
-     * </ul>
      *
      * The epipolar geometry is described by the following equation:
      *
@@ -6922,7 +7245,7 @@ public class Calib3d {
      * algorithm, the function may return up to 3 solutions ( \(9 \times 3\) matrix that stores all 3
      * matrices sequentially).
      *
-     * The calculated fundamental matrix may be passed further to computeCorrespondEpilines that finds the
+     * The calculated fundamental matrix may be passed further to #computeCorrespondEpilines that finds the
      * epipolar lines corresponding to the specified points. It can also be passed to
      * #stereoRectifyUncalibrated to compute the rectification transformation. :
      * <code>
@@ -6992,7 +7315,7 @@ public class Calib3d {
     public static Mat findFundamentalMat(MatOfPoint2f points1, MatOfPoint2f points2, Mat mask, UsacParams params) {
         Mat points1_mat = points1;
         Mat points2_mat = points2;
-        return new Mat(findFundamentalMat_7(points1_mat.nativeObj, points2_mat.nativeObj, mask.nativeObj, params.nativeObj));
+        return new Mat(findFundamentalMat_7(points1_mat.nativeObj, points2_mat.nativeObj, mask.nativeObj, params.getNativeObjAddr()));
     }
 
 
@@ -7005,13 +7328,13 @@ public class Calib3d {
      *
      * @param points1 Array of N (N &gt;= 5) 2D points from the first image. The point coordinates should
      * be floating-point (single or double precision).
-     * @param points2 Array of the second image points of the same size and format as points1 .
+     * @param points2 Array of the second image points of the same size and format as points1.
      * @param cameraMatrix Camera intrinsic matrix \(\cameramatrix{A}\) .
      * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera intrinsic matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera intrinsic matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
+     * same camera intrinsic matrix. If this assumption does not hold for your use case, use another
+     * function overload or #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image
+     * points to normalized image coordinates, which are valid for the identity camera intrinsic matrix.
+     * When passing these coordinates, pass the identity matrix for this parameter.
      * @param method Method for computing an essential matrix.
      * <ul>
      *   <li>
@@ -7019,6 +7342,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param prob Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of
      * confidence (probability) that the estimated matrix is correct.
      * @param threshold Parameter used for RANSAC. It is the maximum distance from a point to an epipolar
@@ -7028,8 +7353,6 @@ public class Calib3d {
      * @param mask Output array of N elements, every element of which is set to 0 for outliers and to 1
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
      * @param maxIters The maximum number of robust method iterations.
-     *   </li>
-     * </ul>
      *
      * This function estimates essential matrix based on the five-point algorithm solver in CITE: Nister03 .
      * CITE: SteweniusCFS is also a related. The epipolar geometry is described by the following equation:
@@ -7038,7 +7361,7 @@ public class Calib3d {
      *
      * where \(E\) is an essential matrix, \(p_1\) and \(p_2\) are corresponding points in the first and the
      * second images, respectively. The result of this function may be passed further to
-     * #decomposeEssentialMat or  #recoverPose to recover the relative pose between cameras.
+     * #decomposeEssentialMat or #recoverPose to recover the relative pose between cameras.
      * @return automatically generated
      */
     public static Mat findEssentialMat(Mat points1, Mat points2, Mat cameraMatrix, int method, double prob, double threshold, int maxIters, Mat mask) {
@@ -7050,13 +7373,13 @@ public class Calib3d {
      *
      * @param points1 Array of N (N &gt;= 5) 2D points from the first image. The point coordinates should
      * be floating-point (single or double precision).
-     * @param points2 Array of the second image points of the same size and format as points1 .
+     * @param points2 Array of the second image points of the same size and format as points1.
      * @param cameraMatrix Camera intrinsic matrix \(\cameramatrix{A}\) .
      * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera intrinsic matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera intrinsic matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
+     * same camera intrinsic matrix. If this assumption does not hold for your use case, use another
+     * function overload or #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image
+     * points to normalized image coordinates, which are valid for the identity camera intrinsic matrix.
+     * When passing these coordinates, pass the identity matrix for this parameter.
      * @param method Method for computing an essential matrix.
      * <ul>
      *   <li>
@@ -7064,6 +7387,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param prob Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of
      * confidence (probability) that the estimated matrix is correct.
      * @param threshold Parameter used for RANSAC. It is the maximum distance from a point to an epipolar
@@ -7072,8 +7397,6 @@ public class Calib3d {
      * point localization, image resolution, and the image noise.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
      * @param maxIters The maximum number of robust method iterations.
-     *   </li>
-     * </ul>
      *
      * This function estimates essential matrix based on the five-point algorithm solver in CITE: Nister03 .
      * CITE: SteweniusCFS is also a related. The epipolar geometry is described by the following equation:
@@ -7082,7 +7405,7 @@ public class Calib3d {
      *
      * where \(E\) is an essential matrix, \(p_1\) and \(p_2\) are corresponding points in the first and the
      * second images, respectively. The result of this function may be passed further to
-     * #decomposeEssentialMat or  #recoverPose to recover the relative pose between cameras.
+     * #decomposeEssentialMat or #recoverPose to recover the relative pose between cameras.
      * @return automatically generated
      */
     public static Mat findEssentialMat(Mat points1, Mat points2, Mat cameraMatrix, int method, double prob, double threshold, int maxIters) {
@@ -7094,13 +7417,13 @@ public class Calib3d {
      *
      * @param points1 Array of N (N &gt;= 5) 2D points from the first image. The point coordinates should
      * be floating-point (single or double precision).
-     * @param points2 Array of the second image points of the same size and format as points1 .
+     * @param points2 Array of the second image points of the same size and format as points1.
      * @param cameraMatrix Camera intrinsic matrix \(\cameramatrix{A}\) .
      * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera intrinsic matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera intrinsic matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
+     * same camera intrinsic matrix. If this assumption does not hold for your use case, use another
+     * function overload or #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image
+     * points to normalized image coordinates, which are valid for the identity camera intrinsic matrix.
+     * When passing these coordinates, pass the identity matrix for this parameter.
      * @param method Method for computing an essential matrix.
      * <ul>
      *   <li>
@@ -7108,6 +7431,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param prob Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of
      * confidence (probability) that the estimated matrix is correct.
      * @param threshold Parameter used for RANSAC. It is the maximum distance from a point to an epipolar
@@ -7115,8 +7440,6 @@ public class Calib3d {
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function estimates essential matrix based on the five-point algorithm solver in CITE: Nister03 .
      * CITE: SteweniusCFS is also a related. The epipolar geometry is described by the following equation:
@@ -7125,7 +7448,7 @@ public class Calib3d {
      *
      * where \(E\) is an essential matrix, \(p_1\) and \(p_2\) are corresponding points in the first and the
      * second images, respectively. The result of this function may be passed further to
-     * #decomposeEssentialMat or  #recoverPose to recover the relative pose between cameras.
+     * #decomposeEssentialMat or #recoverPose to recover the relative pose between cameras.
      * @return automatically generated
      */
     public static Mat findEssentialMat(Mat points1, Mat points2, Mat cameraMatrix, int method, double prob, double threshold) {
@@ -7137,13 +7460,13 @@ public class Calib3d {
      *
      * @param points1 Array of N (N &gt;= 5) 2D points from the first image. The point coordinates should
      * be floating-point (single or double precision).
-     * @param points2 Array of the second image points of the same size and format as points1 .
+     * @param points2 Array of the second image points of the same size and format as points1.
      * @param cameraMatrix Camera intrinsic matrix \(\cameramatrix{A}\) .
      * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera intrinsic matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera intrinsic matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
+     * same camera intrinsic matrix. If this assumption does not hold for your use case, use another
+     * function overload or #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image
+     * points to normalized image coordinates, which are valid for the identity camera intrinsic matrix.
+     * When passing these coordinates, pass the identity matrix for this parameter.
      * @param method Method for computing an essential matrix.
      * <ul>
      *   <li>
@@ -7151,14 +7474,14 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param prob Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of
      * confidence (probability) that the estimated matrix is correct.
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function estimates essential matrix based on the five-point algorithm solver in CITE: Nister03 .
      * CITE: SteweniusCFS is also a related. The epipolar geometry is described by the following equation:
@@ -7167,7 +7490,7 @@ public class Calib3d {
      *
      * where \(E\) is an essential matrix, \(p_1\) and \(p_2\) are corresponding points in the first and the
      * second images, respectively. The result of this function may be passed further to
-     * #decomposeEssentialMat or  #recoverPose to recover the relative pose between cameras.
+     * #decomposeEssentialMat or #recoverPose to recover the relative pose between cameras.
      * @return automatically generated
      */
     public static Mat findEssentialMat(Mat points1, Mat points2, Mat cameraMatrix, int method, double prob) {
@@ -7179,13 +7502,13 @@ public class Calib3d {
      *
      * @param points1 Array of N (N &gt;= 5) 2D points from the first image. The point coordinates should
      * be floating-point (single or double precision).
-     * @param points2 Array of the second image points of the same size and format as points1 .
+     * @param points2 Array of the second image points of the same size and format as points1.
      * @param cameraMatrix Camera intrinsic matrix \(\cameramatrix{A}\) .
      * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera intrinsic matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera intrinsic matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
+     * same camera intrinsic matrix. If this assumption does not hold for your use case, use another
+     * function overload or #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image
+     * points to normalized image coordinates, which are valid for the identity camera intrinsic matrix.
+     * When passing these coordinates, pass the identity matrix for this parameter.
      * @param method Method for computing an essential matrix.
      * <ul>
      *   <li>
@@ -7193,13 +7516,13 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * confidence (probability) that the estimated matrix is correct.
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function estimates essential matrix based on the five-point algorithm solver in CITE: Nister03 .
      * CITE: SteweniusCFS is also a related. The epipolar geometry is described by the following equation:
@@ -7208,7 +7531,7 @@ public class Calib3d {
      *
      * where \(E\) is an essential matrix, \(p_1\) and \(p_2\) are corresponding points in the first and the
      * second images, respectively. The result of this function may be passed further to
-     * #decomposeEssentialMat or  #recoverPose to recover the relative pose between cameras.
+     * #decomposeEssentialMat or #recoverPose to recover the relative pose between cameras.
      * @return automatically generated
      */
     public static Mat findEssentialMat(Mat points1, Mat points2, Mat cameraMatrix, int method) {
@@ -7220,26 +7543,26 @@ public class Calib3d {
      *
      * @param points1 Array of N (N &gt;= 5) 2D points from the first image. The point coordinates should
      * be floating-point (single or double precision).
-     * @param points2 Array of the second image points of the same size and format as points1 .
+     * @param points2 Array of the second image points of the same size and format as points1.
      * @param cameraMatrix Camera intrinsic matrix \(\cameramatrix{A}\) .
      * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera intrinsic matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera intrinsic matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
+     * same camera intrinsic matrix. If this assumption does not hold for your use case, use another
+     * function overload or #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image
+     * points to normalized image coordinates, which are valid for the identity camera intrinsic matrix.
+     * When passing these coordinates, pass the identity matrix for this parameter.
      * <ul>
      *   <li>
      *    REF: RANSAC for the RANSAC algorithm.
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * confidence (probability) that the estimated matrix is correct.
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function estimates essential matrix based on the five-point algorithm solver in CITE: Nister03 .
      * CITE: SteweniusCFS is also a related. The epipolar geometry is described by the following equation:
@@ -7248,7 +7571,7 @@ public class Calib3d {
      *
      * where \(E\) is an essential matrix, \(p_1\) and \(p_2\) are corresponding points in the first and the
      * second images, respectively. The result of this function may be passed further to
-     * #decomposeEssentialMat or  #recoverPose to recover the relative pose between cameras.
+     * #decomposeEssentialMat or #recoverPose to recover the relative pose between cameras.
      * @return automatically generated
      */
     public static Mat findEssentialMat(Mat points1, Mat points2, Mat cameraMatrix) {
@@ -7275,6 +7598,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param threshold Parameter used for RANSAC. It is the maximum distance from a point to an epipolar
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
@@ -7284,8 +7609,6 @@ public class Calib3d {
      * @param mask Output array of N elements, every element of which is set to 0 for outliers and to 1
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
      * @param maxIters The maximum number of robust method iterations.
-     *   </li>
-     * </ul>
      *
      * This function differs from the one above that it computes camera intrinsic matrix from focal length and
      * principal point:
@@ -7317,6 +7640,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param threshold Parameter used for RANSAC. It is the maximum distance from a point to an epipolar
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
@@ -7325,8 +7650,6 @@ public class Calib3d {
      * confidence (probability) that the estimated matrix is correct.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
      * @param maxIters The maximum number of robust method iterations.
-     *   </li>
-     * </ul>
      *
      * This function differs from the one above that it computes camera intrinsic matrix from focal length and
      * principal point:
@@ -7358,6 +7681,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param threshold Parameter used for RANSAC. It is the maximum distance from a point to an epipolar
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
@@ -7365,8 +7690,6 @@ public class Calib3d {
      * @param prob Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of
      * confidence (probability) that the estimated matrix is correct.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function differs from the one above that it computes camera intrinsic matrix from focal length and
      * principal point:
@@ -7398,14 +7721,14 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * @param prob Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of
      * confidence (probability) that the estimated matrix is correct.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function differs from the one above that it computes camera intrinsic matrix from focal length and
      * principal point:
@@ -7437,13 +7760,13 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * confidence (probability) that the estimated matrix is correct.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function differs from the one above that it computes camera intrinsic matrix from focal length and
      * principal point:
@@ -7474,13 +7797,13 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * confidence (probability) that the estimated matrix is correct.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function differs from the one above that it computes camera intrinsic matrix from focal length and
      * principal point:
@@ -7510,13 +7833,13 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * confidence (probability) that the estimated matrix is correct.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function differs from the one above that it computes camera intrinsic matrix from focal length and
      * principal point:
@@ -7545,13 +7868,13 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * confidence (probability) that the estimated matrix is correct.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function differs from the one above that it computes camera intrinsic matrix from focal length and
      * principal point:
@@ -7578,23 +7901,13 @@ public class Calib3d {
      *
      * @param points1 Array of N (N &gt;= 5) 2D points from the first image. The point coordinates should
      * be floating-point (single or double precision).
-     * @param points2 Array of the second image points of the same size and format as points1 .
-     * @param cameraMatrix1 Camera matrix \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
-     * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
-     * @param cameraMatrix2 Camera matrix \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
-     * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
-     * @param distCoeffs1 Input vector of distortion coefficients
+     * @param points2 Array of the second image points of the same size and format as points1.
+     * @param cameraMatrix1 Camera matrix for the first camera \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
+     * @param cameraMatrix2 Camera matrix for the second camera \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
+     * @param distCoeffs1 Input vector of distortion coefficients for the first camera
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-     * @param distCoeffs2 Input vector of distortion coefficients
+     * @param distCoeffs2 Input vector of distortion coefficients for the second camera
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
      * @param method Method for computing an essential matrix.
@@ -7604,6 +7917,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param prob Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of
      * confidence (probability) that the estimated matrix is correct.
      * @param threshold Parameter used for RANSAC. It is the maximum distance from a point to an epipolar
@@ -7612,8 +7927,6 @@ public class Calib3d {
      * point localization, image resolution, and the image noise.
      * @param mask Output array of N elements, every element of which is set to 0 for outliers and to 1
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function estimates essential matrix based on the five-point algorithm solver in CITE: Nister03 .
      * CITE: SteweniusCFS is also a related. The epipolar geometry is described by the following equation:
@@ -7634,23 +7947,13 @@ public class Calib3d {
      *
      * @param points1 Array of N (N &gt;= 5) 2D points from the first image. The point coordinates should
      * be floating-point (single or double precision).
-     * @param points2 Array of the second image points of the same size and format as points1 .
-     * @param cameraMatrix1 Camera matrix \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
-     * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
-     * @param cameraMatrix2 Camera matrix \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
-     * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
-     * @param distCoeffs1 Input vector of distortion coefficients
+     * @param points2 Array of the second image points of the same size and format as points1.
+     * @param cameraMatrix1 Camera matrix for the first camera \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
+     * @param cameraMatrix2 Camera matrix for the second camera \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
+     * @param distCoeffs1 Input vector of distortion coefficients for the first camera
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-     * @param distCoeffs2 Input vector of distortion coefficients
+     * @param distCoeffs2 Input vector of distortion coefficients for the second camera
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
      * @param method Method for computing an essential matrix.
@@ -7660,6 +7963,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param prob Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of
      * confidence (probability) that the estimated matrix is correct.
      * @param threshold Parameter used for RANSAC. It is the maximum distance from a point to an epipolar
@@ -7667,8 +7972,6 @@ public class Calib3d {
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function estimates essential matrix based on the five-point algorithm solver in CITE: Nister03 .
      * CITE: SteweniusCFS is also a related. The epipolar geometry is described by the following equation:
@@ -7689,23 +7992,13 @@ public class Calib3d {
      *
      * @param points1 Array of N (N &gt;= 5) 2D points from the first image. The point coordinates should
      * be floating-point (single or double precision).
-     * @param points2 Array of the second image points of the same size and format as points1 .
-     * @param cameraMatrix1 Camera matrix \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
-     * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
-     * @param cameraMatrix2 Camera matrix \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
-     * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
-     * @param distCoeffs1 Input vector of distortion coefficients
+     * @param points2 Array of the second image points of the same size and format as points1.
+     * @param cameraMatrix1 Camera matrix for the first camera \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
+     * @param cameraMatrix2 Camera matrix for the second camera \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
+     * @param distCoeffs1 Input vector of distortion coefficients for the first camera
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-     * @param distCoeffs2 Input vector of distortion coefficients
+     * @param distCoeffs2 Input vector of distortion coefficients for the second camera
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
      * @param method Method for computing an essential matrix.
@@ -7715,14 +8008,14 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param prob Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of
      * confidence (probability) that the estimated matrix is correct.
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function estimates essential matrix based on the five-point algorithm solver in CITE: Nister03 .
      * CITE: SteweniusCFS is also a related. The epipolar geometry is described by the following equation:
@@ -7743,23 +8036,13 @@ public class Calib3d {
      *
      * @param points1 Array of N (N &gt;= 5) 2D points from the first image. The point coordinates should
      * be floating-point (single or double precision).
-     * @param points2 Array of the second image points of the same size and format as points1 .
-     * @param cameraMatrix1 Camera matrix \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
-     * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
-     * @param cameraMatrix2 Camera matrix \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
-     * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
-     * @param distCoeffs1 Input vector of distortion coefficients
+     * @param points2 Array of the second image points of the same size and format as points1.
+     * @param cameraMatrix1 Camera matrix for the first camera \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
+     * @param cameraMatrix2 Camera matrix for the second camera \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
+     * @param distCoeffs1 Input vector of distortion coefficients for the first camera
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-     * @param distCoeffs2 Input vector of distortion coefficients
+     * @param distCoeffs2 Input vector of distortion coefficients for the second camera
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
      * @param method Method for computing an essential matrix.
@@ -7769,13 +8052,13 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * confidence (probability) that the estimated matrix is correct.
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function estimates essential matrix based on the five-point algorithm solver in CITE: Nister03 .
      * CITE: SteweniusCFS is also a related. The epipolar geometry is described by the following equation:
@@ -7796,23 +8079,13 @@ public class Calib3d {
      *
      * @param points1 Array of N (N &gt;= 5) 2D points from the first image. The point coordinates should
      * be floating-point (single or double precision).
-     * @param points2 Array of the second image points of the same size and format as points1 .
-     * @param cameraMatrix1 Camera matrix \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
-     * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
-     * @param cameraMatrix2 Camera matrix \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
-     * Note that this function assumes that points1 and points2 are feature points from cameras with the
-     * same camera matrix. If this assumption does not hold for your use case, use
-     * #undistortPoints with {@code P = cv::NoArray()} for both cameras to transform image points
-     * to normalized image coordinates, which are valid for the identity camera matrix. When
-     * passing these coordinates, pass the identity matrix for this parameter.
-     * @param distCoeffs1 Input vector of distortion coefficients
+     * @param points2 Array of the second image points of the same size and format as points1.
+     * @param cameraMatrix1 Camera matrix for the first camera \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
+     * @param cameraMatrix2 Camera matrix for the second camera \(K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
+     * @param distCoeffs1 Input vector of distortion coefficients for the first camera
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-     * @param distCoeffs2 Input vector of distortion coefficients
+     * @param distCoeffs2 Input vector of distortion coefficients for the second camera
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
      * <ul>
@@ -7821,13 +8094,13 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * confidence (probability) that the estimated matrix is correct.
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * for the other points. The array is computed only in the RANSAC and LMedS methods.
-     *   </li>
-     * </ul>
      *
      * This function estimates essential matrix based on the five-point algorithm solver in CITE: Nister03 .
      * CITE: SteweniusCFS is also a related. The epipolar geometry is described by the following equation:
@@ -7849,7 +8122,7 @@ public class Calib3d {
     //
 
     public static Mat findEssentialMat(Mat points1, Mat points2, Mat cameraMatrix1, Mat cameraMatrix2, Mat dist_coeff1, Mat dist_coeff2, Mat mask, UsacParams params) {
-        return new Mat(findEssentialMat_19(points1.nativeObj, points2.nativeObj, cameraMatrix1.nativeObj, cameraMatrix2.nativeObj, dist_coeff1.nativeObj, dist_coeff2.nativeObj, mask.nativeObj, params.nativeObj));
+        return new Mat(findEssentialMat_19(points1.nativeObj, points2.nativeObj, cameraMatrix1.nativeObj, cameraMatrix2.nativeObj, dist_coeff1.nativeObj, dist_coeff2.nativeObj, mask.nativeObj, params.getNativeObjAddr()));
     }
 
 
@@ -7915,6 +8188,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param prob Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of
      * confidence (probability) that the estimated matrix is correct.
      * @param threshold Parameter used for RANSAC. It is the maximum distance from a point to an epipolar
@@ -7924,8 +8199,6 @@ public class Calib3d {
      * @param mask Input/output mask for inliers in points1 and points2. If it is not empty, then it marks
      * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
      * recover pose. In the output mask only inliers which pass the cheirality check.
-     *   </li>
-     * </ul>
      *
      * This function decomposes an essential matrix using REF: decomposeEssentialMat and then verifies
      * possible pose hypotheses by doing cheirality check. The cheirality check means that the
@@ -7990,6 +8263,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param prob Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of
      * confidence (probability) that the estimated matrix is correct.
      * @param threshold Parameter used for RANSAC. It is the maximum distance from a point to an epipolar
@@ -7998,8 +8273,6 @@ public class Calib3d {
      * point localization, image resolution, and the image noise.
      * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
      * recover pose. In the output mask only inliers which pass the cheirality check.
-     *   </li>
-     * </ul>
      *
      * This function decomposes an essential matrix using REF: decomposeEssentialMat and then verifies
      * possible pose hypotheses by doing cheirality check. The cheirality check means that the
@@ -8064,6 +8337,8 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * @param prob Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of
      * confidence (probability) that the estimated matrix is correct.
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
@@ -8071,8 +8346,6 @@ public class Calib3d {
      * point localization, image resolution, and the image noise.
      * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
      * recover pose. In the output mask only inliers which pass the cheirality check.
-     *   </li>
-     * </ul>
      *
      * This function decomposes an essential matrix using REF: decomposeEssentialMat and then verifies
      * possible pose hypotheses by doing cheirality check. The cheirality check means that the
@@ -8137,14 +8410,14 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * confidence (probability) that the estimated matrix is correct.
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
      * recover pose. In the output mask only inliers which pass the cheirality check.
-     *   </li>
-     * </ul>
      *
      * This function decomposes an essential matrix using REF: decomposeEssentialMat and then verifies
      * possible pose hypotheses by doing cheirality check. The cheirality check means that the
@@ -8208,14 +8481,14 @@ public class Calib3d {
      *   </li>
      *   <li>
      *    REF: LMEDS for the LMedS algorithm.
+     *   </li>
+     * </ul>
      * confidence (probability) that the estimated matrix is correct.
      * line in pixels, beyond which the point is considered an outlier and is not used for computing the
      * final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the
      * point localization, image resolution, and the image noise.
      * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
      * recover pose. In the output mask only inliers which pass the cheirality check.
-     *   </li>
-     * </ul>
      *
      * This function decomposes an essential matrix using REF: decomposeEssentialMat and then verifies
      * possible pose hypotheses by doing cheirality check. The cheirality check means that the
@@ -8257,7 +8530,7 @@ public class Calib3d {
 
     /**
      * Recovers the relative camera rotation and the translation from an estimated essential
-     * matrix and the corresponding points in two images, using cheirality check. Returns the number of
+     * matrix and the corresponding points in two images, using chirality check. Returns the number of
      * inliers that pass the check.
      *
      * @param E The input essential matrix.
@@ -8275,11 +8548,11 @@ public class Calib3d {
      * therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit
      * length.
      * @param mask Input/output mask for inliers in points1 and points2. If it is not empty, then it marks
-     * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
-     * recover pose. In the output mask only inliers which pass the cheirality check.
+     * inliers in points1 and points2 for the given essential matrix E. Only these inliers will be used to
+     * recover pose. In the output mask only inliers which pass the chirality check.
      *
      * This function decomposes an essential matrix using REF: decomposeEssentialMat and then verifies
-     * possible pose hypotheses by doing cheirality check. The cheirality check means that the
+     * possible pose hypotheses by doing chirality check. The chirality check means that the
      * triangulated 3D points should have positive depth. Some details can be found in CITE: Nister03.
      *
      * This function can be used to process the output E and mask from REF: findEssentialMat. In this
@@ -8313,7 +8586,7 @@ public class Calib3d {
 
     /**
      * Recovers the relative camera rotation and the translation from an estimated essential
-     * matrix and the corresponding points in two images, using cheirality check. Returns the number of
+     * matrix and the corresponding points in two images, using chirality check. Returns the number of
      * inliers that pass the check.
      *
      * @param E The input essential matrix.
@@ -8330,11 +8603,11 @@ public class Calib3d {
      * @param t Output translation vector. This vector is obtained by REF: decomposeEssentialMat and
      * therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit
      * length.
-     * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
-     * recover pose. In the output mask only inliers which pass the cheirality check.
+     * inliers in points1 and points2 for the given essential matrix E. Only these inliers will be used to
+     * recover pose. In the output mask only inliers which pass the chirality check.
      *
      * This function decomposes an essential matrix using REF: decomposeEssentialMat and then verifies
-     * possible pose hypotheses by doing cheirality check. The cheirality check means that the
+     * possible pose hypotheses by doing chirality check. The chirality check means that the
      * triangulated 3D points should have positive depth. Some details can be found in CITE: Nister03.
      *
      * This function can be used to process the output E and mask from REF: findEssentialMat. In this
@@ -8388,8 +8661,8 @@ public class Calib3d {
      * are feature points from cameras with same focal length and principal point.
      * @param pp principal point of the camera.
      * @param mask Input/output mask for inliers in points1 and points2. If it is not empty, then it marks
-     * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
-     * recover pose. In the output mask only inliers which pass the cheirality check.
+     * inliers in points1 and points2 for the given essential matrix E. Only these inliers will be used to
+     * recover pose. In the output mask only inliers which pass the chirality check.
      *
      * This function differs from the one above that it computes camera intrinsic matrix from focal length and
      * principal point:
@@ -8422,8 +8695,8 @@ public class Calib3d {
      * @param focal Focal length of the camera. Note that this function assumes that points1 and points2
      * are feature points from cameras with same focal length and principal point.
      * @param pp principal point of the camera.
-     * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
-     * recover pose. In the output mask only inliers which pass the cheirality check.
+     * inliers in points1 and points2 for the given essential matrix E. Only these inliers will be used to
+     * recover pose. In the output mask only inliers which pass the chirality check.
      *
      * This function differs from the one above that it computes camera intrinsic matrix from focal length and
      * principal point:
@@ -8455,8 +8728,8 @@ public class Calib3d {
      * length.
      * @param focal Focal length of the camera. Note that this function assumes that points1 and points2
      * are feature points from cameras with same focal length and principal point.
-     * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
-     * recover pose. In the output mask only inliers which pass the cheirality check.
+     * inliers in points1 and points2 for the given essential matrix E. Only these inliers will be used to
+     * recover pose. In the output mask only inliers which pass the chirality check.
      *
      * This function differs from the one above that it computes camera intrinsic matrix from focal length and
      * principal point:
@@ -8487,8 +8760,8 @@ public class Calib3d {
      * therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit
      * length.
      * are feature points from cameras with same focal length and principal point.
-     * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
-     * recover pose. In the output mask only inliers which pass the cheirality check.
+     * inliers in points1 and points2 for the given essential matrix E. Only these inliers will be used to
+     * recover pose. In the output mask only inliers which pass the chirality check.
      *
      * This function differs from the one above that it computes camera intrinsic matrix from focal length and
      * principal point:
@@ -8529,12 +8802,12 @@ public class Calib3d {
      * @param distanceThresh threshold distance which is used to filter out far away points (i.e. infinite
      * points).
      * @param mask Input/output mask for inliers in points1 and points2. If it is not empty, then it marks
-     * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
-     * recover pose. In the output mask only inliers which pass the cheirality check.
+     * inliers in points1 and points2 for the given essential matrix E. Only these inliers will be used to
+     * recover pose. In the output mask only inliers which pass the chirality check.
      * @param triangulatedPoints 3D points which were reconstructed by triangulation.
      *
      * This function differs from the one above that it outputs the triangulated 3D point that are used for
-     * the cheirality check.
+     * the chirality check.
      * @return automatically generated
      */
     public static int recoverPose(Mat E, Mat points1, Mat points2, Mat cameraMatrix, Mat R, Mat t, double distanceThresh, Mat mask, Mat triangulatedPoints) {
@@ -8560,11 +8833,11 @@ public class Calib3d {
      * @param distanceThresh threshold distance which is used to filter out far away points (i.e. infinite
      * points).
      * @param mask Input/output mask for inliers in points1 and points2. If it is not empty, then it marks
-     * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
-     * recover pose. In the output mask only inliers which pass the cheirality check.
+     * inliers in points1 and points2 for the given essential matrix E. Only these inliers will be used to
+     * recover pose. In the output mask only inliers which pass the chirality check.
      *
      * This function differs from the one above that it outputs the triangulated 3D point that are used for
-     * the cheirality check.
+     * the chirality check.
      * @return automatically generated
      */
     public static int recoverPose(Mat E, Mat points1, Mat points2, Mat cameraMatrix, Mat R, Mat t, double distanceThresh, Mat mask) {
@@ -8589,11 +8862,11 @@ public class Calib3d {
      * length.
      * @param distanceThresh threshold distance which is used to filter out far away points (i.e. infinite
      * points).
-     * inliers in points1 and points2 for then given essential matrix E. Only these inliers will be used to
-     * recover pose. In the output mask only inliers which pass the cheirality check.
+     * inliers in points1 and points2 for the given essential matrix E. Only these inliers will be used to
+     * recover pose. In the output mask only inliers which pass the chirality check.
      *
      * This function differs from the one above that it outputs the triangulated 3D point that are used for
-     * the cheirality check.
+     * the chirality check.
      * @return automatically generated
      */
     public static int recoverPose(Mat E, Mat points1, Mat points2, Mat cameraMatrix, Mat R, Mat t, double distanceThresh) {
@@ -8681,12 +8954,12 @@ public class Calib3d {
      * @param newPoints1 The optimized points1.
      * @param newPoints2 The optimized points2.
      *
-     * The function implements the Optimal Triangulation Method (see Multiple View Geometry for details).
+     * The function implements the Optimal Triangulation Method (see Multiple View Geometry CITE: HartleyZ00 for details).
      * For each given point correspondence points1[i] &lt;-&gt; points2[i], and a fundamental matrix F, it
      * computes the corrected correspondences newPoints1[i] &lt;-&gt; newPoints2[i] that minimize the geometric
      * error \(d(points1[i], newPoints1[i])^2 + d(points2[i],newPoints2[i])^2\) (where \(d(a,b)\) is the
      * geometric distance between points \(a\) and \(b\) ) subject to the epipolar constraint
-     * \(newPoints2^T * F * newPoints1 = 0\) .
+     * \(newPoints2^T \cdot F \cdot newPoints1 = 0\) .
      */
     public static void correctMatches(Mat F, Mat points1, Mat points2, Mat newPoints1, Mat newPoints2) {
         correctMatches_0(F.nativeObj, points1.nativeObj, points2.nativeObj, newPoints1.nativeObj, newPoints2.nativeObj);
@@ -8791,7 +9064,7 @@ public class Calib3d {
      * x \\
      * y \\
      * \texttt{disparity} (x,y) \\
-     * z
+     * 1
      * \end{bmatrix}.\)
      *
      * SEE:
@@ -8834,7 +9107,7 @@ public class Calib3d {
      * x \\
      * y \\
      * \texttt{disparity} (x,y) \\
-     * z
+     * 1
      * \end{bmatrix}.\)
      *
      * SEE:
@@ -8876,7 +9149,7 @@ public class Calib3d {
      * x \\
      * y \\
      * \texttt{disparity} (x,y) \\
-     * z
+     * 1
      * \end{bmatrix}.\)
      *
      * SEE:
@@ -9362,6 +9635,8 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Maximum reprojection error in the RANSAC algorithm to consider
      * a point as an inlier. Applies only to RANSAC.
      * @param maxIters The maximum number of robust method iterations.
@@ -9370,8 +9645,6 @@ public class Calib3d {
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * @param refineIters Maximum number of iterations of refining algorithm (Levenberg-Marquardt).
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation matrix \(2 \times 3\) or empty matrix if transformation
      * could not be estimated. The returned matrix has the following form:
@@ -9435,6 +9708,8 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Maximum reprojection error in the RANSAC algorithm to consider
      * a point as an inlier. Applies only to RANSAC.
      * @param maxIters The maximum number of robust method iterations.
@@ -9442,8 +9717,6 @@ public class Calib3d {
      * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation matrix \(2 \times 3\) or empty matrix if transformation
      * could not be estimated. The returned matrix has the following form:
@@ -9507,14 +9780,14 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Maximum reprojection error in the RANSAC algorithm to consider
      * a point as an inlier. Applies only to RANSAC.
      * @param maxIters The maximum number of robust method iterations.
      * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation matrix \(2 \times 3\) or empty matrix if transformation
      * could not be estimated. The returned matrix has the following form:
@@ -9578,13 +9851,13 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Maximum reprojection error in the RANSAC algorithm to consider
      * a point as an inlier. Applies only to RANSAC.
      * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation matrix \(2 \times 3\) or empty matrix if transformation
      * could not be estimated. The returned matrix has the following form:
@@ -9648,12 +9921,12 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * a point as an inlier. Applies only to RANSAC.
      * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation matrix \(2 \times 3\) or empty matrix if transformation
      * could not be estimated. The returned matrix has the following form:
@@ -9716,12 +9989,12 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * a point as an inlier. Applies only to RANSAC.
      * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation matrix \(2 \times 3\) or empty matrix if transformation
      * could not be estimated. The returned matrix has the following form:
@@ -9783,12 +10056,12 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * a point as an inlier. Applies only to RANSAC.
      * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation matrix \(2 \times 3\) or empty matrix if transformation
      * could not be estimated. The returned matrix has the following form:
@@ -9822,7 +10095,7 @@ public class Calib3d {
     //
 
     public static Mat estimateAffine2D(Mat pts1, Mat pts2, Mat inliers, UsacParams params) {
-        return new Mat(estimateAffine2D_7(pts1.nativeObj, pts2.nativeObj, inliers.nativeObj, params.nativeObj));
+        return new Mat(estimateAffine2D_7(pts1.nativeObj, pts2.nativeObj, inliers.nativeObj, params.getNativeObjAddr()));
     }
 
 
@@ -9845,6 +10118,8 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Maximum reprojection error in the RANSAC algorithm to consider
      * a point as an inlier. Applies only to RANSAC.
      * @param maxIters The maximum number of robust method iterations.
@@ -9853,8 +10128,6 @@ public class Calib3d {
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * @param refineIters Maximum number of iterations of refining algorithm (Levenberg-Marquardt).
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation (4 degrees of freedom) matrix \(2 \times 3\) or
      * empty matrix if transformation could not be estimated.
@@ -9899,6 +10172,8 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Maximum reprojection error in the RANSAC algorithm to consider
      * a point as an inlier. Applies only to RANSAC.
      * @param maxIters The maximum number of robust method iterations.
@@ -9906,8 +10181,6 @@ public class Calib3d {
      * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation (4 degrees of freedom) matrix \(2 \times 3\) or
      * empty matrix if transformation could not be estimated.
@@ -9952,14 +10225,14 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Maximum reprojection error in the RANSAC algorithm to consider
      * a point as an inlier. Applies only to RANSAC.
      * @param maxIters The maximum number of robust method iterations.
      * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation (4 degrees of freedom) matrix \(2 \times 3\) or
      * empty matrix if transformation could not be estimated.
@@ -10004,13 +10277,13 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * @param ransacReprojThreshold Maximum reprojection error in the RANSAC algorithm to consider
      * a point as an inlier. Applies only to RANSAC.
      * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation (4 degrees of freedom) matrix \(2 \times 3\) or
      * empty matrix if transformation could not be estimated.
@@ -10055,12 +10328,12 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * a point as an inlier. Applies only to RANSAC.
      * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation (4 degrees of freedom) matrix \(2 \times 3\) or
      * empty matrix if transformation could not be estimated.
@@ -10104,12 +10377,12 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * a point as an inlier. Applies only to RANSAC.
      * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation (4 degrees of freedom) matrix \(2 \times 3\) or
      * empty matrix if transformation could not be estimated.
@@ -10152,12 +10425,12 @@ public class Calib3d {
      *   <li>
      *    REF: LMEDS - Least-Median robust method
      * RANSAC is the default method.
+     *   </li>
+     * </ul>
      * a point as an inlier. Applies only to RANSAC.
      * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
      * significantly. Values lower than 0.8-0.9 can result in an incorrectly estimated transformation.
      * Passing 0 will disable refining, so the output matrix will be output of robust method.
-     *   </li>
-     * </ul>
      *
      * @return Output 2D affine transformation (4 degrees of freedom) matrix \(2 \times 3\) or
      * empty matrix if transformation could not be estimated.
@@ -10189,6 +10462,529 @@ public class Calib3d {
 
 
     //
+    // C++:  Vec2d cv::estimateTranslation2D(Mat from, Mat to, Mat& inliers = Mat(), int method = RANSAC, double ransacReprojThreshold = 3, size_t maxIters = 2000, double confidence = 0.99, size_t refineIters = 0)
+    //
+
+    /**
+     * Computes a pure 2D translation between two 2D point sets.
+     *
+     * It computes
+     * \(
+     * \begin{bmatrix}
+     * x\\
+     * y
+     * \end{bmatrix}
+     * =
+     * \begin{bmatrix}
+     * 1 &amp; 0\\
+     * 0 &amp; 1
+     * \end{bmatrix}
+     * \begin{bmatrix}
+     * X\\
+     * Y
+     * \end{bmatrix}
+     * +
+     * \begin{bmatrix}
+     * t_x\\
+     * t_y
+     * \end{bmatrix}.
+     * \)
+     *
+     * @param from First input 2D point set containing \((X,Y)\).
+     * @param to Second input 2D point set containing \((x,y)\).
+     * @param inliers Output vector indicating which points are inliers (1-inlier, 0-outlier).
+     * @param method Robust method used to compute the transformation. The following methods are possible:
+     * <ul>
+     *   <li>
+     *    REF: RANSAC - RANSAC-based robust method
+     *   </li>
+     *   <li>
+     *    REF: LMEDS - Least-Median robust method
+     * RANSAC is the default method.
+     *   </li>
+     * </ul>
+     * @param ransacReprojThreshold Maximum reprojection error in the RANSAC algorithm to consider
+     * a point as an inlier. Applies only to RANSAC.
+     * @param maxIters The maximum number of robust method iterations.
+     * @param confidence Confidence level, between 0 and 1, for the estimated transformation. Anything
+     * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
+     * significantly. Values lower than 0.8–0.9 can result in an incorrectly estimated transformation.
+     * @param refineIters Maximum number of iterations of the refining algorithm. For pure translation
+     * the least-squares solution on inliers is closed-form, so passing 0 is recommended (no additional refine).
+     *
+     * @return A 2D translation vector \([t_x, t_y]^T\) as {@code cv::Vec2d}. If the translation could not be
+     * estimated, both components are set to NaN and, if {@code inliers} is provided, the mask is filled with zeros.
+     *
+     * \par Converting to a 2x3 transformation matrix:
+     * \(
+     * \begin{bmatrix}
+     * 1 &amp; 0 &amp; t_x\\
+     * 0 &amp; 1 &amp; t_y
+     * \end{bmatrix}
+     * \)
+     *
+     * <code>
+     * cv::Vec2d t = cv::estimateTranslation2D(from, to, inliers);
+     * cv::Mat T = (cv::Mat_&lt;double&gt;(2,3) &lt;&lt; 1,0,t[0], 0,1,t[1]);
+     * </code>
+     *
+     * The function estimates a pure 2D translation between two 2D point sets using the selected robust
+     * algorithm. Inliers are determined by the reprojection error threshold.
+     *
+     * <b>Note:</b>
+     * The RANSAC method can handle practically any ratio of outliers but needs a threshold to
+     * distinguish inliers from outliers. The method LMeDS does not need any threshold but works
+     * correctly only when there are more than 50% inliers.
+     *
+     * SEE: estimateAffine2D, estimateAffinePartial2D, getAffineTransform
+     */
+    public static double[] estimateTranslation2D(Mat from, Mat to, Mat inliers, int method, double ransacReprojThreshold, long maxIters, double confidence, long refineIters) {
+        return estimateTranslation2D_0(from.nativeObj, to.nativeObj, inliers.nativeObj, method, ransacReprojThreshold, maxIters, confidence, refineIters);
+    }
+
+    /**
+     * Computes a pure 2D translation between two 2D point sets.
+     *
+     * It computes
+     * \(
+     * \begin{bmatrix}
+     * x\\
+     * y
+     * \end{bmatrix}
+     * =
+     * \begin{bmatrix}
+     * 1 &amp; 0\\
+     * 0 &amp; 1
+     * \end{bmatrix}
+     * \begin{bmatrix}
+     * X\\
+     * Y
+     * \end{bmatrix}
+     * +
+     * \begin{bmatrix}
+     * t_x\\
+     * t_y
+     * \end{bmatrix}.
+     * \)
+     *
+     * @param from First input 2D point set containing \((X,Y)\).
+     * @param to Second input 2D point set containing \((x,y)\).
+     * @param inliers Output vector indicating which points are inliers (1-inlier, 0-outlier).
+     * @param method Robust method used to compute the transformation. The following methods are possible:
+     * <ul>
+     *   <li>
+     *    REF: RANSAC - RANSAC-based robust method
+     *   </li>
+     *   <li>
+     *    REF: LMEDS - Least-Median robust method
+     * RANSAC is the default method.
+     *   </li>
+     * </ul>
+     * @param ransacReprojThreshold Maximum reprojection error in the RANSAC algorithm to consider
+     * a point as an inlier. Applies only to RANSAC.
+     * @param maxIters The maximum number of robust method iterations.
+     * @param confidence Confidence level, between 0 and 1, for the estimated transformation. Anything
+     * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
+     * significantly. Values lower than 0.8–0.9 can result in an incorrectly estimated transformation.
+     * the least-squares solution on inliers is closed-form, so passing 0 is recommended (no additional refine).
+     *
+     * @return A 2D translation vector \([t_x, t_y]^T\) as {@code cv::Vec2d}. If the translation could not be
+     * estimated, both components are set to NaN and, if {@code inliers} is provided, the mask is filled with zeros.
+     *
+     * \par Converting to a 2x3 transformation matrix:
+     * \(
+     * \begin{bmatrix}
+     * 1 &amp; 0 &amp; t_x\\
+     * 0 &amp; 1 &amp; t_y
+     * \end{bmatrix}
+     * \)
+     *
+     * <code>
+     * cv::Vec2d t = cv::estimateTranslation2D(from, to, inliers);
+     * cv::Mat T = (cv::Mat_&lt;double&gt;(2,3) &lt;&lt; 1,0,t[0], 0,1,t[1]);
+     * </code>
+     *
+     * The function estimates a pure 2D translation between two 2D point sets using the selected robust
+     * algorithm. Inliers are determined by the reprojection error threshold.
+     *
+     * <b>Note:</b>
+     * The RANSAC method can handle practically any ratio of outliers but needs a threshold to
+     * distinguish inliers from outliers. The method LMeDS does not need any threshold but works
+     * correctly only when there are more than 50% inliers.
+     *
+     * SEE: estimateAffine2D, estimateAffinePartial2D, getAffineTransform
+     */
+    public static double[] estimateTranslation2D(Mat from, Mat to, Mat inliers, int method, double ransacReprojThreshold, long maxIters, double confidence) {
+        return estimateTranslation2D_1(from.nativeObj, to.nativeObj, inliers.nativeObj, method, ransacReprojThreshold, maxIters, confidence);
+    }
+
+    /**
+     * Computes a pure 2D translation between two 2D point sets.
+     *
+     * It computes
+     * \(
+     * \begin{bmatrix}
+     * x\\
+     * y
+     * \end{bmatrix}
+     * =
+     * \begin{bmatrix}
+     * 1 &amp; 0\\
+     * 0 &amp; 1
+     * \end{bmatrix}
+     * \begin{bmatrix}
+     * X\\
+     * Y
+     * \end{bmatrix}
+     * +
+     * \begin{bmatrix}
+     * t_x\\
+     * t_y
+     * \end{bmatrix}.
+     * \)
+     *
+     * @param from First input 2D point set containing \((X,Y)\).
+     * @param to Second input 2D point set containing \((x,y)\).
+     * @param inliers Output vector indicating which points are inliers (1-inlier, 0-outlier).
+     * @param method Robust method used to compute the transformation. The following methods are possible:
+     * <ul>
+     *   <li>
+     *    REF: RANSAC - RANSAC-based robust method
+     *   </li>
+     *   <li>
+     *    REF: LMEDS - Least-Median robust method
+     * RANSAC is the default method.
+     *   </li>
+     * </ul>
+     * @param ransacReprojThreshold Maximum reprojection error in the RANSAC algorithm to consider
+     * a point as an inlier. Applies only to RANSAC.
+     * @param maxIters The maximum number of robust method iterations.
+     * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
+     * significantly. Values lower than 0.8–0.9 can result in an incorrectly estimated transformation.
+     * the least-squares solution on inliers is closed-form, so passing 0 is recommended (no additional refine).
+     *
+     * @return A 2D translation vector \([t_x, t_y]^T\) as {@code cv::Vec2d}. If the translation could not be
+     * estimated, both components are set to NaN and, if {@code inliers} is provided, the mask is filled with zeros.
+     *
+     * \par Converting to a 2x3 transformation matrix:
+     * \(
+     * \begin{bmatrix}
+     * 1 &amp; 0 &amp; t_x\\
+     * 0 &amp; 1 &amp; t_y
+     * \end{bmatrix}
+     * \)
+     *
+     * <code>
+     * cv::Vec2d t = cv::estimateTranslation2D(from, to, inliers);
+     * cv::Mat T = (cv::Mat_&lt;double&gt;(2,3) &lt;&lt; 1,0,t[0], 0,1,t[1]);
+     * </code>
+     *
+     * The function estimates a pure 2D translation between two 2D point sets using the selected robust
+     * algorithm. Inliers are determined by the reprojection error threshold.
+     *
+     * <b>Note:</b>
+     * The RANSAC method can handle practically any ratio of outliers but needs a threshold to
+     * distinguish inliers from outliers. The method LMeDS does not need any threshold but works
+     * correctly only when there are more than 50% inliers.
+     *
+     * SEE: estimateAffine2D, estimateAffinePartial2D, getAffineTransform
+     */
+    public static double[] estimateTranslation2D(Mat from, Mat to, Mat inliers, int method, double ransacReprojThreshold, long maxIters) {
+        return estimateTranslation2D_2(from.nativeObj, to.nativeObj, inliers.nativeObj, method, ransacReprojThreshold, maxIters);
+    }
+
+    /**
+     * Computes a pure 2D translation between two 2D point sets.
+     *
+     * It computes
+     * \(
+     * \begin{bmatrix}
+     * x\\
+     * y
+     * \end{bmatrix}
+     * =
+     * \begin{bmatrix}
+     * 1 &amp; 0\\
+     * 0 &amp; 1
+     * \end{bmatrix}
+     * \begin{bmatrix}
+     * X\\
+     * Y
+     * \end{bmatrix}
+     * +
+     * \begin{bmatrix}
+     * t_x\\
+     * t_y
+     * \end{bmatrix}.
+     * \)
+     *
+     * @param from First input 2D point set containing \((X,Y)\).
+     * @param to Second input 2D point set containing \((x,y)\).
+     * @param inliers Output vector indicating which points are inliers (1-inlier, 0-outlier).
+     * @param method Robust method used to compute the transformation. The following methods are possible:
+     * <ul>
+     *   <li>
+     *    REF: RANSAC - RANSAC-based robust method
+     *   </li>
+     *   <li>
+     *    REF: LMEDS - Least-Median robust method
+     * RANSAC is the default method.
+     *   </li>
+     * </ul>
+     * @param ransacReprojThreshold Maximum reprojection error in the RANSAC algorithm to consider
+     * a point as an inlier. Applies only to RANSAC.
+     * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
+     * significantly. Values lower than 0.8–0.9 can result in an incorrectly estimated transformation.
+     * the least-squares solution on inliers is closed-form, so passing 0 is recommended (no additional refine).
+     *
+     * @return A 2D translation vector \([t_x, t_y]^T\) as {@code cv::Vec2d}. If the translation could not be
+     * estimated, both components are set to NaN and, if {@code inliers} is provided, the mask is filled with zeros.
+     *
+     * \par Converting to a 2x3 transformation matrix:
+     * \(
+     * \begin{bmatrix}
+     * 1 &amp; 0 &amp; t_x\\
+     * 0 &amp; 1 &amp; t_y
+     * \end{bmatrix}
+     * \)
+     *
+     * <code>
+     * cv::Vec2d t = cv::estimateTranslation2D(from, to, inliers);
+     * cv::Mat T = (cv::Mat_&lt;double&gt;(2,3) &lt;&lt; 1,0,t[0], 0,1,t[1]);
+     * </code>
+     *
+     * The function estimates a pure 2D translation between two 2D point sets using the selected robust
+     * algorithm. Inliers are determined by the reprojection error threshold.
+     *
+     * <b>Note:</b>
+     * The RANSAC method can handle practically any ratio of outliers but needs a threshold to
+     * distinguish inliers from outliers. The method LMeDS does not need any threshold but works
+     * correctly only when there are more than 50% inliers.
+     *
+     * SEE: estimateAffine2D, estimateAffinePartial2D, getAffineTransform
+     */
+    public static double[] estimateTranslation2D(Mat from, Mat to, Mat inliers, int method, double ransacReprojThreshold) {
+        return estimateTranslation2D_3(from.nativeObj, to.nativeObj, inliers.nativeObj, method, ransacReprojThreshold);
+    }
+
+    /**
+     * Computes a pure 2D translation between two 2D point sets.
+     *
+     * It computes
+     * \(
+     * \begin{bmatrix}
+     * x\\
+     * y
+     * \end{bmatrix}
+     * =
+     * \begin{bmatrix}
+     * 1 &amp; 0\\
+     * 0 &amp; 1
+     * \end{bmatrix}
+     * \begin{bmatrix}
+     * X\\
+     * Y
+     * \end{bmatrix}
+     * +
+     * \begin{bmatrix}
+     * t_x\\
+     * t_y
+     * \end{bmatrix}.
+     * \)
+     *
+     * @param from First input 2D point set containing \((X,Y)\).
+     * @param to Second input 2D point set containing \((x,y)\).
+     * @param inliers Output vector indicating which points are inliers (1-inlier, 0-outlier).
+     * @param method Robust method used to compute the transformation. The following methods are possible:
+     * <ul>
+     *   <li>
+     *    REF: RANSAC - RANSAC-based robust method
+     *   </li>
+     *   <li>
+     *    REF: LMEDS - Least-Median robust method
+     * RANSAC is the default method.
+     *   </li>
+     * </ul>
+     * a point as an inlier. Applies only to RANSAC.
+     * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
+     * significantly. Values lower than 0.8–0.9 can result in an incorrectly estimated transformation.
+     * the least-squares solution on inliers is closed-form, so passing 0 is recommended (no additional refine).
+     *
+     * @return A 2D translation vector \([t_x, t_y]^T\) as {@code cv::Vec2d}. If the translation could not be
+     * estimated, both components are set to NaN and, if {@code inliers} is provided, the mask is filled with zeros.
+     *
+     * \par Converting to a 2x3 transformation matrix:
+     * \(
+     * \begin{bmatrix}
+     * 1 &amp; 0 &amp; t_x\\
+     * 0 &amp; 1 &amp; t_y
+     * \end{bmatrix}
+     * \)
+     *
+     * <code>
+     * cv::Vec2d t = cv::estimateTranslation2D(from, to, inliers);
+     * cv::Mat T = (cv::Mat_&lt;double&gt;(2,3) &lt;&lt; 1,0,t[0], 0,1,t[1]);
+     * </code>
+     *
+     * The function estimates a pure 2D translation between two 2D point sets using the selected robust
+     * algorithm. Inliers are determined by the reprojection error threshold.
+     *
+     * <b>Note:</b>
+     * The RANSAC method can handle practically any ratio of outliers but needs a threshold to
+     * distinguish inliers from outliers. The method LMeDS does not need any threshold but works
+     * correctly only when there are more than 50% inliers.
+     *
+     * SEE: estimateAffine2D, estimateAffinePartial2D, getAffineTransform
+     */
+    public static double[] estimateTranslation2D(Mat from, Mat to, Mat inliers, int method) {
+        return estimateTranslation2D_4(from.nativeObj, to.nativeObj, inliers.nativeObj, method);
+    }
+
+    /**
+     * Computes a pure 2D translation between two 2D point sets.
+     *
+     * It computes
+     * \(
+     * \begin{bmatrix}
+     * x\\
+     * y
+     * \end{bmatrix}
+     * =
+     * \begin{bmatrix}
+     * 1 &amp; 0\\
+     * 0 &amp; 1
+     * \end{bmatrix}
+     * \begin{bmatrix}
+     * X\\
+     * Y
+     * \end{bmatrix}
+     * +
+     * \begin{bmatrix}
+     * t_x\\
+     * t_y
+     * \end{bmatrix}.
+     * \)
+     *
+     * @param from First input 2D point set containing \((X,Y)\).
+     * @param to Second input 2D point set containing \((x,y)\).
+     * @param inliers Output vector indicating which points are inliers (1-inlier, 0-outlier).
+     * <ul>
+     *   <li>
+     *    REF: RANSAC - RANSAC-based robust method
+     *   </li>
+     *   <li>
+     *    REF: LMEDS - Least-Median robust method
+     * RANSAC is the default method.
+     *   </li>
+     * </ul>
+     * a point as an inlier. Applies only to RANSAC.
+     * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
+     * significantly. Values lower than 0.8–0.9 can result in an incorrectly estimated transformation.
+     * the least-squares solution on inliers is closed-form, so passing 0 is recommended (no additional refine).
+     *
+     * @return A 2D translation vector \([t_x, t_y]^T\) as {@code cv::Vec2d}. If the translation could not be
+     * estimated, both components are set to NaN and, if {@code inliers} is provided, the mask is filled with zeros.
+     *
+     * \par Converting to a 2x3 transformation matrix:
+     * \(
+     * \begin{bmatrix}
+     * 1 &amp; 0 &amp; t_x\\
+     * 0 &amp; 1 &amp; t_y
+     * \end{bmatrix}
+     * \)
+     *
+     * <code>
+     * cv::Vec2d t = cv::estimateTranslation2D(from, to, inliers);
+     * cv::Mat T = (cv::Mat_&lt;double&gt;(2,3) &lt;&lt; 1,0,t[0], 0,1,t[1]);
+     * </code>
+     *
+     * The function estimates a pure 2D translation between two 2D point sets using the selected robust
+     * algorithm. Inliers are determined by the reprojection error threshold.
+     *
+     * <b>Note:</b>
+     * The RANSAC method can handle practically any ratio of outliers but needs a threshold to
+     * distinguish inliers from outliers. The method LMeDS does not need any threshold but works
+     * correctly only when there are more than 50% inliers.
+     *
+     * SEE: estimateAffine2D, estimateAffinePartial2D, getAffineTransform
+     */
+    public static double[] estimateTranslation2D(Mat from, Mat to, Mat inliers) {
+        return estimateTranslation2D_5(from.nativeObj, to.nativeObj, inliers.nativeObj);
+    }
+
+    /**
+     * Computes a pure 2D translation between two 2D point sets.
+     *
+     * It computes
+     * \(
+     * \begin{bmatrix}
+     * x\\
+     * y
+     * \end{bmatrix}
+     * =
+     * \begin{bmatrix}
+     * 1 &amp; 0\\
+     * 0 &amp; 1
+     * \end{bmatrix}
+     * \begin{bmatrix}
+     * X\\
+     * Y
+     * \end{bmatrix}
+     * +
+     * \begin{bmatrix}
+     * t_x\\
+     * t_y
+     * \end{bmatrix}.
+     * \)
+     *
+     * @param from First input 2D point set containing \((X,Y)\).
+     * @param to Second input 2D point set containing \((x,y)\).
+     * <ul>
+     *   <li>
+     *    REF: RANSAC - RANSAC-based robust method
+     *   </li>
+     *   <li>
+     *    REF: LMEDS - Least-Median robust method
+     * RANSAC is the default method.
+     *   </li>
+     * </ul>
+     * a point as an inlier. Applies only to RANSAC.
+     * between 0.95 and 0.99 is usually good enough. Values too close to 1 can slow down the estimation
+     * significantly. Values lower than 0.8–0.9 can result in an incorrectly estimated transformation.
+     * the least-squares solution on inliers is closed-form, so passing 0 is recommended (no additional refine).
+     *
+     * @return A 2D translation vector \([t_x, t_y]^T\) as {@code cv::Vec2d}. If the translation could not be
+     * estimated, both components are set to NaN and, if {@code inliers} is provided, the mask is filled with zeros.
+     *
+     * \par Converting to a 2x3 transformation matrix:
+     * \(
+     * \begin{bmatrix}
+     * 1 &amp; 0 &amp; t_x\\
+     * 0 &amp; 1 &amp; t_y
+     * \end{bmatrix}
+     * \)
+     *
+     * <code>
+     * cv::Vec2d t = cv::estimateTranslation2D(from, to, inliers);
+     * cv::Mat T = (cv::Mat_&lt;double&gt;(2,3) &lt;&lt; 1,0,t[0], 0,1,t[1]);
+     * </code>
+     *
+     * The function estimates a pure 2D translation between two 2D point sets using the selected robust
+     * algorithm. Inliers are determined by the reprojection error threshold.
+     *
+     * <b>Note:</b>
+     * The RANSAC method can handle practically any ratio of outliers but needs a threshold to
+     * distinguish inliers from outliers. The method LMeDS does not need any threshold but works
+     * correctly only when there are more than 50% inliers.
+     *
+     * SEE: estimateAffine2D, estimateAffinePartial2D, getAffineTransform
+     */
+    public static double[] estimateTranslation2D(Mat from, Mat to) {
+        return estimateTranslation2D_6(from.nativeObj, to.nativeObj);
+    }
+
+
+    //
     // C++:  int cv::decomposeHomographyMat(Mat H, Mat K, vector_Mat& rotations, vector_Mat& translations, vector_Mat& normals)
     //
 
@@ -10203,7 +10999,7 @@ public class Calib3d {
      *
      * This function extracts relative camera motion between two views of a planar object and returns up to
      * four mathematical solution tuples of rotation, translation, and plane normal. The decomposition of
-     * the homography matrix H is described in detail in CITE: Malis.
+     * the homography matrix H is described in detail in CITE: Malis2007.
      *
      * If the homography H, induced by the plane, gives the constraint
      * \(s_i \vecthree{x'_i}{y'_i}{1} \sim H \vecthree{x_i}{y_i}{1}\) on the source image points
@@ -10246,7 +11042,7 @@ public class Calib3d {
      * @param pointsMask optional Mat/Vector of 8u type representing the mask for the inliers as given by the #findHomography function
      *
      * This function is intended to filter the output of the #decomposeHomographyMat based on additional
-     * information as described in CITE: Malis . The summary of the method: the #decomposeHomographyMat function
+     * information as described in CITE: Malis2007 . The summary of the method: the #decomposeHomographyMat function
      * returns 2 unique solutions and their "opposites" for a total of 4 solutions. If we have access to the
      * sets of points visible in the camera frame before and after the homography transformation is applied,
      * we can determine which are the true potential solutions and which are the opposites by verifying which
@@ -10269,7 +11065,7 @@ public class Calib3d {
      * @param possibleSolutions Vector of int indices representing the viable solution set after filtering
      *
      * This function is intended to filter the output of the #decomposeHomographyMat based on additional
-     * information as described in CITE: Malis . The summary of the method: the #decomposeHomographyMat function
+     * information as described in CITE: Malis2007 . The summary of the method: the #decomposeHomographyMat function
      * returns 2 unique solutions and their "opposites" for a total of 4 solutions. If we have access to the
      * sets of points visible in the camera frame before and after the homography transformation is applied,
      * we can determine which are the true potential solutions and which are the opposites by verifying which
@@ -10415,7 +11211,7 @@ public class Calib3d {
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
      * @param R Optional rectification transformation in the object space (3x3 matrix). R1 or R2 ,
      * computed by #stereoRectify can be passed here. If the matrix is empty, the identity transformation
-     * is assumed. In cvInitUndistortMap R assumed to be an identity matrix.
+     * is assumed. In #initUndistortRectifyMap R assumed to be an identity matrix.
      * @param newCameraMatrix New camera matrix \(A'=\vecthreethree{f_x'}{0}{c_x'}{0}{f_y'}{c_y'}{0}{0}{1}\).
      * @param size Undistorted image size.
      * @param m1type Type of the first output map that can be CV_32FC1, CV_32FC2 or CV_16SC2, see #convertMaps
@@ -10433,7 +11229,7 @@ public class Calib3d {
 
     /**
      * Computes the projection and inverse-rectification transformation map. In essense, this is the inverse of
-     * #initUndistortRectifyMap to accomodate stereo-rectification of projectors ('inverse-cameras') in projector-camera pairs.
+     * #initUndistortRectifyMap to accommodate stereo-rectification of projectors ('inverse-cameras') in projector-camera pairs.
      *
      * The function computes the joint projection and inverse rectification transformation and represents the
      * result in the form of maps for #remap. The projected image looks like a distorted version of the original which,
@@ -10621,10 +11417,33 @@ public class Calib3d {
      * coordinates do not depend on the camera matrix).
      *
      * The function can be used for both a stereo camera head or a monocular camera (when R is empty).
-     * @param src Observed point coordinates, 2xN/Nx2 1-channel or 1xN/Nx1 2-channel (CV_32FC2 or CV_64FC2) (or
+     *
+     * <b>Note:</b> <b>Coordinate Systems:</b>
+     * <ul>
+     *   <li>
+     *  <b>Input ({@code src})</b>: Points are expected in <b>pixel coordinates</b> of the distorted image, i.e.,
+     *   coordinates \((u, v)\) measured in pixels from the top-left corner of the image.
+     *   </li>
+     *   <li>
+     *  <b>Output ({@code dst})</b>: The coordinate system of output points depends on parameter {@code P}:
+     *   <ul>
+     *     <li>
+     *    If {@code P} is provided (not empty): Output points are in <b>pixel coordinates</b> of the rectified/undistorted image plane, using the camera matrix {@code P}.
+     *     </li>
+     *     <li>
+     *    If {@code P} is empty or identity: Output points are in <b>normalized camera coordinates</b> (also called "normalized image coordinates"),
+     *     which are dimensionless coordinates \((x, y)\) in the camera's focal plane, related to pixel coordinates by:
+     *     \(x = (u - c_x) / f_x\) and \(y = (v - c_y) / f_y\). These normalized coordinates are independent of the camera's intrinsic parameters and are useful for 3D reconstruction or epipolar geometry.
+     *     </li>
+     *   </ul>
+     *
+     *   </li>
+     * </ul>
+     * @param src Observed point coordinates in <b>pixel coordinates</b> of the distorted image, 2xN/Nx2 1-channel or 1xN/Nx1 2-channel (CV_32FC2 or CV_64FC2) (or
      * vector&lt;Point2f&gt; ).
      * @param dst Output ideal point coordinates (1xN/Nx1 2-channel or vector&lt;Point2f&gt; ) after undistortion and reverse perspective
-     * transformation. If matrix P is identity or omitted, dst will contain normalized point coordinates.
+     * transformation. If matrix P is identity or omitted, dst will contain <b>normalized camera coordinates</b> (normalized image coordinates),
+     * otherwise it contains pixel coordinates in the coordinate system defined by P.
      * @param cameraMatrix Camera matrix \(\vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
      * @param distCoeffs Input vector of distortion coefficients
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
@@ -10632,7 +11451,7 @@ public class Calib3d {
      * @param R Rectification transformation in the object space (3x3 matrix). R1 or R2 computed by
      * #stereoRectify can be passed here. If the matrix is empty, the identity transformation is used.
      * @param P New camera matrix (3x3) or new projection matrix (3x4) \(\begin{bmatrix} {f'}_x &amp; 0 &amp; {c'}_x &amp; t_x \\ 0 &amp; {f'}_y &amp; {c'}_y &amp; t_y \\ 0 &amp; 0 &amp; 1 &amp; t_z \end{bmatrix}\). P1 or P2 computed by
-     * #stereoRectify can be passed here. If the matrix is empty, the identity new camera matrix is used.
+     * #stereoRectify can be passed here. If the matrix is empty, the identity new camera matrix is used and output will be in normalized coordinates.
      */
     public static void undistortPoints(MatOfPoint2f src, MatOfPoint2f dst, Mat cameraMatrix, Mat distCoeffs, Mat R, Mat P) {
         Mat src_mat = src;
@@ -10668,17 +11487,40 @@ public class Calib3d {
      * coordinates do not depend on the camera matrix).
      *
      * The function can be used for both a stereo camera head or a monocular camera (when R is empty).
-     * @param src Observed point coordinates, 2xN/Nx2 1-channel or 1xN/Nx1 2-channel (CV_32FC2 or CV_64FC2) (or
+     *
+     * <b>Note:</b> <b>Coordinate Systems:</b>
+     * <ul>
+     *   <li>
+     *  <b>Input ({@code src})</b>: Points are expected in <b>pixel coordinates</b> of the distorted image, i.e.,
+     *   coordinates \((u, v)\) measured in pixels from the top-left corner of the image.
+     *   </li>
+     *   <li>
+     *  <b>Output ({@code dst})</b>: The coordinate system of output points depends on parameter {@code P}:
+     *   <ul>
+     *     <li>
+     *    If {@code P} is provided (not empty): Output points are in <b>pixel coordinates</b> of the rectified/undistorted image plane, using the camera matrix {@code P}.
+     *     </li>
+     *     <li>
+     *    If {@code P} is empty or identity: Output points are in <b>normalized camera coordinates</b> (also called "normalized image coordinates"),
+     *     which are dimensionless coordinates \((x, y)\) in the camera's focal plane, related to pixel coordinates by:
+     *     \(x = (u - c_x) / f_x\) and \(y = (v - c_y) / f_y\). These normalized coordinates are independent of the camera's intrinsic parameters and are useful for 3D reconstruction or epipolar geometry.
+     *     </li>
+     *   </ul>
+     *
+     *   </li>
+     * </ul>
+     * @param src Observed point coordinates in <b>pixel coordinates</b> of the distorted image, 2xN/Nx2 1-channel or 1xN/Nx1 2-channel (CV_32FC2 or CV_64FC2) (or
      * vector&lt;Point2f&gt; ).
      * @param dst Output ideal point coordinates (1xN/Nx1 2-channel or vector&lt;Point2f&gt; ) after undistortion and reverse perspective
-     * transformation. If matrix P is identity or omitted, dst will contain normalized point coordinates.
+     * transformation. If matrix P is identity or omitted, dst will contain <b>normalized camera coordinates</b> (normalized image coordinates),
+     * otherwise it contains pixel coordinates in the coordinate system defined by P.
      * @param cameraMatrix Camera matrix \(\vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
      * @param distCoeffs Input vector of distortion coefficients
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
      * @param R Rectification transformation in the object space (3x3 matrix). R1 or R2 computed by
      * #stereoRectify can be passed here. If the matrix is empty, the identity transformation is used.
-     * #stereoRectify can be passed here. If the matrix is empty, the identity new camera matrix is used.
+     * #stereoRectify can be passed here. If the matrix is empty, the identity new camera matrix is used and output will be in normalized coordinates.
      */
     public static void undistortPoints(MatOfPoint2f src, MatOfPoint2f dst, Mat cameraMatrix, Mat distCoeffs, Mat R) {
         Mat src_mat = src;
@@ -10714,16 +11556,39 @@ public class Calib3d {
      * coordinates do not depend on the camera matrix).
      *
      * The function can be used for both a stereo camera head or a monocular camera (when R is empty).
-     * @param src Observed point coordinates, 2xN/Nx2 1-channel or 1xN/Nx1 2-channel (CV_32FC2 or CV_64FC2) (or
+     *
+     * <b>Note:</b> <b>Coordinate Systems:</b>
+     * <ul>
+     *   <li>
+     *  <b>Input ({@code src})</b>: Points are expected in <b>pixel coordinates</b> of the distorted image, i.e.,
+     *   coordinates \((u, v)\) measured in pixels from the top-left corner of the image.
+     *   </li>
+     *   <li>
+     *  <b>Output ({@code dst})</b>: The coordinate system of output points depends on parameter {@code P}:
+     *   <ul>
+     *     <li>
+     *    If {@code P} is provided (not empty): Output points are in <b>pixel coordinates</b> of the rectified/undistorted image plane, using the camera matrix {@code P}.
+     *     </li>
+     *     <li>
+     *    If {@code P} is empty or identity: Output points are in <b>normalized camera coordinates</b> (also called "normalized image coordinates"),
+     *     which are dimensionless coordinates \((x, y)\) in the camera's focal plane, related to pixel coordinates by:
+     *     \(x = (u - c_x) / f_x\) and \(y = (v - c_y) / f_y\). These normalized coordinates are independent of the camera's intrinsic parameters and are useful for 3D reconstruction or epipolar geometry.
+     *     </li>
+     *   </ul>
+     *
+     *   </li>
+     * </ul>
+     * @param src Observed point coordinates in <b>pixel coordinates</b> of the distorted image, 2xN/Nx2 1-channel or 1xN/Nx1 2-channel (CV_32FC2 or CV_64FC2) (or
      * vector&lt;Point2f&gt; ).
      * @param dst Output ideal point coordinates (1xN/Nx1 2-channel or vector&lt;Point2f&gt; ) after undistortion and reverse perspective
-     * transformation. If matrix P is identity or omitted, dst will contain normalized point coordinates.
+     * transformation. If matrix P is identity or omitted, dst will contain <b>normalized camera coordinates</b> (normalized image coordinates),
+     * otherwise it contains pixel coordinates in the coordinate system defined by P.
      * @param cameraMatrix Camera matrix \(\vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}\) .
      * @param distCoeffs Input vector of distortion coefficients
      * \((k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\)
      * of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
      * #stereoRectify can be passed here. If the matrix is empty, the identity transformation is used.
-     * #stereoRectify can be passed here. If the matrix is empty, the identity new camera matrix is used.
+     * #stereoRectify can be passed here. If the matrix is empty, the identity new camera matrix is used and output will be in normalized coordinates.
      */
     public static void undistortPoints(MatOfPoint2f src, MatOfPoint2f dst, Mat cameraMatrix, Mat distCoeffs) {
         Mat src_mat = src;
@@ -10753,7 +11618,7 @@ public class Calib3d {
 
 
     //
-    // C++:  void cv::undistortImagePoints(Mat src, Mat& dst, Mat cameraMatrix, Mat distCoeffs, TermCriteria arg1 = TermCriteria(TermCriteria::MAX_ITER + TermCriteria::EPS, 5, 0.01))
+    // C++:  void cv::undistortImagePoints(Mat src, Mat& dst, Mat cameraMatrix, Mat distCoeffs, TermCriteria arg1 = TermCriteria(TermCriteria::MAX_ITER, 5, 0.01))
     //
 
     /**
@@ -10810,13 +11675,14 @@ public class Calib3d {
      *
      *     @param undistorted Array of object points, 1xN/Nx1 2-channel (or vector&lt;Point2f&gt; ), where N is
      *     the number of points in the view.
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\).
      *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
      *     @param alpha The skew coefficient.
      *     @param distorted Output array of image points, 1xN/Nx1 2-channel, or vector&lt;Point2f&gt; .
      *
      *     Note that the function assumes the camera intrinsic matrix of the undistorted points to be identity.
-     *     This means if you want to distort image points you have to multiply them with \(K^{-1}\).
+     *     This means if you want to distort image points you have to multiply them with \(K^{-1}\) or
+     *     use another function overload.
      */
     public static void fisheye_distortPoints(Mat undistorted, Mat distorted, Mat K, Mat D, double alpha) {
         fisheye_distortPoints_0(undistorted.nativeObj, distorted.nativeObj, K.nativeObj, D.nativeObj, alpha);
@@ -10827,15 +11693,54 @@ public class Calib3d {
      *
      *     @param undistorted Array of object points, 1xN/Nx1 2-channel (or vector&lt;Point2f&gt; ), where N is
      *     the number of points in the view.
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\).
      *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
      *     @param distorted Output array of image points, 1xN/Nx1 2-channel, or vector&lt;Point2f&gt; .
      *
      *     Note that the function assumes the camera intrinsic matrix of the undistorted points to be identity.
-     *     This means if you want to distort image points you have to multiply them with \(K^{-1}\).
+     *     This means if you want to distort image points you have to multiply them with \(K^{-1}\) or
+     *     use another function overload.
      */
     public static void fisheye_distortPoints(Mat undistorted, Mat distorted, Mat K, Mat D) {
         fisheye_distortPoints_1(undistorted.nativeObj, distorted.nativeObj, K.nativeObj, D.nativeObj);
+    }
+
+
+    //
+    // C++:  void cv::fisheye::distortPoints(Mat undistorted, Mat& distorted, Mat Kundistorted, Mat K, Mat D, double alpha = 0)
+    //
+
+    /**
+     *
+     *     Overload of distortPoints function to handle cases when undistorted points are obtained with non-identity
+     *     camera matrix, e.g. output of #estimateNewCameraMatrixForUndistortRectify.
+     *     @param undistorted Array of object points, 1xN/Nx1 2-channel (or vector&lt;Point2f&gt; ), where N is
+     *     the number of points in the view.
+     *     @param Kundistorted Camera intrinsic matrix used as new camera matrix for undistortion.
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\).
+     *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
+     *     @param alpha The skew coefficient.
+     *     @param distorted Output array of image points, 1xN/Nx1 2-channel, or vector&lt;Point2f&gt; .
+     *     SEE: estimateNewCameraMatrixForUndistortRectify
+     */
+    public static void fisheye_distortPoints(Mat undistorted, Mat distorted, Mat Kundistorted, Mat K, Mat D, double alpha) {
+        fisheye_distortPoints_2(undistorted.nativeObj, distorted.nativeObj, Kundistorted.nativeObj, K.nativeObj, D.nativeObj, alpha);
+    }
+
+    /**
+     *
+     *     Overload of distortPoints function to handle cases when undistorted points are obtained with non-identity
+     *     camera matrix, e.g. output of #estimateNewCameraMatrixForUndistortRectify.
+     *     @param undistorted Array of object points, 1xN/Nx1 2-channel (or vector&lt;Point2f&gt; ), where N is
+     *     the number of points in the view.
+     *     @param Kundistorted Camera intrinsic matrix used as new camera matrix for undistortion.
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\).
+     *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
+     *     @param distorted Output array of image points, 1xN/Nx1 2-channel, or vector&lt;Point2f&gt; .
+     *     SEE: estimateNewCameraMatrixForUndistortRectify
+     */
+    public static void fisheye_distortPoints(Mat undistorted, Mat distorted, Mat Kundistorted, Mat K, Mat D) {
+        fisheye_distortPoints_3(undistorted.nativeObj, distorted.nativeObj, Kundistorted.nativeObj, K.nativeObj, D.nativeObj);
     }
 
 
@@ -10844,62 +11749,202 @@ public class Calib3d {
     //
 
     /**
-     * Undistorts 2D points using fisheye model
+     * Undistorts 2D points using fisheye camera model
      *
-     *     @param distorted Array of object points, 1xN/Nx1 2-channel (or vector&lt;Point2f&gt; ), where N is the
-     *     number of points in the view.
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
-     *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
+     *     This function performs undistortion for fisheye camera models, which use a different distortion model
+     *     compared to the standard pinhole camera model used by #undistortPoints. The fisheye model is suitable
+     *     for wide-angle cameras.
+     *
+     *     The function transforms points from the distorted fisheye image to undistorted coordinates, optionally
+     *     applying a rectification transformation (R) and projecting to a new image plane (P).
+     *
+     *     <b>Note:</b> <b>Coordinate Systems:</b>
+     * <ul>
+     *   <li>
+     *      <b>Input ({@code distorted})</b>: Points are expected in <b>pixel coordinates</b> of the distorted fisheye image,
+     *       i.e., coordinates measured in pixels from the top-left corner of the image.
+     *   </li>
+     *   <li>
+     *      <b>Output ({@code undistorted})</b>: The coordinate system depends on parameter {@code P}:
+     *   <ul>
+     *     <li>
+     *        If {@code P} is provided (not empty): Output points are in <b>pixel coordinates</b> of the rectified/undistorted
+     *         image plane, using the camera matrix {@code P}.
+     *     </li>
+     *     <li>
+     *        If {@code P} is empty or identity: Output points are in <b>normalized camera coordinates</b> (normalized image coordinates),
+     *         which are dimensionless coordinates in the camera's focal plane, independent of intrinsic parameters.
+     *     </li>
+     *   </ul>
+     *
+     *   </li>
+     * </ul>
+     *     <b>Note:</b> <b>Fisheye vs. Standard Model:</b>
+     *     Use this function (#cv::fisheye::undistortPoints) for fisheye cameras (wide-angle lenses).
+     *     For standard pinhole cameras, use #undistortPoints instead. The fisheye model uses a different distortion
+     *     parameterization (4 coefficients) compared to the standard model (4-14 coefficients).
+     *
+     *     @param distorted Array of distorted point coordinates in <b>pixel coordinates</b> of the fisheye image,
+     *     1xN/Nx1 2-channel (or vector&lt;Point2f&gt; ), where N is the number of points in the view.
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\) of the fisheye camera.
+     *     @param D Input vector of fisheye distortion coefficients \(\distcoeffsfisheye\) (must contain exactly 4 coefficients).
      *     @param R Rectification transformation in the object space: 3x3 1-channel, or vector: 3x1/1x3
-     *     1-channel or 1x1 3-channel
-     *     @param P New camera intrinsic matrix (3x3) or new projection matrix (3x4)
-     *     @param criteria Termination criteria
-     *     @param undistorted Output array of image points, 1xN/Nx1 2-channel, or vector&lt;Point2f&gt; .
+     *     1-channel or 1x1 3-channel. If empty, the identity transformation is used.
+     *     @param P New camera intrinsic matrix (3x3) or new projection matrix (3x4). If empty or identity,
+     *     output will be in normalized camera coordinates.
+     *     @param criteria Termination criteria for the iterative undistortion algorithm.
+     *     @param undistorted Output array of undistorted image points, 1xN/Nx1 2-channel, or vector&lt;Point2f&gt; .
+     *     The coordinate system depends on parameter P (see above).
      */
     public static void fisheye_undistortPoints(Mat distorted, Mat undistorted, Mat K, Mat D, Mat R, Mat P, TermCriteria criteria) {
         fisheye_undistortPoints_0(distorted.nativeObj, undistorted.nativeObj, K.nativeObj, D.nativeObj, R.nativeObj, P.nativeObj, criteria.type, criteria.maxCount, criteria.epsilon);
     }
 
     /**
-     * Undistorts 2D points using fisheye model
+     * Undistorts 2D points using fisheye camera model
      *
-     *     @param distorted Array of object points, 1xN/Nx1 2-channel (or vector&lt;Point2f&gt; ), where N is the
-     *     number of points in the view.
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
-     *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
+     *     This function performs undistortion for fisheye camera models, which use a different distortion model
+     *     compared to the standard pinhole camera model used by #undistortPoints. The fisheye model is suitable
+     *     for wide-angle cameras.
+     *
+     *     The function transforms points from the distorted fisheye image to undistorted coordinates, optionally
+     *     applying a rectification transformation (R) and projecting to a new image plane (P).
+     *
+     *     <b>Note:</b> <b>Coordinate Systems:</b>
+     * <ul>
+     *   <li>
+     *      <b>Input ({@code distorted})</b>: Points are expected in <b>pixel coordinates</b> of the distorted fisheye image,
+     *       i.e., coordinates measured in pixels from the top-left corner of the image.
+     *   </li>
+     *   <li>
+     *      <b>Output ({@code undistorted})</b>: The coordinate system depends on parameter {@code P}:
+     *   <ul>
+     *     <li>
+     *        If {@code P} is provided (not empty): Output points are in <b>pixel coordinates</b> of the rectified/undistorted
+     *         image plane, using the camera matrix {@code P}.
+     *     </li>
+     *     <li>
+     *        If {@code P} is empty or identity: Output points are in <b>normalized camera coordinates</b> (normalized image coordinates),
+     *         which are dimensionless coordinates in the camera's focal plane, independent of intrinsic parameters.
+     *     </li>
+     *   </ul>
+     *
+     *   </li>
+     * </ul>
+     *     <b>Note:</b> <b>Fisheye vs. Standard Model:</b>
+     *     Use this function (#cv::fisheye::undistortPoints) for fisheye cameras (wide-angle lenses).
+     *     For standard pinhole cameras, use #undistortPoints instead. The fisheye model uses a different distortion
+     *     parameterization (4 coefficients) compared to the standard model (4-14 coefficients).
+     *
+     *     @param distorted Array of distorted point coordinates in <b>pixel coordinates</b> of the fisheye image,
+     *     1xN/Nx1 2-channel (or vector&lt;Point2f&gt; ), where N is the number of points in the view.
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\) of the fisheye camera.
+     *     @param D Input vector of fisheye distortion coefficients \(\distcoeffsfisheye\) (must contain exactly 4 coefficients).
      *     @param R Rectification transformation in the object space: 3x3 1-channel, or vector: 3x1/1x3
-     *     1-channel or 1x1 3-channel
-     *     @param P New camera intrinsic matrix (3x3) or new projection matrix (3x4)
-     *     @param undistorted Output array of image points, 1xN/Nx1 2-channel, or vector&lt;Point2f&gt; .
+     *     1-channel or 1x1 3-channel. If empty, the identity transformation is used.
+     *     @param P New camera intrinsic matrix (3x3) or new projection matrix (3x4). If empty or identity,
+     *     output will be in normalized camera coordinates.
+     *     @param undistorted Output array of undistorted image points, 1xN/Nx1 2-channel, or vector&lt;Point2f&gt; .
+     *     The coordinate system depends on parameter P (see above).
      */
     public static void fisheye_undistortPoints(Mat distorted, Mat undistorted, Mat K, Mat D, Mat R, Mat P) {
         fisheye_undistortPoints_1(distorted.nativeObj, undistorted.nativeObj, K.nativeObj, D.nativeObj, R.nativeObj, P.nativeObj);
     }
 
     /**
-     * Undistorts 2D points using fisheye model
+     * Undistorts 2D points using fisheye camera model
      *
-     *     @param distorted Array of object points, 1xN/Nx1 2-channel (or vector&lt;Point2f&gt; ), where N is the
-     *     number of points in the view.
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
-     *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
+     *     This function performs undistortion for fisheye camera models, which use a different distortion model
+     *     compared to the standard pinhole camera model used by #undistortPoints. The fisheye model is suitable
+     *     for wide-angle cameras.
+     *
+     *     The function transforms points from the distorted fisheye image to undistorted coordinates, optionally
+     *     applying a rectification transformation (R) and projecting to a new image plane (P).
+     *
+     *     <b>Note:</b> <b>Coordinate Systems:</b>
+     * <ul>
+     *   <li>
+     *      <b>Input ({@code distorted})</b>: Points are expected in <b>pixel coordinates</b> of the distorted fisheye image,
+     *       i.e., coordinates measured in pixels from the top-left corner of the image.
+     *   </li>
+     *   <li>
+     *      <b>Output ({@code undistorted})</b>: The coordinate system depends on parameter {@code P}:
+     *   <ul>
+     *     <li>
+     *        If {@code P} is provided (not empty): Output points are in <b>pixel coordinates</b> of the rectified/undistorted
+     *         image plane, using the camera matrix {@code P}.
+     *     </li>
+     *     <li>
+     *        If {@code P} is empty or identity: Output points are in <b>normalized camera coordinates</b> (normalized image coordinates),
+     *         which are dimensionless coordinates in the camera's focal plane, independent of intrinsic parameters.
+     *     </li>
+     *   </ul>
+     *
+     *   </li>
+     * </ul>
+     *     <b>Note:</b> <b>Fisheye vs. Standard Model:</b>
+     *     Use this function (#cv::fisheye::undistortPoints) for fisheye cameras (wide-angle lenses).
+     *     For standard pinhole cameras, use #undistortPoints instead. The fisheye model uses a different distortion
+     *     parameterization (4 coefficients) compared to the standard model (4-14 coefficients).
+     *
+     *     @param distorted Array of distorted point coordinates in <b>pixel coordinates</b> of the fisheye image,
+     *     1xN/Nx1 2-channel (or vector&lt;Point2f&gt; ), where N is the number of points in the view.
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\) of the fisheye camera.
+     *     @param D Input vector of fisheye distortion coefficients \(\distcoeffsfisheye\) (must contain exactly 4 coefficients).
      *     @param R Rectification transformation in the object space: 3x3 1-channel, or vector: 3x1/1x3
-     *     1-channel or 1x1 3-channel
-     *     @param undistorted Output array of image points, 1xN/Nx1 2-channel, or vector&lt;Point2f&gt; .
+     *     1-channel or 1x1 3-channel. If empty, the identity transformation is used.
+     *     output will be in normalized camera coordinates.
+     *     @param undistorted Output array of undistorted image points, 1xN/Nx1 2-channel, or vector&lt;Point2f&gt; .
+     *     The coordinate system depends on parameter P (see above).
      */
     public static void fisheye_undistortPoints(Mat distorted, Mat undistorted, Mat K, Mat D, Mat R) {
         fisheye_undistortPoints_2(distorted.nativeObj, undistorted.nativeObj, K.nativeObj, D.nativeObj, R.nativeObj);
     }
 
     /**
-     * Undistorts 2D points using fisheye model
+     * Undistorts 2D points using fisheye camera model
      *
-     *     @param distorted Array of object points, 1xN/Nx1 2-channel (or vector&lt;Point2f&gt; ), where N is the
-     *     number of points in the view.
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
-     *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
-     *     1-channel or 1x1 3-channel
-     *     @param undistorted Output array of image points, 1xN/Nx1 2-channel, or vector&lt;Point2f&gt; .
+     *     This function performs undistortion for fisheye camera models, which use a different distortion model
+     *     compared to the standard pinhole camera model used by #undistortPoints. The fisheye model is suitable
+     *     for wide-angle cameras.
+     *
+     *     The function transforms points from the distorted fisheye image to undistorted coordinates, optionally
+     *     applying a rectification transformation (R) and projecting to a new image plane (P).
+     *
+     *     <b>Note:</b> <b>Coordinate Systems:</b>
+     * <ul>
+     *   <li>
+     *      <b>Input ({@code distorted})</b>: Points are expected in <b>pixel coordinates</b> of the distorted fisheye image,
+     *       i.e., coordinates measured in pixels from the top-left corner of the image.
+     *   </li>
+     *   <li>
+     *      <b>Output ({@code undistorted})</b>: The coordinate system depends on parameter {@code P}:
+     *   <ul>
+     *     <li>
+     *        If {@code P} is provided (not empty): Output points are in <b>pixel coordinates</b> of the rectified/undistorted
+     *         image plane, using the camera matrix {@code P}.
+     *     </li>
+     *     <li>
+     *        If {@code P} is empty or identity: Output points are in <b>normalized camera coordinates</b> (normalized image coordinates),
+     *         which are dimensionless coordinates in the camera's focal plane, independent of intrinsic parameters.
+     *     </li>
+     *   </ul>
+     *
+     *   </li>
+     * </ul>
+     *     <b>Note:</b> <b>Fisheye vs. Standard Model:</b>
+     *     Use this function (#cv::fisheye::undistortPoints) for fisheye cameras (wide-angle lenses).
+     *     For standard pinhole cameras, use #undistortPoints instead. The fisheye model uses a different distortion
+     *     parameterization (4 coefficients) compared to the standard model (4-14 coefficients).
+     *
+     *     @param distorted Array of distorted point coordinates in <b>pixel coordinates</b> of the fisheye image,
+     *     1xN/Nx1 2-channel (or vector&lt;Point2f&gt; ), where N is the number of points in the view.
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\) of the fisheye camera.
+     *     @param D Input vector of fisheye distortion coefficients \(\distcoeffsfisheye\) (must contain exactly 4 coefficients).
+     *     1-channel or 1x1 3-channel. If empty, the identity transformation is used.
+     *     output will be in normalized camera coordinates.
+     *     @param undistorted Output array of undistorted image points, 1xN/Nx1 2-channel, or vector&lt;Point2f&gt; .
+     *     The coordinate system depends on parameter P (see above).
      */
     public static void fisheye_undistortPoints(Mat distorted, Mat undistorted, Mat K, Mat D) {
         fisheye_undistortPoints_3(distorted.nativeObj, undistorted.nativeObj, K.nativeObj, D.nativeObj);
@@ -10914,7 +11959,7 @@ public class Calib3d {
      * Computes undistortion and rectification maps for image transform by #remap. If D is empty zero
      *     distortion is used, if R or P is empty identity matrixes are used.
      *
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\).
      *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
      *     @param R Rectification transformation in the object space: 3x3 1-channel, or vector: 3x1/1x3
      *     1-channel or 1x1 3-channel
@@ -10939,15 +11984,15 @@ public class Calib3d {
      *
      *     @param distorted image with fisheye lens distortion.
      *     @param undistorted Output image with compensated fisheye lens distortion.
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\).
      *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
      *     @param Knew Camera intrinsic matrix of the distorted image. By default, it is the identity matrix but you
      *     may additionally scale and shift the result by using a different matrix.
      *     @param new_size the new size
      *
-     *     The function transforms an image to compensate radial and tangential lens distortion.
+     *     The function transforms an image to compensate radial lens distortion.
      *
-     *     The function is simply a combination of #fisheye::initUndistortRectifyMap (with unity R ) and #remap
+     *     The function is simply a combination of #cv::fisheye::initUndistortRectifyMap (with unity R ) and #remap
      *     (with bilinear interpolation). See the former function for details of the transformation being
      *     performed.
      *
@@ -10958,7 +12003,7 @@ public class Calib3d {
      *             k_4, k_5, k_6) of distortion were optimized under calibration)
      *   <ul>
      *     <li>
-     *            b\) result of #fisheye::undistortImage of fisheye camera model (all possible coefficients (k_1, k_2,
+     *            b\) result of #cv::fisheye::undistortImage of fisheye camera model (all possible coefficients (k_1, k_2,
      *             k_3, k_4) of fisheye distortion were optimized under calibration)
      *     </li>
      *     <li>
@@ -10982,14 +12027,14 @@ public class Calib3d {
      *
      *     @param distorted image with fisheye lens distortion.
      *     @param undistorted Output image with compensated fisheye lens distortion.
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\).
      *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
      *     @param Knew Camera intrinsic matrix of the distorted image. By default, it is the identity matrix but you
      *     may additionally scale and shift the result by using a different matrix.
      *
-     *     The function transforms an image to compensate radial and tangential lens distortion.
+     *     The function transforms an image to compensate radial lens distortion.
      *
-     *     The function is simply a combination of #fisheye::initUndistortRectifyMap (with unity R ) and #remap
+     *     The function is simply a combination of #cv::fisheye::initUndistortRectifyMap (with unity R ) and #remap
      *     (with bilinear interpolation). See the former function for details of the transformation being
      *     performed.
      *
@@ -11000,7 +12045,7 @@ public class Calib3d {
      *             k_4, k_5, k_6) of distortion were optimized under calibration)
      *   <ul>
      *     <li>
-     *            b\) result of #fisheye::undistortImage of fisheye camera model (all possible coefficients (k_1, k_2,
+     *            b\) result of #cv::fisheye::undistortImage of fisheye camera model (all possible coefficients (k_1, k_2,
      *             k_3, k_4) of fisheye distortion were optimized under calibration)
      *     </li>
      *     <li>
@@ -11024,13 +12069,13 @@ public class Calib3d {
      *
      *     @param distorted image with fisheye lens distortion.
      *     @param undistorted Output image with compensated fisheye lens distortion.
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\).
      *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
      *     may additionally scale and shift the result by using a different matrix.
      *
-     *     The function transforms an image to compensate radial and tangential lens distortion.
+     *     The function transforms an image to compensate radial lens distortion.
      *
-     *     The function is simply a combination of #fisheye::initUndistortRectifyMap (with unity R ) and #remap
+     *     The function is simply a combination of #cv::fisheye::initUndistortRectifyMap (with unity R ) and #remap
      *     (with bilinear interpolation). See the former function for details of the transformation being
      *     performed.
      *
@@ -11041,7 +12086,7 @@ public class Calib3d {
      *             k_4, k_5, k_6) of distortion were optimized under calibration)
      *   <ul>
      *     <li>
-     *            b\) result of #fisheye::undistortImage of fisheye camera model (all possible coefficients (k_1, k_2,
+     *            b\) result of #cv::fisheye::undistortImage of fisheye camera model (all possible coefficients (k_1, k_2,
      *             k_3, k_4) of fisheye distortion were optimized under calibration)
      *     </li>
      *     <li>
@@ -11068,7 +12113,7 @@ public class Calib3d {
     /**
      * Estimates new camera intrinsic matrix for undistortion or rectification.
      *
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\).
      *     @param image_size Size of the image
      *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
      *     @param R Rectification transformation in the object space: 3x3 1-channel, or vector: 3x1/1x3
@@ -11086,7 +12131,7 @@ public class Calib3d {
     /**
      * Estimates new camera intrinsic matrix for undistortion or rectification.
      *
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\).
      *     @param image_size Size of the image
      *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
      *     @param R Rectification transformation in the object space: 3x3 1-channel, or vector: 3x1/1x3
@@ -11103,7 +12148,7 @@ public class Calib3d {
     /**
      * Estimates new camera intrinsic matrix for undistortion or rectification.
      *
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\).
      *     @param image_size Size of the image
      *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
      *     @param R Rectification transformation in the object space: 3x3 1-channel, or vector: 3x1/1x3
@@ -11119,7 +12164,7 @@ public class Calib3d {
     /**
      * Estimates new camera intrinsic matrix for undistortion or rectification.
      *
-     *     @param K Camera intrinsic matrix \(cameramatrix{K}\).
+     *     @param K Camera intrinsic matrix \(\cameramatrix{K}\).
      *     @param image_size Size of the image
      *     @param D Input vector of distortion coefficients \(\distcoeffsfisheye\).
      *     @param R Rectification transformation in the object space: 3x3 1-channel, or vector: 3x1/1x3
@@ -11150,7 +12195,7 @@ public class Calib3d {
      *     REF: fisheye::CALIB_USE_INTRINSIC_GUESS is specified, some or all of fx, fy, cx, cy must be
      *     initialized before calling the function.
      *     @param D Output vector of distortion coefficients \(\distcoeffsfisheye\).
-     *     @param rvecs Output vector of rotation vectors (see Rodrigues ) estimated for each pattern view.
+     *     @param rvecs Output vector of rotation vectors (see REF: Rodrigues ) estimated for each pattern view.
      *     That is, each k-th rotation vector together with the corresponding k-th translation vector (see
      *     the next output parameter description) brings the calibration pattern from the model coordinate
      *     space (in which object points are specified) to the world coordinate space, that is, a real
@@ -11184,9 +12229,9 @@ public class Calib3d {
      *   <li>
      *         REF: fisheye::CALIB_FIX_FOCAL_LENGTH The focal length is not changed during the global
      * optimization. It is the \(max(width,height)/\pi\) or the provided \(f_x\), \(f_y\) when REF: fisheye::CALIB_USE_INTRINSIC_GUESS is set too.
-     *     @param criteria Termination criteria for the iterative optimization algorithm.
      *   </li>
      * </ul>
+     *     @param criteria Termination criteria for the iterative optimization algorithm.
      * @return automatically generated
      */
     public static double fisheye_calibrate(List<Mat> objectPoints, List<Mat> imagePoints, Size image_size, Mat K, Mat D, List<Mat> rvecs, List<Mat> tvecs, int flags, TermCriteria criteria) {
@@ -11216,7 +12261,7 @@ public class Calib3d {
      *     REF: fisheye::CALIB_USE_INTRINSIC_GUESS is specified, some or all of fx, fy, cx, cy must be
      *     initialized before calling the function.
      *     @param D Output vector of distortion coefficients \(\distcoeffsfisheye\).
-     *     @param rvecs Output vector of rotation vectors (see Rodrigues ) estimated for each pattern view.
+     *     @param rvecs Output vector of rotation vectors (see REF: Rodrigues ) estimated for each pattern view.
      *     That is, each k-th rotation vector together with the corresponding k-th translation vector (see
      *     the next output parameter description) brings the calibration pattern from the model coordinate
      *     space (in which object points are specified) to the world coordinate space, that is, a real
@@ -11281,7 +12326,7 @@ public class Calib3d {
      *     REF: fisheye::CALIB_USE_INTRINSIC_GUESS is specified, some or all of fx, fy, cx, cy must be
      *     initialized before calling the function.
      *     @param D Output vector of distortion coefficients \(\distcoeffsfisheye\).
-     *     @param rvecs Output vector of rotation vectors (see Rodrigues ) estimated for each pattern view.
+     *     @param rvecs Output vector of rotation vectors (see REF: Rodrigues ) estimated for each pattern view.
      *     That is, each k-th rotation vector together with the corresponding k-th translation vector (see
      *     the next output parameter description) brings the calibration pattern from the model coordinate
      *     space (in which object points are specified) to the world coordinate space, that is, a real
@@ -11353,7 +12398,7 @@ public class Calib3d {
      *     camera.
      *     @param P2 Output 3x4 projection matrix in the new (rectified) coordinate systems for the second
      *     camera.
-     *     @param Q Output \(4 \times 4\) disparity-to-depth mapping matrix (see reprojectImageTo3D ).
+     *     @param Q Output \(4 \times 4\) disparity-to-depth mapping matrix (see #reprojectImageTo3D ).
      *     @param flags Operation flags that may be zero or REF: fisheye::CALIB_ZERO_DISPARITY . If the flag is set,
      *     the function makes the principal points of each camera have the same pixel coordinates in the
      *     rectified views. And if the flag is not set, the function may still shift the images in the
@@ -11388,7 +12433,7 @@ public class Calib3d {
      *     camera.
      *     @param P2 Output 3x4 projection matrix in the new (rectified) coordinate systems for the second
      *     camera.
-     *     @param Q Output \(4 \times 4\) disparity-to-depth mapping matrix (see reprojectImageTo3D ).
+     *     @param Q Output \(4 \times 4\) disparity-to-depth mapping matrix (see #reprojectImageTo3D ).
      *     @param flags Operation flags that may be zero or REF: fisheye::CALIB_ZERO_DISPARITY . If the flag is set,
      *     the function makes the principal points of each camera have the same pixel coordinates in the
      *     rectified views. And if the flag is not set, the function may still shift the images in the
@@ -11422,7 +12467,7 @@ public class Calib3d {
      *     camera.
      *     @param P2 Output 3x4 projection matrix in the new (rectified) coordinate systems for the second
      *     camera.
-     *     @param Q Output \(4 \times 4\) disparity-to-depth mapping matrix (see reprojectImageTo3D ).
+     *     @param Q Output \(4 \times 4\) disparity-to-depth mapping matrix (see #reprojectImageTo3D ).
      *     @param flags Operation flags that may be zero or REF: fisheye::CALIB_ZERO_DISPARITY . If the flag is set,
      *     the function makes the principal points of each camera have the same pixel coordinates in the
      *     rectified views. And if the flag is not set, the function may still shift the images in the
@@ -11455,7 +12500,7 @@ public class Calib3d {
      *     camera.
      *     @param P2 Output 3x4 projection matrix in the new (rectified) coordinate systems for the second
      *     camera.
-     *     @param Q Output \(4 \times 4\) disparity-to-depth mapping matrix (see reprojectImageTo3D ).
+     *     @param Q Output \(4 \times 4\) disparity-to-depth mapping matrix (see #reprojectImageTo3D ).
      *     @param flags Operation flags that may be zero or REF: fisheye::CALIB_ZERO_DISPARITY . If the flag is set,
      *     the function makes the principal points of each camera have the same pixel coordinates in the
      *     rectified views. And if the flag is not set, the function may still shift the images in the
@@ -11472,7 +12517,7 @@ public class Calib3d {
 
 
     //
-    // C++:  double cv::fisheye::stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat& K1, Mat& D1, Mat& K2, Mat& D2, Size imageSize, Mat& R, Mat& T, int flags = fisheye::CALIB_FIX_INTRINSIC, TermCriteria criteria = TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON))
+    // C++:  double cv::fisheye::stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat& K1, Mat& D1, Mat& K2, Mat& D2, Size imageSize, Mat& R, Mat& T, vector_Mat& rvecs, vector_Mat& tvecs, int flags = fisheye::CALIB_FIX_INTRINSIC, TermCriteria criteria = TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON))
     //
 
     /**
@@ -11494,6 +12539,15 @@ public class Calib3d {
      *     @param imageSize Size of the image used only to initialize camera intrinsic matrix.
      *     @param R Output rotation matrix between the 1st and the 2nd camera coordinate systems.
      *     @param T Output translation vector between the coordinate systems of the cameras.
+     *     @param rvecs Output vector of rotation vectors ( REF: Rodrigues ) estimated for each pattern view in the
+     *     coordinate system of the first camera of the stereo pair (e.g. std::vector&lt;cv::Mat&gt;). More in detail, each
+     *     i-th rotation vector together with the corresponding i-th translation vector (see the next output parameter
+     *     description) brings the calibration pattern from the object coordinate space (in which object points are
+     *     specified) to the camera coordinate space of the first camera of the stereo pair. In more technical terms,
+     *     the tuple of the i-th rotation and translation vector performs a change of basis from object coordinate space
+     *     to camera coordinate space of the first camera of the stereo pair.
+     *     @param tvecs Output vector of translation vectors estimated for each pattern view, see parameter description
+     *     of previous output parameter ( rvecs ).
      *     @param flags Different flags that may be zero or a combination of the following values:
      * <ul>
      *   <li>
@@ -11518,123 +12572,756 @@ public class Calib3d {
      *   <li>
      *        REF: fisheye::CALIB_FIX_K1,..., REF: fisheye::CALIB_FIX_K4 Selected distortion coefficients are set to zeros and stay
      *     zero.
+     *   </li>
+     * </ul>
      *     @param criteria Termination criteria for the iterative optimization algorithm.
+     * @return automatically generated
+     */
+    public static double fisheye_stereoCalibrate(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat K1, Mat D1, Mat K2, Mat D2, Size imageSize, Mat R, Mat T, List<Mat> rvecs, List<Mat> tvecs, int flags, TermCriteria criteria) {
+        Mat objectPoints_mat = Converters.vector_Mat_to_Mat(objectPoints);
+        Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
+        Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
+        Mat rvecs_mat = new Mat();
+        Mat tvecs_mat = new Mat();
+        double retVal = fisheye_stereoCalibrate_0(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, K1.nativeObj, D1.nativeObj, K2.nativeObj, D2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, rvecs_mat.nativeObj, tvecs_mat.nativeObj, flags, criteria.type, criteria.maxCount, criteria.epsilon);
+        Converters.Mat_to_vector_Mat(rvecs_mat, rvecs);
+        rvecs_mat.release();
+        Converters.Mat_to_vector_Mat(tvecs_mat, tvecs);
+        tvecs_mat.release();
+        return retVal;
+    }
+
+    /**
+     * Performs stereo calibration
+     *
+     *     @param objectPoints Vector of vectors of the calibration pattern points.
+     *     @param imagePoints1 Vector of vectors of the projections of the calibration pattern points,
+     *     observed by the first camera.
+     *     @param imagePoints2 Vector of vectors of the projections of the calibration pattern points,
+     *     observed by the second camera.
+     *     @param K1 Input/output first camera intrinsic matrix:
+     *     \(\vecthreethree{f_x^{(j)}}{0}{c_x^{(j)}}{0}{f_y^{(j)}}{c_y^{(j)}}{0}{0}{1}\) , \(j = 0,\, 1\) . If
+     *     any of REF: fisheye::CALIB_USE_INTRINSIC_GUESS , REF: fisheye::CALIB_FIX_INTRINSIC are specified,
+     *     some or all of the matrix components must be initialized.
+     *     @param D1 Input/output vector of distortion coefficients \(\distcoeffsfisheye\) of 4 elements.
+     *     @param K2 Input/output second camera intrinsic matrix. The parameter is similar to K1 .
+     *     @param D2 Input/output lens distortion coefficients for the second camera. The parameter is
+     *     similar to D1 .
+     *     @param imageSize Size of the image used only to initialize camera intrinsic matrix.
+     *     @param R Output rotation matrix between the 1st and the 2nd camera coordinate systems.
+     *     @param T Output translation vector between the coordinate systems of the cameras.
+     *     @param rvecs Output vector of rotation vectors ( REF: Rodrigues ) estimated for each pattern view in the
+     *     coordinate system of the first camera of the stereo pair (e.g. std::vector&lt;cv::Mat&gt;). More in detail, each
+     *     i-th rotation vector together with the corresponding i-th translation vector (see the next output parameter
+     *     description) brings the calibration pattern from the object coordinate space (in which object points are
+     *     specified) to the camera coordinate space of the first camera of the stereo pair. In more technical terms,
+     *     the tuple of the i-th rotation and translation vector performs a change of basis from object coordinate space
+     *     to camera coordinate space of the first camera of the stereo pair.
+     *     @param tvecs Output vector of translation vectors estimated for each pattern view, see parameter description
+     *     of previous output parameter ( rvecs ).
+     *     @param flags Different flags that may be zero or a combination of the following values:
+     * <ul>
+     *   <li>
+     *         REF: fisheye::CALIB_FIX_INTRINSIC  Fix K1, K2? and D1, D2? so that only R, T matrices
+     *     are estimated.
+     *   </li>
+     *   <li>
+     *         REF: fisheye::CALIB_USE_INTRINSIC_GUESS  K1, K2 contains valid initial values of
+     *     fx, fy, cx, cy that are optimized further. Otherwise, (cx, cy) is initially set to the image
+     *     center (imageSize is used), and focal distances are computed in a least-squares fashion.
+     *   </li>
+     *   <li>
+     *         REF: fisheye::CALIB_RECOMPUTE_EXTRINSIC  Extrinsic will be recomputed after each iteration
+     *     of intrinsic optimization.
+     *   </li>
+     *   <li>
+     *         REF: fisheye::CALIB_CHECK_COND  The functions will check validity of condition number.
+     *   </li>
+     *   <li>
+     *         REF: fisheye::CALIB_FIX_SKEW  Skew coefficient (alpha) is set to zero and stay zero.
+     *   </li>
+     *   <li>
+     *        REF: fisheye::CALIB_FIX_K1,..., REF: fisheye::CALIB_FIX_K4 Selected distortion coefficients are set to zeros and stay
+     *     zero.
      *   </li>
      * </ul>
      * @return automatically generated
      */
+    public static double fisheye_stereoCalibrate(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat K1, Mat D1, Mat K2, Mat D2, Size imageSize, Mat R, Mat T, List<Mat> rvecs, List<Mat> tvecs, int flags) {
+        Mat objectPoints_mat = Converters.vector_Mat_to_Mat(objectPoints);
+        Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
+        Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
+        Mat rvecs_mat = new Mat();
+        Mat tvecs_mat = new Mat();
+        double retVal = fisheye_stereoCalibrate_1(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, K1.nativeObj, D1.nativeObj, K2.nativeObj, D2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, rvecs_mat.nativeObj, tvecs_mat.nativeObj, flags);
+        Converters.Mat_to_vector_Mat(rvecs_mat, rvecs);
+        rvecs_mat.release();
+        Converters.Mat_to_vector_Mat(tvecs_mat, tvecs);
+        tvecs_mat.release();
+        return retVal;
+    }
+
+    /**
+     * Performs stereo calibration
+     *
+     *     @param objectPoints Vector of vectors of the calibration pattern points.
+     *     @param imagePoints1 Vector of vectors of the projections of the calibration pattern points,
+     *     observed by the first camera.
+     *     @param imagePoints2 Vector of vectors of the projections of the calibration pattern points,
+     *     observed by the second camera.
+     *     @param K1 Input/output first camera intrinsic matrix:
+     *     \(\vecthreethree{f_x^{(j)}}{0}{c_x^{(j)}}{0}{f_y^{(j)}}{c_y^{(j)}}{0}{0}{1}\) , \(j = 0,\, 1\) . If
+     *     any of REF: fisheye::CALIB_USE_INTRINSIC_GUESS , REF: fisheye::CALIB_FIX_INTRINSIC are specified,
+     *     some or all of the matrix components must be initialized.
+     *     @param D1 Input/output vector of distortion coefficients \(\distcoeffsfisheye\) of 4 elements.
+     *     @param K2 Input/output second camera intrinsic matrix. The parameter is similar to K1 .
+     *     @param D2 Input/output lens distortion coefficients for the second camera. The parameter is
+     *     similar to D1 .
+     *     @param imageSize Size of the image used only to initialize camera intrinsic matrix.
+     *     @param R Output rotation matrix between the 1st and the 2nd camera coordinate systems.
+     *     @param T Output translation vector between the coordinate systems of the cameras.
+     *     @param rvecs Output vector of rotation vectors ( REF: Rodrigues ) estimated for each pattern view in the
+     *     coordinate system of the first camera of the stereo pair (e.g. std::vector&lt;cv::Mat&gt;). More in detail, each
+     *     i-th rotation vector together with the corresponding i-th translation vector (see the next output parameter
+     *     description) brings the calibration pattern from the object coordinate space (in which object points are
+     *     specified) to the camera coordinate space of the first camera of the stereo pair. In more technical terms,
+     *     the tuple of the i-th rotation and translation vector performs a change of basis from object coordinate space
+     *     to camera coordinate space of the first camera of the stereo pair.
+     *     @param tvecs Output vector of translation vectors estimated for each pattern view, see parameter description
+     *     of previous output parameter ( rvecs ).
+     * <ul>
+     *   <li>
+     *         REF: fisheye::CALIB_FIX_INTRINSIC  Fix K1, K2? and D1, D2? so that only R, T matrices
+     *     are estimated.
+     *   </li>
+     *   <li>
+     *         REF: fisheye::CALIB_USE_INTRINSIC_GUESS  K1, K2 contains valid initial values of
+     *     fx, fy, cx, cy that are optimized further. Otherwise, (cx, cy) is initially set to the image
+     *     center (imageSize is used), and focal distances are computed in a least-squares fashion.
+     *   </li>
+     *   <li>
+     *         REF: fisheye::CALIB_RECOMPUTE_EXTRINSIC  Extrinsic will be recomputed after each iteration
+     *     of intrinsic optimization.
+     *   </li>
+     *   <li>
+     *         REF: fisheye::CALIB_CHECK_COND  The functions will check validity of condition number.
+     *   </li>
+     *   <li>
+     *         REF: fisheye::CALIB_FIX_SKEW  Skew coefficient (alpha) is set to zero and stay zero.
+     *   </li>
+     *   <li>
+     *        REF: fisheye::CALIB_FIX_K1,..., REF: fisheye::CALIB_FIX_K4 Selected distortion coefficients are set to zeros and stay
+     *     zero.
+     *   </li>
+     * </ul>
+     * @return automatically generated
+     */
+    public static double fisheye_stereoCalibrate(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat K1, Mat D1, Mat K2, Mat D2, Size imageSize, Mat R, Mat T, List<Mat> rvecs, List<Mat> tvecs) {
+        Mat objectPoints_mat = Converters.vector_Mat_to_Mat(objectPoints);
+        Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
+        Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
+        Mat rvecs_mat = new Mat();
+        Mat tvecs_mat = new Mat();
+        double retVal = fisheye_stereoCalibrate_2(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, K1.nativeObj, D1.nativeObj, K2.nativeObj, D2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, rvecs_mat.nativeObj, tvecs_mat.nativeObj);
+        Converters.Mat_to_vector_Mat(rvecs_mat, rvecs);
+        rvecs_mat.release();
+        Converters.Mat_to_vector_Mat(tvecs_mat, tvecs);
+        tvecs_mat.release();
+        return retVal;
+    }
+
+
+    //
+    // C++:  double cv::fisheye::stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat& K1, Mat& D1, Mat& K2, Mat& D2, Size imageSize, Mat& R, Mat& T, int flags = fisheye::CALIB_FIX_INTRINSIC, TermCriteria criteria = TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON))
+    //
+
     public static double fisheye_stereoCalibrate(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat K1, Mat D1, Mat K2, Mat D2, Size imageSize, Mat R, Mat T, int flags, TermCriteria criteria) {
         Mat objectPoints_mat = Converters.vector_Mat_to_Mat(objectPoints);
         Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
         Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
-        return fisheye_stereoCalibrate_0(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, K1.nativeObj, D1.nativeObj, K2.nativeObj, D2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, flags, criteria.type, criteria.maxCount, criteria.epsilon);
+        return fisheye_stereoCalibrate_3(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, K1.nativeObj, D1.nativeObj, K2.nativeObj, D2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, flags, criteria.type, criteria.maxCount, criteria.epsilon);
     }
 
-    /**
-     * Performs stereo calibration
-     *
-     *     @param objectPoints Vector of vectors of the calibration pattern points.
-     *     @param imagePoints1 Vector of vectors of the projections of the calibration pattern points,
-     *     observed by the first camera.
-     *     @param imagePoints2 Vector of vectors of the projections of the calibration pattern points,
-     *     observed by the second camera.
-     *     @param K1 Input/output first camera intrinsic matrix:
-     *     \(\vecthreethree{f_x^{(j)}}{0}{c_x^{(j)}}{0}{f_y^{(j)}}{c_y^{(j)}}{0}{0}{1}\) , \(j = 0,\, 1\) . If
-     *     any of REF: fisheye::CALIB_USE_INTRINSIC_GUESS , REF: fisheye::CALIB_FIX_INTRINSIC are specified,
-     *     some or all of the matrix components must be initialized.
-     *     @param D1 Input/output vector of distortion coefficients \(\distcoeffsfisheye\) of 4 elements.
-     *     @param K2 Input/output second camera intrinsic matrix. The parameter is similar to K1 .
-     *     @param D2 Input/output lens distortion coefficients for the second camera. The parameter is
-     *     similar to D1 .
-     *     @param imageSize Size of the image used only to initialize camera intrinsic matrix.
-     *     @param R Output rotation matrix between the 1st and the 2nd camera coordinate systems.
-     *     @param T Output translation vector between the coordinate systems of the cameras.
-     *     @param flags Different flags that may be zero or a combination of the following values:
-     * <ul>
-     *   <li>
-     *         REF: fisheye::CALIB_FIX_INTRINSIC  Fix K1, K2? and D1, D2? so that only R, T matrices
-     *     are estimated.
-     *   </li>
-     *   <li>
-     *         REF: fisheye::CALIB_USE_INTRINSIC_GUESS  K1, K2 contains valid initial values of
-     *     fx, fy, cx, cy that are optimized further. Otherwise, (cx, cy) is initially set to the image
-     *     center (imageSize is used), and focal distances are computed in a least-squares fashion.
-     *   </li>
-     *   <li>
-     *         REF: fisheye::CALIB_RECOMPUTE_EXTRINSIC  Extrinsic will be recomputed after each iteration
-     *     of intrinsic optimization.
-     *   </li>
-     *   <li>
-     *         REF: fisheye::CALIB_CHECK_COND  The functions will check validity of condition number.
-     *   </li>
-     *   <li>
-     *         REF: fisheye::CALIB_FIX_SKEW  Skew coefficient (alpha) is set to zero and stay zero.
-     *   </li>
-     *   <li>
-     *        REF: fisheye::CALIB_FIX_K1,..., REF: fisheye::CALIB_FIX_K4 Selected distortion coefficients are set to zeros and stay
-     *     zero.
-     *   </li>
-     * </ul>
-     * @return automatically generated
-     */
     public static double fisheye_stereoCalibrate(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat K1, Mat D1, Mat K2, Mat D2, Size imageSize, Mat R, Mat T, int flags) {
         Mat objectPoints_mat = Converters.vector_Mat_to_Mat(objectPoints);
         Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
         Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
-        return fisheye_stereoCalibrate_1(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, K1.nativeObj, D1.nativeObj, K2.nativeObj, D2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, flags);
+        return fisheye_stereoCalibrate_4(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, K1.nativeObj, D1.nativeObj, K2.nativeObj, D2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj, flags);
     }
 
-    /**
-     * Performs stereo calibration
-     *
-     *     @param objectPoints Vector of vectors of the calibration pattern points.
-     *     @param imagePoints1 Vector of vectors of the projections of the calibration pattern points,
-     *     observed by the first camera.
-     *     @param imagePoints2 Vector of vectors of the projections of the calibration pattern points,
-     *     observed by the second camera.
-     *     @param K1 Input/output first camera intrinsic matrix:
-     *     \(\vecthreethree{f_x^{(j)}}{0}{c_x^{(j)}}{0}{f_y^{(j)}}{c_y^{(j)}}{0}{0}{1}\) , \(j = 0,\, 1\) . If
-     *     any of REF: fisheye::CALIB_USE_INTRINSIC_GUESS , REF: fisheye::CALIB_FIX_INTRINSIC are specified,
-     *     some or all of the matrix components must be initialized.
-     *     @param D1 Input/output vector of distortion coefficients \(\distcoeffsfisheye\) of 4 elements.
-     *     @param K2 Input/output second camera intrinsic matrix. The parameter is similar to K1 .
-     *     @param D2 Input/output lens distortion coefficients for the second camera. The parameter is
-     *     similar to D1 .
-     *     @param imageSize Size of the image used only to initialize camera intrinsic matrix.
-     *     @param R Output rotation matrix between the 1st and the 2nd camera coordinate systems.
-     *     @param T Output translation vector between the coordinate systems of the cameras.
-     * <ul>
-     *   <li>
-     *         REF: fisheye::CALIB_FIX_INTRINSIC  Fix K1, K2? and D1, D2? so that only R, T matrices
-     *     are estimated.
-     *   </li>
-     *   <li>
-     *         REF: fisheye::CALIB_USE_INTRINSIC_GUESS  K1, K2 contains valid initial values of
-     *     fx, fy, cx, cy that are optimized further. Otherwise, (cx, cy) is initially set to the image
-     *     center (imageSize is used), and focal distances are computed in a least-squares fashion.
-     *   </li>
-     *   <li>
-     *         REF: fisheye::CALIB_RECOMPUTE_EXTRINSIC  Extrinsic will be recomputed after each iteration
-     *     of intrinsic optimization.
-     *   </li>
-     *   <li>
-     *         REF: fisheye::CALIB_CHECK_COND  The functions will check validity of condition number.
-     *   </li>
-     *   <li>
-     *         REF: fisheye::CALIB_FIX_SKEW  Skew coefficient (alpha) is set to zero and stay zero.
-     *   </li>
-     *   <li>
-     *        REF: fisheye::CALIB_FIX_K1,..., REF: fisheye::CALIB_FIX_K4 Selected distortion coefficients are set to zeros and stay
-     *     zero.
-     *   </li>
-     * </ul>
-     * @return automatically generated
-     */
     public static double fisheye_stereoCalibrate(List<Mat> objectPoints, List<Mat> imagePoints1, List<Mat> imagePoints2, Mat K1, Mat D1, Mat K2, Mat D2, Size imageSize, Mat R, Mat T) {
         Mat objectPoints_mat = Converters.vector_Mat_to_Mat(objectPoints);
         Mat imagePoints1_mat = Converters.vector_Mat_to_Mat(imagePoints1);
         Mat imagePoints2_mat = Converters.vector_Mat_to_Mat(imagePoints2);
-        return fisheye_stereoCalibrate_2(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, K1.nativeObj, D1.nativeObj, K2.nativeObj, D2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj);
+        return fisheye_stereoCalibrate_5(objectPoints_mat.nativeObj, imagePoints1_mat.nativeObj, imagePoints2_mat.nativeObj, K1.nativeObj, D1.nativeObj, K2.nativeObj, D2.nativeObj, imageSize.width, imageSize.height, R.nativeObj, T.nativeObj);
+    }
+
+
+    //
+    // C++:  bool cv::fisheye::solvePnP(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat& rvec, Mat& tvec, bool useExtrinsicGuess = false, int flags = SOLVEPNP_ITERATIVE, TermCriteria criteria = TermCriteria(TermCriteria::MAX_ITER + TermCriteria::EPS, 10, 1e-8))
+    //
+
+    /**
+     * Finds an object pose from 3D-2D point correspondences for fisheye camera model.
+     *
+     *     @param objectPoints Array of object points in the object coordinate space, Nx3 1-channel or
+     *     1xN/Nx1 3-channel, where N is the number of points. vector&lt;Point3d&gt; can also be passed here.
+     *     @param imagePoints Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel,
+     *     where N is the number of points. vector&lt;Point2d&gt; can also be passed here.
+     *     @param cameraMatrix Input camera intrinsic matrix \(\cameramatrix{A}\) .
+     *     @param distCoeffs Input vector of distortion coefficients (4x1/1x4).
+     *     @param rvec Output rotation vector (see REF: Rodrigues ) that, together with tvec, brings points from
+     *     the model coordinate system to the camera coordinate system.
+     *     @param tvec Output translation vector.
+     *     @param useExtrinsicGuess Parameter used for #SOLVEPNP_ITERATIVE. If true (1), the function uses
+     *     the provided rvec and tvec values as initial approximations of the rotation and translation
+     *     vectors, respectively, and further optimizes them.
+     *     @param flags Method for solving a PnP problem: see REF: calib3d_solvePnP_flags
+     *     @param criteria Termination criteria for internal undistortPoints call.
+     *     The function internally undistorts points with REF: undistortPoints and call REF: cv::solvePnP,
+     *     thus the input are very similar. More information about Perspective-n-Points is described in REF: calib3d_solvePnP
+     *     for more information.
+     * @return automatically generated
+     */
+    public static boolean fisheye_solvePnP(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat rvec, Mat tvec, boolean useExtrinsicGuess, int flags, TermCriteria criteria) {
+        return fisheye_solvePnP_0(objectPoints.nativeObj, imagePoints.nativeObj, cameraMatrix.nativeObj, distCoeffs.nativeObj, rvec.nativeObj, tvec.nativeObj, useExtrinsicGuess, flags, criteria.type, criteria.maxCount, criteria.epsilon);
+    }
+
+    /**
+     * Finds an object pose from 3D-2D point correspondences for fisheye camera model.
+     *
+     *     @param objectPoints Array of object points in the object coordinate space, Nx3 1-channel or
+     *     1xN/Nx1 3-channel, where N is the number of points. vector&lt;Point3d&gt; can also be passed here.
+     *     @param imagePoints Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel,
+     *     where N is the number of points. vector&lt;Point2d&gt; can also be passed here.
+     *     @param cameraMatrix Input camera intrinsic matrix \(\cameramatrix{A}\) .
+     *     @param distCoeffs Input vector of distortion coefficients (4x1/1x4).
+     *     @param rvec Output rotation vector (see REF: Rodrigues ) that, together with tvec, brings points from
+     *     the model coordinate system to the camera coordinate system.
+     *     @param tvec Output translation vector.
+     *     @param useExtrinsicGuess Parameter used for #SOLVEPNP_ITERATIVE. If true (1), the function uses
+     *     the provided rvec and tvec values as initial approximations of the rotation and translation
+     *     vectors, respectively, and further optimizes them.
+     *     @param flags Method for solving a PnP problem: see REF: calib3d_solvePnP_flags
+     *     The function internally undistorts points with REF: undistortPoints and call REF: cv::solvePnP,
+     *     thus the input are very similar. More information about Perspective-n-Points is described in REF: calib3d_solvePnP
+     *     for more information.
+     * @return automatically generated
+     */
+    public static boolean fisheye_solvePnP(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat rvec, Mat tvec, boolean useExtrinsicGuess, int flags) {
+        return fisheye_solvePnP_1(objectPoints.nativeObj, imagePoints.nativeObj, cameraMatrix.nativeObj, distCoeffs.nativeObj, rvec.nativeObj, tvec.nativeObj, useExtrinsicGuess, flags);
+    }
+
+    /**
+     * Finds an object pose from 3D-2D point correspondences for fisheye camera model.
+     *
+     *     @param objectPoints Array of object points in the object coordinate space, Nx3 1-channel or
+     *     1xN/Nx1 3-channel, where N is the number of points. vector&lt;Point3d&gt; can also be passed here.
+     *     @param imagePoints Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel,
+     *     where N is the number of points. vector&lt;Point2d&gt; can also be passed here.
+     *     @param cameraMatrix Input camera intrinsic matrix \(\cameramatrix{A}\) .
+     *     @param distCoeffs Input vector of distortion coefficients (4x1/1x4).
+     *     @param rvec Output rotation vector (see REF: Rodrigues ) that, together with tvec, brings points from
+     *     the model coordinate system to the camera coordinate system.
+     *     @param tvec Output translation vector.
+     *     @param useExtrinsicGuess Parameter used for #SOLVEPNP_ITERATIVE. If true (1), the function uses
+     *     the provided rvec and tvec values as initial approximations of the rotation and translation
+     *     vectors, respectively, and further optimizes them.
+     *     The function internally undistorts points with REF: undistortPoints and call REF: cv::solvePnP,
+     *     thus the input are very similar. More information about Perspective-n-Points is described in REF: calib3d_solvePnP
+     *     for more information.
+     * @return automatically generated
+     */
+    public static boolean fisheye_solvePnP(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat rvec, Mat tvec, boolean useExtrinsicGuess) {
+        return fisheye_solvePnP_2(objectPoints.nativeObj, imagePoints.nativeObj, cameraMatrix.nativeObj, distCoeffs.nativeObj, rvec.nativeObj, tvec.nativeObj, useExtrinsicGuess);
+    }
+
+    /**
+     * Finds an object pose from 3D-2D point correspondences for fisheye camera model.
+     *
+     *     @param objectPoints Array of object points in the object coordinate space, Nx3 1-channel or
+     *     1xN/Nx1 3-channel, where N is the number of points. vector&lt;Point3d&gt; can also be passed here.
+     *     @param imagePoints Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel,
+     *     where N is the number of points. vector&lt;Point2d&gt; can also be passed here.
+     *     @param cameraMatrix Input camera intrinsic matrix \(\cameramatrix{A}\) .
+     *     @param distCoeffs Input vector of distortion coefficients (4x1/1x4).
+     *     @param rvec Output rotation vector (see REF: Rodrigues ) that, together with tvec, brings points from
+     *     the model coordinate system to the camera coordinate system.
+     *     @param tvec Output translation vector.
+     *     the provided rvec and tvec values as initial approximations of the rotation and translation
+     *     vectors, respectively, and further optimizes them.
+     *     The function internally undistorts points with REF: undistortPoints and call REF: cv::solvePnP,
+     *     thus the input are very similar. More information about Perspective-n-Points is described in REF: calib3d_solvePnP
+     *     for more information.
+     * @return automatically generated
+     */
+    public static boolean fisheye_solvePnP(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat rvec, Mat tvec) {
+        return fisheye_solvePnP_3(objectPoints.nativeObj, imagePoints.nativeObj, cameraMatrix.nativeObj, distCoeffs.nativeObj, rvec.nativeObj, tvec.nativeObj);
+    }
+
+
+    //
+    // C++:  bool cv::fisheye::solvePnPRansac(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat& rvec, Mat& tvec, bool useExtrinsicGuess = false, int iterationsCount = 100, float reprojectionError = 8.0, double confidence = 0.99, Mat& inliers = Mat(), int flags = SOLVEPNP_ITERATIVE, TermCriteria criteria = TermCriteria(TermCriteria::MAX_ITER + TermCriteria::EPS, 10, 1e-8))
+    //
+
+    /**
+     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
+     *
+     *     @param objectPoints Array of object points in the object coordinate space, Nx3 1-channel or
+     *     1xN/Nx1 3-channel, where N is the number of points. vector&lt;Point3d&gt; can be also passed here.
+     *     @param imagePoints Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel,
+     *     where N is the number of points. vector&lt;Point2d&gt; can be also passed here.
+     *     @param cameraMatrix Input camera intrinsic matrix \(\cameramatrix{A}\) .
+     *     @param distCoeffs Input vector of distortion coefficients (4x1/1x4).
+     *     @param rvec Output rotation vector (see REF: Rodrigues ) that, together with tvec, brings points from
+     *     the model coordinate system to the camera coordinate system.
+     *     @param tvec Output translation vector.
+     *     @param useExtrinsicGuess Parameter used for #SOLVEPNP_ITERATIVE. If true (1), the function uses
+     *     the provided rvec and tvec values as initial approximations of the rotation and translation
+     *     vectors, respectively, and further optimizes them.
+     *     @param iterationsCount Number of iterations.
+     *     @param reprojectionError Inlier threshold value used by the RANSAC procedure. The parameter value
+     *     is the maximum allowed distance between the observed and computed point projections to consider it
+     *     an inlier.
+     *     @param confidence The probability that the algorithm produces a useful result.
+     *     @param inliers Output vector that contains indices of inliers in objectPoints and imagePoints .
+     *     @param flags Method for solving a PnP problem: see REF: calib3d_solvePnP_flags
+     *     This function returns the rotation and the translation vectors that transform a 3D point expressed in the object
+     *     coordinate frame to the camera coordinate frame, using different methods:
+     * <ul>
+     *   <li>
+     *      P3P methods (REF: SOLVEPNP_P3P, REF: SOLVEPNP_AP3P): need 4 input points to return a unique solution.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE Input points must be &gt;= 4 and object points must be coplanar.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE_SQUARE Special case suitable for marker pose estimation.
+     *     Number of input points must be 4. Object points must be defined in the following order:
+     *   </li>
+     *   <li>
+     *      point 0: [-squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 1: [ squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 2: [ squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 3: [-squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      for all the other flags, number of input points must be &gt;= 4 and object points can be in any configuration.
+     *   </li>
+     * </ul>
+     *     @param criteria Termination criteria for internal undistortPoints call.
+     *     The function interally undistorts points with REF: undistortPoints and call REF: cv::solvePnP,
+     *     thus the input are very similar. More information about Perspective-n-Points is described in REF: calib3d_solvePnP
+     *     for more information.
+     * @return automatically generated
+     */
+    public static boolean fisheye_solvePnPRansac(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat rvec, Mat tvec, boolean useExtrinsicGuess, int iterationsCount, float reprojectionError, double confidence, Mat inliers, int flags, TermCriteria criteria) {
+        return fisheye_solvePnPRansac_0(objectPoints.nativeObj, imagePoints.nativeObj, cameraMatrix.nativeObj, distCoeffs.nativeObj, rvec.nativeObj, tvec.nativeObj, useExtrinsicGuess, iterationsCount, reprojectionError, confidence, inliers.nativeObj, flags, criteria.type, criteria.maxCount, criteria.epsilon);
+    }
+
+    /**
+     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
+     *
+     *     @param objectPoints Array of object points in the object coordinate space, Nx3 1-channel or
+     *     1xN/Nx1 3-channel, where N is the number of points. vector&lt;Point3d&gt; can be also passed here.
+     *     @param imagePoints Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel,
+     *     where N is the number of points. vector&lt;Point2d&gt; can be also passed here.
+     *     @param cameraMatrix Input camera intrinsic matrix \(\cameramatrix{A}\) .
+     *     @param distCoeffs Input vector of distortion coefficients (4x1/1x4).
+     *     @param rvec Output rotation vector (see REF: Rodrigues ) that, together with tvec, brings points from
+     *     the model coordinate system to the camera coordinate system.
+     *     @param tvec Output translation vector.
+     *     @param useExtrinsicGuess Parameter used for #SOLVEPNP_ITERATIVE. If true (1), the function uses
+     *     the provided rvec and tvec values as initial approximations of the rotation and translation
+     *     vectors, respectively, and further optimizes them.
+     *     @param iterationsCount Number of iterations.
+     *     @param reprojectionError Inlier threshold value used by the RANSAC procedure. The parameter value
+     *     is the maximum allowed distance between the observed and computed point projections to consider it
+     *     an inlier.
+     *     @param confidence The probability that the algorithm produces a useful result.
+     *     @param inliers Output vector that contains indices of inliers in objectPoints and imagePoints .
+     *     @param flags Method for solving a PnP problem: see REF: calib3d_solvePnP_flags
+     *     This function returns the rotation and the translation vectors that transform a 3D point expressed in the object
+     *     coordinate frame to the camera coordinate frame, using different methods:
+     * <ul>
+     *   <li>
+     *      P3P methods (REF: SOLVEPNP_P3P, REF: SOLVEPNP_AP3P): need 4 input points to return a unique solution.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE Input points must be &gt;= 4 and object points must be coplanar.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE_SQUARE Special case suitable for marker pose estimation.
+     *     Number of input points must be 4. Object points must be defined in the following order:
+     *   </li>
+     *   <li>
+     *      point 0: [-squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 1: [ squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 2: [ squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 3: [-squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      for all the other flags, number of input points must be &gt;= 4 and object points can be in any configuration.
+     *   </li>
+     * </ul>
+     *     The function interally undistorts points with REF: undistortPoints and call REF: cv::solvePnP,
+     *     thus the input are very similar. More information about Perspective-n-Points is described in REF: calib3d_solvePnP
+     *     for more information.
+     * @return automatically generated
+     */
+    public static boolean fisheye_solvePnPRansac(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat rvec, Mat tvec, boolean useExtrinsicGuess, int iterationsCount, float reprojectionError, double confidence, Mat inliers, int flags) {
+        return fisheye_solvePnPRansac_1(objectPoints.nativeObj, imagePoints.nativeObj, cameraMatrix.nativeObj, distCoeffs.nativeObj, rvec.nativeObj, tvec.nativeObj, useExtrinsicGuess, iterationsCount, reprojectionError, confidence, inliers.nativeObj, flags);
+    }
+
+    /**
+     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
+     *
+     *     @param objectPoints Array of object points in the object coordinate space, Nx3 1-channel or
+     *     1xN/Nx1 3-channel, where N is the number of points. vector&lt;Point3d&gt; can be also passed here.
+     *     @param imagePoints Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel,
+     *     where N is the number of points. vector&lt;Point2d&gt; can be also passed here.
+     *     @param cameraMatrix Input camera intrinsic matrix \(\cameramatrix{A}\) .
+     *     @param distCoeffs Input vector of distortion coefficients (4x1/1x4).
+     *     @param rvec Output rotation vector (see REF: Rodrigues ) that, together with tvec, brings points from
+     *     the model coordinate system to the camera coordinate system.
+     *     @param tvec Output translation vector.
+     *     @param useExtrinsicGuess Parameter used for #SOLVEPNP_ITERATIVE. If true (1), the function uses
+     *     the provided rvec and tvec values as initial approximations of the rotation and translation
+     *     vectors, respectively, and further optimizes them.
+     *     @param iterationsCount Number of iterations.
+     *     @param reprojectionError Inlier threshold value used by the RANSAC procedure. The parameter value
+     *     is the maximum allowed distance between the observed and computed point projections to consider it
+     *     an inlier.
+     *     @param confidence The probability that the algorithm produces a useful result.
+     *     @param inliers Output vector that contains indices of inliers in objectPoints and imagePoints .
+     *     This function returns the rotation and the translation vectors that transform a 3D point expressed in the object
+     *     coordinate frame to the camera coordinate frame, using different methods:
+     * <ul>
+     *   <li>
+     *      P3P methods (REF: SOLVEPNP_P3P, REF: SOLVEPNP_AP3P): need 4 input points to return a unique solution.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE Input points must be &gt;= 4 and object points must be coplanar.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE_SQUARE Special case suitable for marker pose estimation.
+     *     Number of input points must be 4. Object points must be defined in the following order:
+     *   </li>
+     *   <li>
+     *      point 0: [-squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 1: [ squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 2: [ squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 3: [-squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      for all the other flags, number of input points must be &gt;= 4 and object points can be in any configuration.
+     *   </li>
+     * </ul>
+     *     The function interally undistorts points with REF: undistortPoints and call REF: cv::solvePnP,
+     *     thus the input are very similar. More information about Perspective-n-Points is described in REF: calib3d_solvePnP
+     *     for more information.
+     * @return automatically generated
+     */
+    public static boolean fisheye_solvePnPRansac(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat rvec, Mat tvec, boolean useExtrinsicGuess, int iterationsCount, float reprojectionError, double confidence, Mat inliers) {
+        return fisheye_solvePnPRansac_2(objectPoints.nativeObj, imagePoints.nativeObj, cameraMatrix.nativeObj, distCoeffs.nativeObj, rvec.nativeObj, tvec.nativeObj, useExtrinsicGuess, iterationsCount, reprojectionError, confidence, inliers.nativeObj);
+    }
+
+    /**
+     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
+     *
+     *     @param objectPoints Array of object points in the object coordinate space, Nx3 1-channel or
+     *     1xN/Nx1 3-channel, where N is the number of points. vector&lt;Point3d&gt; can be also passed here.
+     *     @param imagePoints Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel,
+     *     where N is the number of points. vector&lt;Point2d&gt; can be also passed here.
+     *     @param cameraMatrix Input camera intrinsic matrix \(\cameramatrix{A}\) .
+     *     @param distCoeffs Input vector of distortion coefficients (4x1/1x4).
+     *     @param rvec Output rotation vector (see REF: Rodrigues ) that, together with tvec, brings points from
+     *     the model coordinate system to the camera coordinate system.
+     *     @param tvec Output translation vector.
+     *     @param useExtrinsicGuess Parameter used for #SOLVEPNP_ITERATIVE. If true (1), the function uses
+     *     the provided rvec and tvec values as initial approximations of the rotation and translation
+     *     vectors, respectively, and further optimizes them.
+     *     @param iterationsCount Number of iterations.
+     *     @param reprojectionError Inlier threshold value used by the RANSAC procedure. The parameter value
+     *     is the maximum allowed distance between the observed and computed point projections to consider it
+     *     an inlier.
+     *     @param confidence The probability that the algorithm produces a useful result.
+     *     This function returns the rotation and the translation vectors that transform a 3D point expressed in the object
+     *     coordinate frame to the camera coordinate frame, using different methods:
+     * <ul>
+     *   <li>
+     *      P3P methods (REF: SOLVEPNP_P3P, REF: SOLVEPNP_AP3P): need 4 input points to return a unique solution.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE Input points must be &gt;= 4 and object points must be coplanar.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE_SQUARE Special case suitable for marker pose estimation.
+     *     Number of input points must be 4. Object points must be defined in the following order:
+     *   </li>
+     *   <li>
+     *      point 0: [-squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 1: [ squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 2: [ squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 3: [-squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      for all the other flags, number of input points must be &gt;= 4 and object points can be in any configuration.
+     *   </li>
+     * </ul>
+     *     The function interally undistorts points with REF: undistortPoints and call REF: cv::solvePnP,
+     *     thus the input are very similar. More information about Perspective-n-Points is described in REF: calib3d_solvePnP
+     *     for more information.
+     * @return automatically generated
+     */
+    public static boolean fisheye_solvePnPRansac(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat rvec, Mat tvec, boolean useExtrinsicGuess, int iterationsCount, float reprojectionError, double confidence) {
+        return fisheye_solvePnPRansac_3(objectPoints.nativeObj, imagePoints.nativeObj, cameraMatrix.nativeObj, distCoeffs.nativeObj, rvec.nativeObj, tvec.nativeObj, useExtrinsicGuess, iterationsCount, reprojectionError, confidence);
+    }
+
+    /**
+     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
+     *
+     *     @param objectPoints Array of object points in the object coordinate space, Nx3 1-channel or
+     *     1xN/Nx1 3-channel, where N is the number of points. vector&lt;Point3d&gt; can be also passed here.
+     *     @param imagePoints Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel,
+     *     where N is the number of points. vector&lt;Point2d&gt; can be also passed here.
+     *     @param cameraMatrix Input camera intrinsic matrix \(\cameramatrix{A}\) .
+     *     @param distCoeffs Input vector of distortion coefficients (4x1/1x4).
+     *     @param rvec Output rotation vector (see REF: Rodrigues ) that, together with tvec, brings points from
+     *     the model coordinate system to the camera coordinate system.
+     *     @param tvec Output translation vector.
+     *     @param useExtrinsicGuess Parameter used for #SOLVEPNP_ITERATIVE. If true (1), the function uses
+     *     the provided rvec and tvec values as initial approximations of the rotation and translation
+     *     vectors, respectively, and further optimizes them.
+     *     @param iterationsCount Number of iterations.
+     *     @param reprojectionError Inlier threshold value used by the RANSAC procedure. The parameter value
+     *     is the maximum allowed distance between the observed and computed point projections to consider it
+     *     an inlier.
+     *     This function returns the rotation and the translation vectors that transform a 3D point expressed in the object
+     *     coordinate frame to the camera coordinate frame, using different methods:
+     * <ul>
+     *   <li>
+     *      P3P methods (REF: SOLVEPNP_P3P, REF: SOLVEPNP_AP3P): need 4 input points to return a unique solution.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE Input points must be &gt;= 4 and object points must be coplanar.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE_SQUARE Special case suitable for marker pose estimation.
+     *     Number of input points must be 4. Object points must be defined in the following order:
+     *   </li>
+     *   <li>
+     *      point 0: [-squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 1: [ squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 2: [ squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 3: [-squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      for all the other flags, number of input points must be &gt;= 4 and object points can be in any configuration.
+     *   </li>
+     * </ul>
+     *     The function interally undistorts points with REF: undistortPoints and call REF: cv::solvePnP,
+     *     thus the input are very similar. More information about Perspective-n-Points is described in REF: calib3d_solvePnP
+     *     for more information.
+     * @return automatically generated
+     */
+    public static boolean fisheye_solvePnPRansac(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat rvec, Mat tvec, boolean useExtrinsicGuess, int iterationsCount, float reprojectionError) {
+        return fisheye_solvePnPRansac_4(objectPoints.nativeObj, imagePoints.nativeObj, cameraMatrix.nativeObj, distCoeffs.nativeObj, rvec.nativeObj, tvec.nativeObj, useExtrinsicGuess, iterationsCount, reprojectionError);
+    }
+
+    /**
+     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
+     *
+     *     @param objectPoints Array of object points in the object coordinate space, Nx3 1-channel or
+     *     1xN/Nx1 3-channel, where N is the number of points. vector&lt;Point3d&gt; can be also passed here.
+     *     @param imagePoints Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel,
+     *     where N is the number of points. vector&lt;Point2d&gt; can be also passed here.
+     *     @param cameraMatrix Input camera intrinsic matrix \(\cameramatrix{A}\) .
+     *     @param distCoeffs Input vector of distortion coefficients (4x1/1x4).
+     *     @param rvec Output rotation vector (see REF: Rodrigues ) that, together with tvec, brings points from
+     *     the model coordinate system to the camera coordinate system.
+     *     @param tvec Output translation vector.
+     *     @param useExtrinsicGuess Parameter used for #SOLVEPNP_ITERATIVE. If true (1), the function uses
+     *     the provided rvec and tvec values as initial approximations of the rotation and translation
+     *     vectors, respectively, and further optimizes them.
+     *     @param iterationsCount Number of iterations.
+     *     is the maximum allowed distance between the observed and computed point projections to consider it
+     *     an inlier.
+     *     This function returns the rotation and the translation vectors that transform a 3D point expressed in the object
+     *     coordinate frame to the camera coordinate frame, using different methods:
+     * <ul>
+     *   <li>
+     *      P3P methods (REF: SOLVEPNP_P3P, REF: SOLVEPNP_AP3P): need 4 input points to return a unique solution.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE Input points must be &gt;= 4 and object points must be coplanar.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE_SQUARE Special case suitable for marker pose estimation.
+     *     Number of input points must be 4. Object points must be defined in the following order:
+     *   </li>
+     *   <li>
+     *      point 0: [-squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 1: [ squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 2: [ squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 3: [-squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      for all the other flags, number of input points must be &gt;= 4 and object points can be in any configuration.
+     *   </li>
+     * </ul>
+     *     The function interally undistorts points with REF: undistortPoints and call REF: cv::solvePnP,
+     *     thus the input are very similar. More information about Perspective-n-Points is described in REF: calib3d_solvePnP
+     *     for more information.
+     * @return automatically generated
+     */
+    public static boolean fisheye_solvePnPRansac(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat rvec, Mat tvec, boolean useExtrinsicGuess, int iterationsCount) {
+        return fisheye_solvePnPRansac_5(objectPoints.nativeObj, imagePoints.nativeObj, cameraMatrix.nativeObj, distCoeffs.nativeObj, rvec.nativeObj, tvec.nativeObj, useExtrinsicGuess, iterationsCount);
+    }
+
+    /**
+     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
+     *
+     *     @param objectPoints Array of object points in the object coordinate space, Nx3 1-channel or
+     *     1xN/Nx1 3-channel, where N is the number of points. vector&lt;Point3d&gt; can be also passed here.
+     *     @param imagePoints Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel,
+     *     where N is the number of points. vector&lt;Point2d&gt; can be also passed here.
+     *     @param cameraMatrix Input camera intrinsic matrix \(\cameramatrix{A}\) .
+     *     @param distCoeffs Input vector of distortion coefficients (4x1/1x4).
+     *     @param rvec Output rotation vector (see REF: Rodrigues ) that, together with tvec, brings points from
+     *     the model coordinate system to the camera coordinate system.
+     *     @param tvec Output translation vector.
+     *     @param useExtrinsicGuess Parameter used for #SOLVEPNP_ITERATIVE. If true (1), the function uses
+     *     the provided rvec and tvec values as initial approximations of the rotation and translation
+     *     vectors, respectively, and further optimizes them.
+     *     is the maximum allowed distance between the observed and computed point projections to consider it
+     *     an inlier.
+     *     This function returns the rotation and the translation vectors that transform a 3D point expressed in the object
+     *     coordinate frame to the camera coordinate frame, using different methods:
+     * <ul>
+     *   <li>
+     *      P3P methods (REF: SOLVEPNP_P3P, REF: SOLVEPNP_AP3P): need 4 input points to return a unique solution.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE Input points must be &gt;= 4 and object points must be coplanar.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE_SQUARE Special case suitable for marker pose estimation.
+     *     Number of input points must be 4. Object points must be defined in the following order:
+     *   </li>
+     *   <li>
+     *      point 0: [-squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 1: [ squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 2: [ squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 3: [-squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      for all the other flags, number of input points must be &gt;= 4 and object points can be in any configuration.
+     *   </li>
+     * </ul>
+     *     The function interally undistorts points with REF: undistortPoints and call REF: cv::solvePnP,
+     *     thus the input are very similar. More information about Perspective-n-Points is described in REF: calib3d_solvePnP
+     *     for more information.
+     * @return automatically generated
+     */
+    public static boolean fisheye_solvePnPRansac(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat rvec, Mat tvec, boolean useExtrinsicGuess) {
+        return fisheye_solvePnPRansac_6(objectPoints.nativeObj, imagePoints.nativeObj, cameraMatrix.nativeObj, distCoeffs.nativeObj, rvec.nativeObj, tvec.nativeObj, useExtrinsicGuess);
+    }
+
+    /**
+     * Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
+     *
+     *     @param objectPoints Array of object points in the object coordinate space, Nx3 1-channel or
+     *     1xN/Nx1 3-channel, where N is the number of points. vector&lt;Point3d&gt; can be also passed here.
+     *     @param imagePoints Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel,
+     *     where N is the number of points. vector&lt;Point2d&gt; can be also passed here.
+     *     @param cameraMatrix Input camera intrinsic matrix \(\cameramatrix{A}\) .
+     *     @param distCoeffs Input vector of distortion coefficients (4x1/1x4).
+     *     @param rvec Output rotation vector (see REF: Rodrigues ) that, together with tvec, brings points from
+     *     the model coordinate system to the camera coordinate system.
+     *     @param tvec Output translation vector.
+     *     the provided rvec and tvec values as initial approximations of the rotation and translation
+     *     vectors, respectively, and further optimizes them.
+     *     is the maximum allowed distance between the observed and computed point projections to consider it
+     *     an inlier.
+     *     This function returns the rotation and the translation vectors that transform a 3D point expressed in the object
+     *     coordinate frame to the camera coordinate frame, using different methods:
+     * <ul>
+     *   <li>
+     *      P3P methods (REF: SOLVEPNP_P3P, REF: SOLVEPNP_AP3P): need 4 input points to return a unique solution.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE Input points must be &gt;= 4 and object points must be coplanar.
+     *   </li>
+     *   <li>
+     *      REF: SOLVEPNP_IPPE_SQUARE Special case suitable for marker pose estimation.
+     *     Number of input points must be 4. Object points must be defined in the following order:
+     *   </li>
+     *   <li>
+     *      point 0: [-squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 1: [ squareLength / 2,  squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 2: [ squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      point 3: [-squareLength / 2, -squareLength / 2, 0]
+     *   </li>
+     *   <li>
+     *      for all the other flags, number of input points must be &gt;= 4 and object points can be in any configuration.
+     *   </li>
+     * </ul>
+     *     The function interally undistorts points with REF: undistortPoints and call REF: cv::solvePnP,
+     *     thus the input are very similar. More information about Perspective-n-Points is described in REF: calib3d_solvePnP
+     *     for more information.
+     * @return automatically generated
+     */
+    public static boolean fisheye_solvePnPRansac(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat rvec, Mat tvec) {
+        return fisheye_solvePnPRansac_7(objectPoints.nativeObj, imagePoints.nativeObj, cameraMatrix.nativeObj, distCoeffs.nativeObj, rvec.nativeObj, tvec.nativeObj);
     }
 
 
@@ -11786,15 +13473,20 @@ public class Calib3d {
     // C++:  void cv::calibrationMatrixValues(Mat cameraMatrix, Size imageSize, double apertureWidth, double apertureHeight, double& fovx, double& fovy, double& focalLength, Point2d& principalPoint, double& aspectRatio)
     private static native void calibrationMatrixValues_0(long cameraMatrix_nativeObj, double imageSize_width, double imageSize_height, double apertureWidth, double apertureHeight, double[] fovx_out, double[] fovy_out, double[] focalLength_out, double[] principalPoint_out, double[] aspectRatio_out);
 
-    // C++:  double cv::stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat& cameraMatrix1, Mat& distCoeffs1, Mat& cameraMatrix2, Mat& distCoeffs2, Size imageSize, Mat& R, Mat& T, Mat& E, Mat& F, Mat& perViewErrors, int flags = CALIB_FIX_INTRINSIC, TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 30, 1e-6))
-    private static native double stereoCalibrateExtended_0(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long E_nativeObj, long F_nativeObj, long perViewErrors_nativeObj, int flags, int criteria_type, int criteria_maxCount, double criteria_epsilon);
-    private static native double stereoCalibrateExtended_1(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long E_nativeObj, long F_nativeObj, long perViewErrors_nativeObj, int flags);
-    private static native double stereoCalibrateExtended_2(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long E_nativeObj, long F_nativeObj, long perViewErrors_nativeObj);
+    // C++:  double cv::stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat& cameraMatrix1, Mat& distCoeffs1, Mat& cameraMatrix2, Mat& distCoeffs2, Size imageSize, Mat& R, Mat& T, Mat& E, Mat& F, vector_Mat& rvecs, vector_Mat& tvecs, Mat& perViewErrors, int flags = CALIB_FIX_INTRINSIC, TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 30, 1e-6))
+    private static native double stereoCalibrateExtended_0(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long E_nativeObj, long F_nativeObj, long rvecs_mat_nativeObj, long tvecs_mat_nativeObj, long perViewErrors_nativeObj, int flags, int criteria_type, int criteria_maxCount, double criteria_epsilon);
+    private static native double stereoCalibrateExtended_1(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long E_nativeObj, long F_nativeObj, long rvecs_mat_nativeObj, long tvecs_mat_nativeObj, long perViewErrors_nativeObj, int flags);
+    private static native double stereoCalibrateExtended_2(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long E_nativeObj, long F_nativeObj, long rvecs_mat_nativeObj, long tvecs_mat_nativeObj, long perViewErrors_nativeObj);
 
     // C++:  double cv::stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat& cameraMatrix1, Mat& distCoeffs1, Mat& cameraMatrix2, Mat& distCoeffs2, Size imageSize, Mat& R, Mat& T, Mat& E, Mat& F, int flags = CALIB_FIX_INTRINSIC, TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 30, 1e-6))
     private static native double stereoCalibrate_0(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long E_nativeObj, long F_nativeObj, int flags, int criteria_type, int criteria_maxCount, double criteria_epsilon);
     private static native double stereoCalibrate_1(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long E_nativeObj, long F_nativeObj, int flags);
     private static native double stereoCalibrate_2(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long E_nativeObj, long F_nativeObj);
+
+    // C++:  double cv::stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat& cameraMatrix1, Mat& distCoeffs1, Mat& cameraMatrix2, Mat& distCoeffs2, Size imageSize, Mat& R, Mat& T, Mat& E, Mat& F, Mat& perViewErrors, int flags = CALIB_FIX_INTRINSIC, TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 30, 1e-6))
+    private static native double stereoCalibrate_3(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long E_nativeObj, long F_nativeObj, long perViewErrors_nativeObj, int flags, int criteria_type, int criteria_maxCount, double criteria_epsilon);
+    private static native double stereoCalibrate_4(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long E_nativeObj, long F_nativeObj, long perViewErrors_nativeObj, int flags);
+    private static native double stereoCalibrate_5(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long E_nativeObj, long F_nativeObj, long perViewErrors_nativeObj);
 
     // C++:  void cv::stereoRectify(Mat cameraMatrix1, Mat distCoeffs1, Mat cameraMatrix2, Mat distCoeffs2, Size imageSize, Mat R, Mat T, Mat& R1, Mat& R2, Mat& P1, Mat& P2, Mat& Q, int flags = CALIB_ZERO_DISPARITY, double alpha = -1, Size newImageSize = Size(), Rect* validPixROI1 = 0, Rect* validPixROI2 = 0)
     private static native void stereoRectify_0(long cameraMatrix1_nativeObj, long distCoeffs1_nativeObj, long cameraMatrix2_nativeObj, long distCoeffs2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long R1_nativeObj, long R2_nativeObj, long P1_nativeObj, long P2_nativeObj, long Q_nativeObj, int flags, double alpha, double newImageSize_width, double newImageSize_height, double[] validPixROI1_out, double[] validPixROI2_out);
@@ -11962,6 +13654,15 @@ public class Calib3d {
     private static native long estimateAffinePartial2D_5(long from_nativeObj, long to_nativeObj, long inliers_nativeObj);
     private static native long estimateAffinePartial2D_6(long from_nativeObj, long to_nativeObj);
 
+    // C++:  Vec2d cv::estimateTranslation2D(Mat from, Mat to, Mat& inliers = Mat(), int method = RANSAC, double ransacReprojThreshold = 3, size_t maxIters = 2000, double confidence = 0.99, size_t refineIters = 0)
+    private static native double[] estimateTranslation2D_0(long from_nativeObj, long to_nativeObj, long inliers_nativeObj, int method, double ransacReprojThreshold, long maxIters, double confidence, long refineIters);
+    private static native double[] estimateTranslation2D_1(long from_nativeObj, long to_nativeObj, long inliers_nativeObj, int method, double ransacReprojThreshold, long maxIters, double confidence);
+    private static native double[] estimateTranslation2D_2(long from_nativeObj, long to_nativeObj, long inliers_nativeObj, int method, double ransacReprojThreshold, long maxIters);
+    private static native double[] estimateTranslation2D_3(long from_nativeObj, long to_nativeObj, long inliers_nativeObj, int method, double ransacReprojThreshold);
+    private static native double[] estimateTranslation2D_4(long from_nativeObj, long to_nativeObj, long inliers_nativeObj, int method);
+    private static native double[] estimateTranslation2D_5(long from_nativeObj, long to_nativeObj, long inliers_nativeObj);
+    private static native double[] estimateTranslation2D_6(long from_nativeObj, long to_nativeObj);
+
     // C++:  int cv::decomposeHomographyMat(Mat H, Mat K, vector_Mat& rotations, vector_Mat& translations, vector_Mat& normals)
     private static native int decomposeHomographyMat_0(long H_nativeObj, long K_nativeObj, long rotations_mat_nativeObj, long translations_mat_nativeObj, long normals_mat_nativeObj);
 
@@ -11992,7 +13693,7 @@ public class Calib3d {
     // C++:  void cv::undistortPoints(Mat src, Mat& dst, Mat cameraMatrix, Mat distCoeffs, Mat R, Mat P, TermCriteria criteria)
     private static native void undistortPointsIter_0(long src_nativeObj, long dst_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long R_nativeObj, long P_nativeObj, int criteria_type, int criteria_maxCount, double criteria_epsilon);
 
-    // C++:  void cv::undistortImagePoints(Mat src, Mat& dst, Mat cameraMatrix, Mat distCoeffs, TermCriteria arg1 = TermCriteria(TermCriteria::MAX_ITER + TermCriteria::EPS, 5, 0.01))
+    // C++:  void cv::undistortImagePoints(Mat src, Mat& dst, Mat cameraMatrix, Mat distCoeffs, TermCriteria arg1 = TermCriteria(TermCriteria::MAX_ITER, 5, 0.01))
     private static native void undistortImagePoints_0(long src_nativeObj, long dst_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, int arg1_type, int arg1_maxCount, double arg1_epsilon);
     private static native void undistortImagePoints_1(long src_nativeObj, long dst_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj);
 
@@ -12004,6 +13705,10 @@ public class Calib3d {
     // C++:  void cv::fisheye::distortPoints(Mat undistorted, Mat& distorted, Mat K, Mat D, double alpha = 0)
     private static native void fisheye_distortPoints_0(long undistorted_nativeObj, long distorted_nativeObj, long K_nativeObj, long D_nativeObj, double alpha);
     private static native void fisheye_distortPoints_1(long undistorted_nativeObj, long distorted_nativeObj, long K_nativeObj, long D_nativeObj);
+
+    // C++:  void cv::fisheye::distortPoints(Mat undistorted, Mat& distorted, Mat Kundistorted, Mat K, Mat D, double alpha = 0)
+    private static native void fisheye_distortPoints_2(long undistorted_nativeObj, long distorted_nativeObj, long Kundistorted_nativeObj, long K_nativeObj, long D_nativeObj, double alpha);
+    private static native void fisheye_distortPoints_3(long undistorted_nativeObj, long distorted_nativeObj, long Kundistorted_nativeObj, long K_nativeObj, long D_nativeObj);
 
     // C++:  void cv::fisheye::undistortPoints(Mat distorted, Mat& undistorted, Mat K, Mat D, Mat R = Mat(), Mat P = Mat(), TermCriteria criteria = TermCriteria(TermCriteria::MAX_ITER + TermCriteria::EPS, 10, 1e-8))
     private static native void fisheye_undistortPoints_0(long distorted_nativeObj, long undistorted_nativeObj, long K_nativeObj, long D_nativeObj, long R_nativeObj, long P_nativeObj, int criteria_type, int criteria_maxCount, double criteria_epsilon);
@@ -12036,9 +13741,30 @@ public class Calib3d {
     private static native void fisheye_stereoRectify_2(long K1_nativeObj, long D1_nativeObj, long K2_nativeObj, long D2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long tvec_nativeObj, long R1_nativeObj, long R2_nativeObj, long P1_nativeObj, long P2_nativeObj, long Q_nativeObj, int flags, double newImageSize_width, double newImageSize_height);
     private static native void fisheye_stereoRectify_3(long K1_nativeObj, long D1_nativeObj, long K2_nativeObj, long D2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long tvec_nativeObj, long R1_nativeObj, long R2_nativeObj, long P1_nativeObj, long P2_nativeObj, long Q_nativeObj, int flags);
 
+    // C++:  double cv::fisheye::stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat& K1, Mat& D1, Mat& K2, Mat& D2, Size imageSize, Mat& R, Mat& T, vector_Mat& rvecs, vector_Mat& tvecs, int flags = fisheye::CALIB_FIX_INTRINSIC, TermCriteria criteria = TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON))
+    private static native double fisheye_stereoCalibrate_0(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long K1_nativeObj, long D1_nativeObj, long K2_nativeObj, long D2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long rvecs_mat_nativeObj, long tvecs_mat_nativeObj, int flags, int criteria_type, int criteria_maxCount, double criteria_epsilon);
+    private static native double fisheye_stereoCalibrate_1(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long K1_nativeObj, long D1_nativeObj, long K2_nativeObj, long D2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long rvecs_mat_nativeObj, long tvecs_mat_nativeObj, int flags);
+    private static native double fisheye_stereoCalibrate_2(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long K1_nativeObj, long D1_nativeObj, long K2_nativeObj, long D2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, long rvecs_mat_nativeObj, long tvecs_mat_nativeObj);
+
     // C++:  double cv::fisheye::stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat& K1, Mat& D1, Mat& K2, Mat& D2, Size imageSize, Mat& R, Mat& T, int flags = fisheye::CALIB_FIX_INTRINSIC, TermCriteria criteria = TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON))
-    private static native double fisheye_stereoCalibrate_0(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long K1_nativeObj, long D1_nativeObj, long K2_nativeObj, long D2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, int flags, int criteria_type, int criteria_maxCount, double criteria_epsilon);
-    private static native double fisheye_stereoCalibrate_1(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long K1_nativeObj, long D1_nativeObj, long K2_nativeObj, long D2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, int flags);
-    private static native double fisheye_stereoCalibrate_2(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long K1_nativeObj, long D1_nativeObj, long K2_nativeObj, long D2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj);
+    private static native double fisheye_stereoCalibrate_3(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long K1_nativeObj, long D1_nativeObj, long K2_nativeObj, long D2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, int flags, int criteria_type, int criteria_maxCount, double criteria_epsilon);
+    private static native double fisheye_stereoCalibrate_4(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long K1_nativeObj, long D1_nativeObj, long K2_nativeObj, long D2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj, int flags);
+    private static native double fisheye_stereoCalibrate_5(long objectPoints_mat_nativeObj, long imagePoints1_mat_nativeObj, long imagePoints2_mat_nativeObj, long K1_nativeObj, long D1_nativeObj, long K2_nativeObj, long D2_nativeObj, double imageSize_width, double imageSize_height, long R_nativeObj, long T_nativeObj);
+
+    // C++:  bool cv::fisheye::solvePnP(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat& rvec, Mat& tvec, bool useExtrinsicGuess = false, int flags = SOLVEPNP_ITERATIVE, TermCriteria criteria = TermCriteria(TermCriteria::MAX_ITER + TermCriteria::EPS, 10, 1e-8))
+    private static native boolean fisheye_solvePnP_0(long objectPoints_nativeObj, long imagePoints_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long rvec_nativeObj, long tvec_nativeObj, boolean useExtrinsicGuess, int flags, int criteria_type, int criteria_maxCount, double criteria_epsilon);
+    private static native boolean fisheye_solvePnP_1(long objectPoints_nativeObj, long imagePoints_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long rvec_nativeObj, long tvec_nativeObj, boolean useExtrinsicGuess, int flags);
+    private static native boolean fisheye_solvePnP_2(long objectPoints_nativeObj, long imagePoints_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long rvec_nativeObj, long tvec_nativeObj, boolean useExtrinsicGuess);
+    private static native boolean fisheye_solvePnP_3(long objectPoints_nativeObj, long imagePoints_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long rvec_nativeObj, long tvec_nativeObj);
+
+    // C++:  bool cv::fisheye::solvePnPRansac(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, Mat& rvec, Mat& tvec, bool useExtrinsicGuess = false, int iterationsCount = 100, float reprojectionError = 8.0, double confidence = 0.99, Mat& inliers = Mat(), int flags = SOLVEPNP_ITERATIVE, TermCriteria criteria = TermCriteria(TermCriteria::MAX_ITER + TermCriteria::EPS, 10, 1e-8))
+    private static native boolean fisheye_solvePnPRansac_0(long objectPoints_nativeObj, long imagePoints_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long rvec_nativeObj, long tvec_nativeObj, boolean useExtrinsicGuess, int iterationsCount, float reprojectionError, double confidence, long inliers_nativeObj, int flags, int criteria_type, int criteria_maxCount, double criteria_epsilon);
+    private static native boolean fisheye_solvePnPRansac_1(long objectPoints_nativeObj, long imagePoints_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long rvec_nativeObj, long tvec_nativeObj, boolean useExtrinsicGuess, int iterationsCount, float reprojectionError, double confidence, long inliers_nativeObj, int flags);
+    private static native boolean fisheye_solvePnPRansac_2(long objectPoints_nativeObj, long imagePoints_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long rvec_nativeObj, long tvec_nativeObj, boolean useExtrinsicGuess, int iterationsCount, float reprojectionError, double confidence, long inliers_nativeObj);
+    private static native boolean fisheye_solvePnPRansac_3(long objectPoints_nativeObj, long imagePoints_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long rvec_nativeObj, long tvec_nativeObj, boolean useExtrinsicGuess, int iterationsCount, float reprojectionError, double confidence);
+    private static native boolean fisheye_solvePnPRansac_4(long objectPoints_nativeObj, long imagePoints_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long rvec_nativeObj, long tvec_nativeObj, boolean useExtrinsicGuess, int iterationsCount, float reprojectionError);
+    private static native boolean fisheye_solvePnPRansac_5(long objectPoints_nativeObj, long imagePoints_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long rvec_nativeObj, long tvec_nativeObj, boolean useExtrinsicGuess, int iterationsCount);
+    private static native boolean fisheye_solvePnPRansac_6(long objectPoints_nativeObj, long imagePoints_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long rvec_nativeObj, long tvec_nativeObj, boolean useExtrinsicGuess);
+    private static native boolean fisheye_solvePnPRansac_7(long objectPoints_nativeObj, long imagePoints_nativeObj, long cameraMatrix_nativeObj, long distCoeffs_nativeObj, long rvec_nativeObj, long tvec_nativeObj);
 
 }

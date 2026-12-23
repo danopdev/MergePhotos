@@ -19,7 +19,10 @@ import org.opencv.utils.Converters;
 public class Subdiv2D {
 
     protected final long nativeObj;
-    protected Subdiv2D(long addr) { nativeObj = addr; }
+    protected Subdiv2D(long addr) {
+      nativeObj = addr;
+
+    }
 
     public long getNativeObjAddr() { return nativeObj; }
 
@@ -75,17 +78,33 @@ public class Subdiv2D {
 
 
     //
+    // C++:   cv::Subdiv2D::Subdiv2D(Rect2f rect2f)
+    //
+
+    // Unknown type 'Rect2f' (I), skipping the function
+
+
+    //
     // C++:  void cv::Subdiv2D::initDelaunay(Rect rect)
     //
 
     /**
-     * Creates a new empty Delaunay subdivision
+     *
+     *
+     *     Creates a new empty Delaunay subdivision
      *
      *     @param rect Rectangle that includes all of the 2D points that are to be added to the subdivision.
      */
     public void initDelaunay(Rect rect) {
         initDelaunay_0(nativeObj, rect.x, rect.y, rect.width, rect.height);
     }
+
+
+    //
+    // C++:  void cv::Subdiv2D::initDelaunay(Rect2f rect)
+    //
+
+    // Unknown type 'Rect2f' (I), skipping the function
 
 
     //
@@ -193,7 +212,7 @@ public class Subdiv2D {
     public int findNearest(Point pt, Point nearestPt) {
         double[] nearestPt_out = new double[2];
         int retVal = findNearest_0(nativeObj, pt.x, pt.y, nearestPt_out);
-        if(nearestPt!=null){ nearestPt.x = nearestPt_out[0]; nearestPt.y = nearestPt_out[1]; } 
+        if(nearestPt!=null){ nearestPt.x = nearestPt_out[0]; nearestPt.y = nearestPt_out[1]; }
         return retVal;
     }
 
@@ -436,7 +455,7 @@ public class Subdiv2D {
     public int edgeOrg(int edge, Point orgpt) {
         double[] orgpt_out = new double[2];
         int retVal = edgeOrg_0(nativeObj, edge, orgpt_out);
-        if(orgpt!=null){ orgpt.x = orgpt_out[0]; orgpt.y = orgpt_out[1]; } 
+        if(orgpt!=null){ orgpt.x = orgpt_out[0]; orgpt.y = orgpt_out[1]; }
         return retVal;
     }
 
@@ -467,7 +486,7 @@ public class Subdiv2D {
     public int edgeDst(int edge, Point dstpt) {
         double[] dstpt_out = new double[2];
         int retVal = edgeDst_0(nativeObj, edge, dstpt_out);
-        if(dstpt!=null){ dstpt.x = dstpt_out[0]; dstpt.y = dstpt_out[1]; } 
+        if(dstpt!=null){ dstpt.x = dstpt_out[0]; dstpt.y = dstpt_out[1]; }
         return retVal;
     }
 
@@ -548,7 +567,7 @@ public class Subdiv2D {
     private static native int edgeDst_0(long nativeObj, int edge, double[] dstpt_out);
     private static native int edgeDst_1(long nativeObj, int edge);
 
-    // native support for java finalize()
+    // native support for java finalize() or cleaner
     private static native void delete(long nativeObj);
 
 }

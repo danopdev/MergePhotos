@@ -589,10 +589,10 @@ public class DescriptorMatcher extends Algorithm {
 
 
     //
-    // C++:  void cv::DescriptorMatcher::write(Ptr_FileStorage fs, String name = String())
+    // C++:  void cv::DescriptorMatcher::write(FileStorage fs, String name)
     //
 
-    // Unknown type 'Ptr_FileStorage' (I), skipping the function
+    // Unknown type 'FileStorage' (I), skipping the function
 
 
     @Override
@@ -664,7 +664,7 @@ public class DescriptorMatcher extends Algorithm {
     // C++: static Ptr_DescriptorMatcher cv::DescriptorMatcher::create(DescriptorMatcher_MatcherType matcherType)
     private static native long create_1(int matcherType);
 
-    // native support for java finalize()
+    // native support for java finalize() or cleaner
     private static native void delete(long nativeObj);
 
 }

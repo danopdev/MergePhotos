@@ -21,7 +21,10 @@ package org.opencv.core;
 public class Algorithm {
 
     protected final long nativeObj;
-    protected Algorithm(long addr) { nativeObj = addr; }
+    protected Algorithm(long addr) {
+      nativeObj = addr;
+
+    }
 
     public long getNativeObjAddr() { return nativeObj; }
 
@@ -41,10 +44,17 @@ public class Algorithm {
 
 
     //
-    // C++:  void cv::Algorithm::write(Ptr_FileStorage fs, String name = String())
+    // C++:  void cv::Algorithm::write(FileStorage fs)
     //
 
-    // Unknown type 'Ptr_FileStorage' (I), skipping the function
+    // Unknown type 'FileStorage' (I), skipping the function
+
+
+    //
+    // C++:  void cv::Algorithm::write(FileStorage fs, String name)
+    //
+
+    // Unknown type 'FileStorage' (I), skipping the function
 
 
     //
@@ -114,7 +124,7 @@ public class Algorithm {
     // C++:  String cv::Algorithm::getDefaultName()
     private static native String getDefaultName_0(long nativeObj);
 
-    // native support for java finalize()
+    // native support for java finalize() or cleaner
     private static native void delete(long nativeObj);
 
 }

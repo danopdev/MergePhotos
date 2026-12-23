@@ -31,7 +31,10 @@ import org.opencv.utils.Converters;
 public class Net {
 
     protected final long nativeObj;
-    protected Net(long addr) { nativeObj = addr; }
+    protected Net(long addr) {
+      nativeObj = addr;
+
+    }
 
     public long getNativeObjAddr() { return nativeObj; }
 
@@ -123,6 +126,36 @@ public class Net {
 
 
     //
+    // C++:  void cv::dnn::Net::dumpToPbtxt(String path)
+    //
+
+    /**
+     * Dump net structure, hyperparameters, backend, target and fusion to pbtxt file
+     * @param path   path to output file with .pbtxt extension
+     *
+     * Use Netron (https://netron.app) to open the target file to visualize the model.
+     * Call method after setInput(). To see correct backend, target and fusion run after forward().
+     */
+    public void dumpToPbtxt(String path) {
+        dumpToPbtxt_0(nativeObj, path);
+    }
+
+
+    //
+    // C++:  int cv::dnn::Net::addLayer(String name, String type, int dtype, LayerParams params)
+    //
+
+    // Unknown type 'LayerParams' (I), skipping the function
+
+
+    //
+    // C++:  int cv::dnn::Net::addLayerToPrev(String name, String type, int dtype, LayerParams params)
+    //
+
+    // Unknown type 'LayerParams' (I), skipping the function
+
+
+    //
     // C++:  int cv::dnn::Net::getLayerId(String layer)
     //
 
@@ -211,6 +244,26 @@ public class Net {
      */
     public void connect(String outPin, String inpPin) {
         connect_0(nativeObj, outPin, inpPin);
+    }
+
+
+    //
+    // C++:  int cv::dnn::Net::registerOutput(string outputName, int layerId, int outputPort)
+    //
+
+    /**
+     * Registers network output with name
+     *
+     * Function may create additional 'Identity' layer.
+     *
+     * @param outputName identifier of the output
+     * @param layerId identifier of the second layer
+     * @param outputPort number of the second layer input
+     *
+     * @return index of bound layer (the same as layerId or newly created)
+     */
+    public int registerOutput(String outputName, int layerId, int outputPort) {
+        return registerOutput_0(nativeObj, outputName, layerId, outputPort);
     }
 
 
@@ -329,11 +382,21 @@ public class Net {
     // C++:  void cv::dnn::Net::forward(vector_vector_Mat& outputBlobs, vector_String outBlobNames)
     //
 
-    // Unknown type 'vector_vector_Mat' (O), skipping the function
+    /**
+     * Runs forward pass to compute outputs of layers listed in {@code outBlobNames}.
+     * @param outputBlobs contains all output blobs for each layer specified in {@code outBlobNames}.
+     * @param outBlobNames names for layers which outputs are needed to get
+     */
+    public void forwardAndRetrieve(List<List<Mat>> outputBlobs, List<String> outBlobNames) {
+        Mat outputBlobs_mat = new Mat();
+        forwardAndRetrieve_0(nativeObj, outputBlobs_mat.nativeObj, outBlobNames);
+        Converters.Mat_to_vector_vector_Mat(outputBlobs_mat, outputBlobs);
+        outputBlobs_mat.release();
+    }
 
 
     //
-    // C++:  Net cv::dnn::Net::quantize(vector_Mat calibData, int inputsDtype, int outputsDtype)
+    // C++:  Net cv::dnn::Net::quantize(vector_Mat calibData, int inputsDtype, int outputsDtype, bool perChannel = true)
     //
 
     /**
@@ -341,11 +404,26 @@ public class Net {
      * @param calibData Calibration data to compute the quantization parameters.
      * @param inputsDtype Datatype of quantized net's inputs. Can be CV_32F or CV_8S.
      * @param outputsDtype Datatype of quantized net's outputs. Can be CV_32F or CV_8S.
+     * @param perChannel Quantization granularity of quantized Net. The default is true, that means quantize model
+     * in per-channel way (channel-wise). Set it false to quantize model in per-tensor way (or tensor-wise).
+     * @return automatically generated
+     */
+    public Net quantize(List<Mat> calibData, int inputsDtype, int outputsDtype, boolean perChannel) {
+        Mat calibData_mat = Converters.vector_Mat_to_Mat(calibData);
+        return new Net(quantize_0(nativeObj, calibData_mat.nativeObj, inputsDtype, outputsDtype, perChannel));
+    }
+
+    /**
+     * Returns a quantized Net from a floating-point Net.
+     * @param calibData Calibration data to compute the quantization parameters.
+     * @param inputsDtype Datatype of quantized net's inputs. Can be CV_32F or CV_8S.
+     * @param outputsDtype Datatype of quantized net's outputs. Can be CV_32F or CV_8S.
+     * in per-channel way (channel-wise). Set it false to quantize model in per-tensor way (or tensor-wise).
      * @return automatically generated
      */
     public Net quantize(List<Mat> calibData, int inputsDtype, int outputsDtype) {
         Mat calibData_mat = Converters.vector_Mat_to_Mat(calibData);
-        return new Net(quantize_0(nativeObj, calibData_mat.nativeObj, inputsDtype, outputsDtype));
+        return new Net(quantize_1(nativeObj, calibData_mat.nativeObj, inputsDtype, outputsDtype));
     }
 
 
@@ -407,9 +485,6 @@ public class Net {
      * Ask network to use specific computation backend where it supported.
      * @param backendId backend identifier.
      * SEE: Backend
-     *
-     * If OpenCV is compiled with Intel's Inference Engine library, DNN_BACKEND_DEFAULT
-     * means DNN_BACKEND_INFERENCE_ENGINE. Otherwise it equals to DNN_BACKEND_OPENCV.
      */
     public void setPreferableBackend(int backendId) {
         setPreferableBackend_0(nativeObj, backendId);
@@ -605,14 +680,44 @@ public class Net {
     // C++:  void cv::dnn::Net::getLayersShapes(vector_MatShape netInputShapes, vector_int& layersIds, vector_vector_MatShape& inLayersShapes, vector_vector_MatShape& outLayersShapes)
     //
 
-    // Unknown type 'vector_vector_MatShape' (O), skipping the function
+    /**
+     * Returns input and output shapes for all layers in loaded model;
+     * preliminary inferencing isn't necessary.
+     * @param netInputShapes shapes for all input blobs in net input layer.
+     * @param layersIds output parameter for layer IDs.
+     * @param inLayersShapes output parameter for input layers shapes;
+     * order is the same as in layersIds
+     * @param outLayersShapes output parameter for output layers shapes;
+     * order is the same as in layersIds
+     */
+    public void getLayersShapes(List<MatOfInt> netInputShapes, MatOfInt layersIds, List<List<MatOfInt>> inLayersShapes, List<List<MatOfInt>> outLayersShapes) {
+        Mat netInputShapes_mat = Converters.vector_MatShape_to_Mat(netInputShapes);
+        Mat layersIds_mat = layersIds;
+        Mat inLayersShapes_mat = new Mat();
+        Mat outLayersShapes_mat = new Mat();
+        getLayersShapes_0(nativeObj, netInputShapes_mat.nativeObj, layersIds_mat.nativeObj, inLayersShapes_mat.nativeObj, outLayersShapes_mat.nativeObj);
+        Converters.Mat_to_vector_vector_MatShape(inLayersShapes_mat, inLayersShapes);
+        inLayersShapes_mat.release();
+        Converters.Mat_to_vector_vector_MatShape(outLayersShapes_mat, outLayersShapes);
+        outLayersShapes_mat.release();
+    }
 
 
     //
     // C++:  void cv::dnn::Net::getLayersShapes(MatShape netInputShape, vector_int& layersIds, vector_vector_MatShape& inLayersShapes, vector_vector_MatShape& outLayersShapes)
     //
 
-    // Unknown type 'vector_vector_MatShape' (O), skipping the function
+    public void getLayersShapes(MatOfInt netInputShape, MatOfInt layersIds, List<List<MatOfInt>> inLayersShapes, List<List<MatOfInt>> outLayersShapes) {
+        Mat netInputShape_mat = netInputShape;
+        Mat layersIds_mat = layersIds;
+        Mat inLayersShapes_mat = new Mat();
+        Mat outLayersShapes_mat = new Mat();
+        getLayersShapes_1(nativeObj, netInputShape_mat.nativeObj, layersIds_mat.nativeObj, inLayersShapes_mat.nativeObj, outLayersShapes_mat.nativeObj);
+        Converters.Mat_to_vector_vector_MatShape(inLayersShapes_mat, inLayersShapes);
+        inLayersShapes_mat.release();
+        Converters.Mat_to_vector_vector_MatShape(outLayersShapes_mat, outLayersShapes);
+        outLayersShapes_mat.release();
+    }
 
 
     //
@@ -625,7 +730,8 @@ public class Net {
      * @return computed FLOP.
      */
     public long getFLOPS(List<MatOfInt> netInputShapes) {
-        return getFLOPS_0(nativeObj, netInputShapes);
+        Mat netInputShapes_mat = Converters.vector_MatShape_to_Mat(netInputShapes);
+        return getFLOPS_0(nativeObj, netInputShapes_mat.nativeObj);
     }
 
 
@@ -644,7 +750,8 @@ public class Net {
     //
 
     public long getFLOPS(int layerId, List<MatOfInt> netInputShapes) {
-        return getFLOPS_2(nativeObj, layerId, netInputShapes);
+        Mat netInputShapes_mat = Converters.vector_MatShape_to_Mat(netInputShapes);
+        return getFLOPS_2(nativeObj, layerId, netInputShapes_mat.nativeObj);
     }
 
 
@@ -704,9 +811,10 @@ public class Net {
     //
 
     public void getMemoryConsumption(int layerId, List<MatOfInt> netInputShapes, long[] weights, long[] blobs) {
+        Mat netInputShapes_mat = Converters.vector_MatShape_to_Mat(netInputShapes);
         double[] weights_out = new double[1];
         double[] blobs_out = new double[1];
-        getMemoryConsumption_1(nativeObj, layerId, netInputShapes, weights_out, blobs_out);
+        getMemoryConsumption_1(nativeObj, layerId, netInputShapes_mat.nativeObj, weights_out, blobs_out);
         if(weights!=null) weights[0] = (long)weights_out[0];
         if(blobs!=null) blobs[0] = (long)blobs_out[0];
     }
@@ -736,6 +844,20 @@ public class Net {
      */
     public void enableFusion(boolean fusion) {
         enableFusion_0(nativeObj, fusion);
+    }
+
+
+    //
+    // C++:  void cv::dnn::Net::enableWinograd(bool useWinograd)
+    //
+
+    /**
+     * Enables or disables the Winograd compute branch. The Winograd compute branch can speed up
+     * 3x3 Convolution at a small loss of accuracy.
+     * @param useWinograd true to enable the Winograd compute branch. The default is true.
+     */
+    public void enableWinograd(boolean useWinograd) {
+        enableWinograd_0(nativeObj, useWinograd);
     }
 
 
@@ -783,6 +905,9 @@ public class Net {
     // C++:  void cv::dnn::Net::dumpToFile(String path)
     private static native void dumpToFile_0(long nativeObj, String path);
 
+    // C++:  void cv::dnn::Net::dumpToPbtxt(String path)
+    private static native void dumpToPbtxt_0(long nativeObj, String path);
+
     // C++:  int cv::dnn::Net::getLayerId(String layer)
     private static native int getLayerId_0(long nativeObj, String layer);
 
@@ -801,6 +926,9 @@ public class Net {
     // C++:  void cv::dnn::Net::connect(String outPin, String inpPin)
     private static native void connect_0(long nativeObj, String outPin, String inpPin);
 
+    // C++:  int cv::dnn::Net::registerOutput(string outputName, int layerId, int outputPort)
+    private static native int registerOutput_0(long nativeObj, String outputName, int layerId, int outputPort);
+
     // C++:  void cv::dnn::Net::setInputsNames(vector_String inputBlobNames)
     private static native void setInputsNames_0(long nativeObj, List<String> inputBlobNames);
 
@@ -818,8 +946,12 @@ public class Net {
     // C++:  void cv::dnn::Net::forward(vector_Mat& outputBlobs, vector_String outBlobNames)
     private static native void forward_4(long nativeObj, long outputBlobs_mat_nativeObj, List<String> outBlobNames);
 
-    // C++:  Net cv::dnn::Net::quantize(vector_Mat calibData, int inputsDtype, int outputsDtype)
-    private static native long quantize_0(long nativeObj, long calibData_mat_nativeObj, int inputsDtype, int outputsDtype);
+    // C++:  void cv::dnn::Net::forward(vector_vector_Mat& outputBlobs, vector_String outBlobNames)
+    private static native void forwardAndRetrieve_0(long nativeObj, long outputBlobs_mat_nativeObj, List<String> outBlobNames);
+
+    // C++:  Net cv::dnn::Net::quantize(vector_Mat calibData, int inputsDtype, int outputsDtype, bool perChannel = true)
+    private static native long quantize_0(long nativeObj, long calibData_mat_nativeObj, int inputsDtype, int outputsDtype, boolean perChannel);
+    private static native long quantize_1(long nativeObj, long calibData_mat_nativeObj, int inputsDtype, int outputsDtype);
 
     // C++:  void cv::dnn::Net::getInputDetails(vector_float& scales, vector_int& zeropoints)
     private static native void getInputDetails_0(long nativeObj, long scales_mat_nativeObj, long zeropoints_mat_nativeObj);
@@ -862,14 +994,20 @@ public class Net {
     // C++:  vector_String cv::dnn::Net::getUnconnectedOutLayersNames()
     private static native List<String> getUnconnectedOutLayersNames_0(long nativeObj);
 
+    // C++:  void cv::dnn::Net::getLayersShapes(vector_MatShape netInputShapes, vector_int& layersIds, vector_vector_MatShape& inLayersShapes, vector_vector_MatShape& outLayersShapes)
+    private static native void getLayersShapes_0(long nativeObj, long netInputShapes_mat_nativeObj, long layersIds_mat_nativeObj, long inLayersShapes_mat_nativeObj, long outLayersShapes_mat_nativeObj);
+
+    // C++:  void cv::dnn::Net::getLayersShapes(MatShape netInputShape, vector_int& layersIds, vector_vector_MatShape& inLayersShapes, vector_vector_MatShape& outLayersShapes)
+    private static native void getLayersShapes_1(long nativeObj, long netInputShape_mat_nativeObj, long layersIds_mat_nativeObj, long inLayersShapes_mat_nativeObj, long outLayersShapes_mat_nativeObj);
+
     // C++:  int64 cv::dnn::Net::getFLOPS(vector_MatShape netInputShapes)
-    private static native long getFLOPS_0(long nativeObj, List<MatOfInt> netInputShapes);
+    private static native long getFLOPS_0(long nativeObj, long netInputShapes_mat_nativeObj);
 
     // C++:  int64 cv::dnn::Net::getFLOPS(MatShape netInputShape)
     private static native long getFLOPS_1(long nativeObj, long netInputShape_mat_nativeObj);
 
     // C++:  int64 cv::dnn::Net::getFLOPS(int layerId, vector_MatShape netInputShapes)
-    private static native long getFLOPS_2(long nativeObj, int layerId, List<MatOfInt> netInputShapes);
+    private static native long getFLOPS_2(long nativeObj, int layerId, long netInputShapes_mat_nativeObj);
 
     // C++:  int64 cv::dnn::Net::getFLOPS(int layerId, MatShape netInputShape)
     private static native long getFLOPS_3(long nativeObj, int layerId, long netInputShape_mat_nativeObj);
@@ -884,7 +1022,7 @@ public class Net {
     private static native void getMemoryConsumption_0(long nativeObj, long netInputShape_mat_nativeObj, double[] weights_out, double[] blobs_out);
 
     // C++:  void cv::dnn::Net::getMemoryConsumption(int layerId, vector_MatShape netInputShapes, size_t& weights, size_t& blobs)
-    private static native void getMemoryConsumption_1(long nativeObj, int layerId, List<MatOfInt> netInputShapes, double[] weights_out, double[] blobs_out);
+    private static native void getMemoryConsumption_1(long nativeObj, int layerId, long netInputShapes_mat_nativeObj, double[] weights_out, double[] blobs_out);
 
     // C++:  void cv::dnn::Net::getMemoryConsumption(int layerId, MatShape netInputShape, size_t& weights, size_t& blobs)
     private static native void getMemoryConsumption_2(long nativeObj, int layerId, long netInputShape_mat_nativeObj, double[] weights_out, double[] blobs_out);
@@ -892,10 +1030,13 @@ public class Net {
     // C++:  void cv::dnn::Net::enableFusion(bool fusion)
     private static native void enableFusion_0(long nativeObj, boolean fusion);
 
+    // C++:  void cv::dnn::Net::enableWinograd(bool useWinograd)
+    private static native void enableWinograd_0(long nativeObj, boolean useWinograd);
+
     // C++:  int64 cv::dnn::Net::getPerfProfile(vector_double& timings)
     private static native long getPerfProfile_0(long nativeObj, long timings_mat_nativeObj);
 
-    // native support for java finalize()
+    // native support for java finalize() or cleaner
     private static native void delete(long nativeObj);
 
 }

@@ -140,7 +140,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onPermissionsAllowed() {
-        if (!OpenCVLoader.initDebug()) fatalError("Failed to initialize OpenCV")
+        if (!OpenCVLoader.initLocal()) fatalError("Failed to initialize OpenCV")
         System.loadLibrary("native-lib")
 
         setContentView(R.layout.activity_main)
