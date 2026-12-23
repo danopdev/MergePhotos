@@ -5,6 +5,7 @@ plugins {
 
 android {
     namespace 'com.dan.mergephotos'
+    ndkVersion "27.0.12077973"
 
     signingConfigs {
         'default' {
@@ -25,7 +26,7 @@ android {
 
     defaultConfig {
         applicationId "com.dan.mergephotos"
-        minSdkVersion 24
+        minSdkVersion 29
         targetSdkVersion 36
         versionCode 22
         versionName '1.22'
