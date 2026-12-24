@@ -10,9 +10,14 @@ android {
     signingConfigs {
         'default' {
             File keystoreConfigFile = file('keystore.config')
+
+            if (!keystoreConfigFile.exists()) {
+                keystoreConfigFile = file("${System.getProperty('user.home')}/.android/keystore.config")
+            }
+
             if (keystoreConfigFile.exists()) {
                 Properties keystoreProps = new Properties()
-                keystoreProps.load(new FileInputStream(file('keystore.config')))
+                keystoreProps.load(new FileInputStream(keystoreConfigFile))
 
                 keyAlias keystoreProps['keyAlias']
                 keyPassword keystoreProps['keyPassword']
