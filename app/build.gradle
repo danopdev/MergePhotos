@@ -48,12 +48,10 @@ android {
 
     buildTypes {
         debug {
-            if (file('keystore.config').exists()) {
-                signingConfig signingConfigs.'default'
-            }
+            signingConfig signingConfigs.'default'
         }
-
         release {
+            signingConfig signingConfigs.'default'
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
