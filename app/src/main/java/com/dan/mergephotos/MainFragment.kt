@@ -257,15 +257,14 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (resultCode == AppCompatActivity.RESULT_OK && requestCode == INTENT_OPEN_IMAGES) {
+            val uriList = mutableListOf<Uri>()
             data?.clipData?.let { clipData ->
-                val uriList = mutableListOf<Uri>()
-                val count = clipData.itemCount
-                for (i in 0 until count) {
+                for (i in 0 until clipData.itemCount) {
                     uriList.add(clipData.getItemAt(i).uri)
                 }
-
-                loadImages(uriList.toList())
             }
+            if (uriList.isEmpty()) data?.data?.let { uriList.add(it) }
+            loadImages(uriList.toList())
         }
     }
 
@@ -333,13 +332,16 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
 
             finishWorkerOperation {
                 if (generation == imageGeneration) {
-                    if (hasImages) {
-                        mergePhotosSmall()
-                    } else if (loadError == null) {
+                    if (!hasImages && loadError == null) {
                         showNotEnoughImagesToast()
-                    } else {
-                        showToast("Failed to load images: ${loadError.localizedMessage ?: "unexpected error"}")
+                    } else if (!hasImages) {
+                        showToast("Failed to load images: ${loadError?.localizedMessage ?: "unexpected error"}")
                     }
+                }
+            }
+            mainHandler.post {
+                if (generation == imageGeneration && hasImages) {
+                    mergePhotosSmall()
                 }
             }
         }
