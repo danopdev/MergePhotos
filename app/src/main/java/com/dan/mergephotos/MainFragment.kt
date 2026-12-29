@@ -462,6 +462,22 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
         }
     }
 
+    private fun requireMatchingImageSize(inputImages: List<Mat>, operation: String) {
+        if (inputImages.size < 2) return
+
+        val referenceImage = inputImages[0]
+        if (inputImages.any {
+                it.rows() != referenceImage.rows() ||
+                    it.cols() != referenceImage.cols() ||
+                    it.type() != referenceImage.type()
+            }
+        ) {
+            throw IllegalArgumentException(
+                "$operation requires input images with the same size and type"
+            )
+        }
+    }
+
     private fun alignImages(prefix: String): Pair<List<Mat>, String> {
         val inputImages = cache[prefix] ?: return Pair(emptyList(), "align")
         if (inputImages.size < 2) return Pair(inputImages, "align")
@@ -531,7 +547,7 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
                         inputImages[imageIndex],
                         alignedFrame,
                         transform,
-                        inputImages[imageIndex].size(),
+                        inputImages[0].size(),
                         INTER_LANCZOS4
                     )
                     if (alignedFrame.empty()) continue
@@ -574,6 +590,8 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
         val output = Mat()
         try {
             if (inputImages.size >= 2) {
+                requireMatchingImageSize(inputImages, "Long exposure average")
+
                 val floatMat = Mat()
                 val emptyMask = Mat()
                 try {
@@ -642,6 +660,7 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
             Settings.LONG_EXPOSURE_LIGHT, Settings.LONG_EXPOSURE_DARK -> {
                 val inputImages = if (options.alignImages) alignImages(prefix).first else cache[prefix].orEmpty()
                 if (inputImages.isNotEmpty()) {
+                    requireMatchingImageSize(inputImages, "Long exposure light/dark")
                     val outputImage = Mat()
                     var keepOutput = false
                     try {
@@ -673,6 +692,7 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
 
         try {
             if (inputImages.size >= 2) {
+                requireMatchingImageSize(inputImages, "HDR")
                 val hdrMat = Mat()
                 val mergeMertens = Photo.createMergeMertens()
                 try {
@@ -702,6 +722,7 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
         val inputImages = if (align) alignImages(prefix).first else cache[prefix].orEmpty()
         val output = Mat()
         try {
+            requireMatchingImageSize(inputImages, "Focus stacking")
             val success = inputImages.size >= 2 && makeFocusStack(inputImages, output)
             if (!success || output.empty()) {
                 output.release()

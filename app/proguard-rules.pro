@@ -23,3 +23,5 @@
 -keepclassmembers class com.dan.mergephotos.Settings {
    public *;
 }
+
+-keep class org.opencv.core.CvException { *; }
