@@ -140,6 +140,11 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
         val alignImages: Boolean
     )
 
+    private class ImageSizeMismatchException(operation: String) :
+        IllegalArgumentException(
+            "$operation requires input images with the same size and type"
+        )
+
     private fun captureMergeOptions() = MergeOptions(
         mergeMode = binding.spinnerMerge.selectedItemPosition,
         panoramaProjection = binding.panoramaProjection.selectedItemPosition,
@@ -472,9 +477,7 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
                     it.type() != referenceImage.type()
             }
         ) {
-            throw IllegalArgumentException(
-                "$operation requires input images with the same size and type"
-            )
+            throw ImageSizeMismatchException(operation)
         }
     }
 
@@ -746,6 +749,27 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
         }
     }
 
+    private fun requireMatchingOriginalImageSizeForPreview(options: MergeOptions) {
+        if (options.alignImages) return
+
+        val operation = when {
+            options.mergeMode == Settings.MERGE_LONG_EXPOSURE &&
+                options.longExposureAlgorithm in listOf(
+                    Settings.LONG_EXPOSURE_AVERAGE,
+                    Settings.LONG_EXPOSURE_NEAREST_TO_AVERAGE
+                ) -> "Long exposure average"
+            options.mergeMode == Settings.MERGE_LONG_EXPOSURE &&
+                options.longExposureAlgorithm in listOf(
+                    Settings.LONG_EXPOSURE_LIGHT,
+                    Settings.LONG_EXPOSURE_DARK
+                ) -> "Long exposure light/dark"
+            options.mergeMode == Settings.MERGE_HDR -> "HDR"
+            options.mergeMode == Settings.MERGE_FOCUS_STACK -> "Focus stacking"
+            else -> return
+        }
+        requireMatchingImageSize(cache[CACHE_IMAGES].orEmpty(), operation)
+    }
+
     private fun mergePhotosSmall() {
         if (!hasImages || maskEditing) return
 
@@ -764,6 +788,7 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
             var mergeError: Exception? = null
 
             try {
+                requireMatchingOriginalImageSizeForPreview(options)
                 outputImages = mergeImages(CACHE_IMAGES_SMALL, options).first
                 outputImages.firstOrNull()?.let { outputImage ->
                     val bitmap = Bitmap.createBitmap(
@@ -788,7 +813,13 @@ class MainFragment(activity: MainActivity) : AppFragment(activity) {
                     if (sourceGeneration == imageGeneration &&
                         requestGeneration == previewGeneration
                     ) {
-                        if (mergeError != null || previewBitmap == null) {
+                        if (mergeError is ImageSizeMismatchException) {
+                            showToast(
+                                mergeError.localizedMessage
+                                    ?: "Input images must have the same size and type"
+                            )
+                            binding.imageView.setBitmap(null)
+                        } else if (mergeError != null || previewBitmap == null) {
                             setBitmap(null)
                         } else {
                             setBitmap(previewBitmap)
